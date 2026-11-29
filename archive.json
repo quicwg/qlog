@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-26T06:25:09.506296+00:00",
+  "timestamp": "2026-11-29T05:04:26.163647+00:00",
   "repo": "quicwg/qlog",
   "labels": [
     {
@@ -699,7 +699,7 @@
       ],
       "body": "using transport.parameters_set there are two parameters to signal 0-RTT:\r\n- resumption_allowed\r\n- early_data_enabled\r\n\r\nAs pointed out by @jlaine, these are a bit ambiguous, as 0-RTT can either be used for the current connection or enabled for a future connection.\r\n\r\nSolution 1:\r\n- Rename parameters to resumption_accepted and early_data_accepted\r\n- Add new events: session_ticket_sent/received (with early_data_enabled?:boolean member)\r\n\r\nSolution 2:\r\n- Rename parameters to resumption_accepted and early_data_accepted\r\n- Add new parameters: resumption_offered and early_data_offered",
       "createdAt": "2019-10-15T09:03:47Z",
-      "updatedAt": "2026-11-07T15:30:29Z",
+      "updatedAt": "2026-11-26T17:52:46Z",
       "closedAt": null,
       "comments": [
         {
@@ -750,6 +750,13 @@
           "body": "Going in reverse order of Kazuho's 2 points:\n\n1. `parameters_set` is intended to be used for both directions, indicated by the `initiator` field (https://quicwg.org/qlog/draft-ietf-quic-qlog-quic-events.html#section-5.3)\n2. As such, if we would change the field to `session_ticket` it should probably be `session_ticket_present` or `session_ticket_used` to be compatible with both directions.\n\nHowever, all of this might be mute if we do the suggestion on https://github.com/quicwg/qlog/issues/121#issuecomment-4865158461 (add the readable part of the session_ticket blob to `parameters_set`). In that case, we can do away with `resumption_allowed`, as the presence of the session_ticket blob is indication it's set/present/used. We would need a way to allow indicating that without having to log the real blob though (e.g., for privacy reasons)\n\nThat does leave us with no way to log 0-RTT acceptance/rejection yet though, so that should be separate PR @marten-seemann ",
           "createdAt": "2026-07-02T11:32:09Z",
           "updatedAt": "2026-07-02T11:32:09Z"
+        },
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Discussed at IETF 127: agreement in room to remove TLS things, awaiting confirmation on the list",
+          "createdAt": "2026-11-26T17:52:46Z",
+          "updatedAt": "2026-11-26T17:52:46Z"
         }
       ]
     },
@@ -3558,7 +3565,7 @@
       ],
       "body": "Currently, we can log which params/settings were restored upon attempting 0-RTT, but not which ones were actually stored at the end of a connection (though we might assume it were the correct ones, using the values from `parameters_set`).\r\n\r\nFor a server which encodes this information in for example the SessionTicket, we also cannot log which values are in the ticket when sending it, nor when receiving it, nor if early data was denied because of a mismatch therein. ",
       "createdAt": "2020-11-02T23:14:15Z",
-      "updatedAt": "2026-11-07T15:30:38Z",
+      "updatedAt": "2026-11-26T17:53:00Z",
       "closedAt": null,
       "comments": [
         {
@@ -3595,6 +3602,13 @@
           "body": "For reference (make it easier to make progress during meeting later today), these are the salient meeting notes for this ticket:\n\n```\n#121: Session Ticket\n    Marten: have ways to log Token and StatelessResetToken. We could replicate that for the SessionTicket.\n    \n    Mirja: logging session ticket is useful, not sure where to put it\n    \n    Lucas: maybe useful to separate out \n    \n    Kazuho: if we go down to the TLS level, things get messy (encrypted, obfuscated, etc.)\n        maybe only log QUIC-accessible part of the session ticket blob\n        \n        Robin & Marten: love that suggestion; let's do it like that\n        \n        Mirja: things that are only in RFC9001 should not be in here ,but things that might be in 9000 might make sense\n        \n    Lucas: TODO Marten: propose PR to add session ticket info to parameters_set\n```\n\nSpecifically, it seem we just want to log the QUIC-accessible part of the session ticket blog as part of `parameters_set`.\n\nAs mentioned in https://github.com/quicwg/qlog/issues/27#issuecomment-4865218427 though, we should probably also allow logging a bogus/encoded value for implementations that dont' want to expose the raw data in the logs. ",
           "createdAt": "2026-07-02T11:24:48Z",
           "updatedAt": "2026-07-02T11:33:01Z"
+        },
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Discussed at IETF 127: agreement in room to remove TLS things, awaiting confirmation on the list",
+          "createdAt": "2026-11-26T17:52:59Z",
+          "updatedAt": "2026-11-26T17:52:59Z"
         }
       ]
     },
@@ -32668,25 +32682,33 @@
       "id": "PR_kwDOCrLn6M8AAAABJcShOA",
       "title": "Log session tickets and 0-RTT acceptance in parameters_set",
       "url": "https://github.com/quicwg/qlog/pull/561",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "Drafted with AI assistance; reviewed and edited by me.\n\nFixes #27. Fixes #121. \n\nApologies for the wall of slop but it's a way of being super comprehensive. Reviewers can just look at the fairly straightforward diff and see if they think it covers the issues\n\n### Notable changes \n\nChanges to QUICParametersSet:\n\n    ? session_ticket: SessionTicket       ; replaces ? resumption_allowed: bool\n    ? early_data_enabled: bool            ; unchanged type, semantics clarified\n    ? early_data_accepted: bool           ; new\n    ? early_data_rejection_reason: text   ; new\n\nChanges to QUICParametersRestored (its transport parameters move into a shared type):\n\n    QUICParametersRestored = {\n        transport_parameters: RememberedTransportParameters\n        * $$quic-parametersrestored-extension\n    }\n\nNew types:\n\n    RememberedTransportParameters = {\n        ; the fields previously in QUICParametersRestored, unchanged\n        * $$quic-rememberedtransportparameters-extension\n    }\n\n    SessionTicket = {\n        ? transport_parameters: RememberedTransportParameters\n        ? raw: RawInfo\n        * $$quic-sessionticket-extension\n    }\n\n### Deets\n- session_ticket: a ticket was sent or received. The direction comes from the existing initiator field: local means a server issued the ticket in NewSessionTicket or a client offered it in ClientHello; remote means it was received from the peer. SessionTicket holds the QUIC and application state associated with the ticket (RFC 9001 Section 4.6.3), not the TLS ticket itself; state other than transport parameters can be added through $$quic-sessionticket-extension.\n- early_data_enabled: true if a server enabled 0-RTT in NewSessionTicket (for a future connection), or a client offered 0-RTT in ClientHello (on this connection); RFC 9001 Section 4.6.1.\n- early_data_accepted: true if the server accepted 0-RTT, false if it rejected it; RFC 9001 Section 4.6.2. The server logs it with initiator local, the client with initiator remote.\n- early_data_rejection_reason: implementation-defined free text describing why 0-RTT was rejected, for example a transport parameter mismatch (RFC 9000 Section 7.4.1) or a HelloRetryRequest (RFC 9001 Section 4.6.2). Rejection carries no reason on the wire, so usually only the server can log it. Free text rather than an enumeration, because implementations distinguish different and overlapping sets of reasons: BoringSSL has 13, mvfst distinguishes each transport parameter check, and quic-go has two.\n- RememberedTransportParameters: the transport parameters stored for 0-RTT (RFC 9000 Section 7.4.1). The same type is used for what a client restores (QUICParametersRestored.transport_parameters) and for what is stored with a ticket (SessionTicket.transport_parameters), so a transport parameter added by an extension appears in both.\n- QUICParametersRestored and HTTP3ParametersRestored: the text now says servers can also use them for the transport parameters or SETTINGS they recover from a ticket (RFC 9000 Section 7.4.1, RFC 9114 Section 7.2.4.2). HTTP3ParametersRestored has no CDDL change.\n\n### The long and winding history of discussions\nRequests on #27:\n\n- 2019-10-15, rmarx (relaying jlaine): resumption_allowed: bool and early_data_enabled: bool don't distinguish 0-RTT used now from 0-RTT enabled for later. early_data_enabled is now defined for each case, and early_data_accepted: bool records the outcome.\n- 2021-10-04, marten-seemann: no way to log whether 0-RTT was accepted or rejected. Added as early_data_accepted: bool, with early_data_rejection_reason: text for why.\n- 2024-10-21, marten-seemann: separate resumption events, with QUICParametersSet kept for transport parameters. Not taken; this follows the 2025-10-14 interim outcome on #121 below.\n- 2025-10-14 interim (interim-2025-quic-02):\n  - Kazuho: \"For a Server, you either just accept 0-RTT or not\". Marten: \"at client-side we do want to be able to log that, since that influences how we re-use the stream etc.\" early_data_accepted: bool is logged by both: the server with initiator local, the client with initiator remote.\n  - Outcome: \"logging 0-rtt accepting / rejection seems useful; @marten-seemann will prepare a PR for that.\" Covered by early_data_accepted: bool and early_data_rejection_reason: text.\n- 2025-10-14, kazuho (on #27 after the interim): scope this to 0-RTT, not resumption, which is internal to TLS. No resumption-outcome field is added.\n- 2025-10-18, kazuho: resumption_allowed is misnamed and lacks the reverse direction. Replaced by session_ticket: SessionTicket; initiator local covers a ticket the endpoint sends.\n- 2026-07-02, rmarx: the presence of a ticket can replace resumption_allowed, without forcing the raw ticket into logs. SessionTicket.raw is a RawInfo, so raw.length alone is enough (QLOG-MAIN Section 11.4).\n\nRequests on #121:\n\n- 2020-11-02, rmarx: no way to log ticket contents when sent or received, or a 0-RTT rejection caused by a mismatch. SessionTicket.transport_parameters and SessionTicket.raw carry the contents. early_data_rejection_reason: text records why 0-RTT was rejected, and a server can compare QUICParametersRestored.transport_parameters with its current QUICParametersSet to see which values differ.\n- 2021-10-04, marten-seemann: parameters_saved and parameters_restored events; clients may also save RTT. What is saved with a ticket is SessionTicket.transport_parameters, what is restored is QUICParametersRestored.transport_parameters, both of type RememberedTransportParameters. Saved RTT and congestion window are left to draft-ietf-tsvwg-careful-resume-qlog, which defines saved_rtt and saved_congestion_window and can add them through $$quic-sessionticket-extension.\n- 2022-12-28, marten-seemann: a TLS event holding the QUIC parts of the ticket and the 0-RTT state. Same content, placed in QUICParametersSet per the 2025-10-14 interim outcome.\n- 2025-10-14 interim (interim-2025-quic-02; notes reposted on #121 by rmarx on 2026-07-02):\n  - Marten: \"We could replicate that for the SessionTicket\", referring to Token and StatelessResetToken. SessionTicket keeps Token's raw field; a typed transport_parameters field replaces Token's free-form details, since transport parameters are what every implementation stores with a ticket.\n  - Mirja: \"logging session ticket is useful, not sure where to put it\". Lucas: \"maybe useful to separate out\". The outcome placed it in parameters_set, which this PR follows.\n  - Kazuho: \"maybe only log QUIC-accessible part of the session ticket blob\", and in the chat, \"It'd be useful (thinks about Careful Resume)\" and \"So logging the QUIC-part of session ticket makes sense.\" SessionTicket is the state associated with the ticket (RFC 9001 Section 4.6.3), not the TLS ticket. Its one concrete field is the part every implementation stores, the transport parameters; careful resume state can be added through $$quic-sessionticket-extension.\n  - Mirja: \"things that are only in RFC9001 should not be in here ,but things that might be in 9000 might make sense\", and in the chat, \"yes if at all tLS would be an extension\". RememberedTransportParameters and server-side restoring cite RFC 9000 Section 7.4.1, and no TLS fields are added. early_data_enabled and early_data_accepted cite RFC 9001 Section 4.6 because QUIC 0-RTT is defined there; like the existing tls_cipher: text, they record TLS outcomes that change QUIC behaviour (marten-seemann on #59, 2024-10-21). early_data_rejection_reason: text does not enumerate TLS-level reasons.\n  - Outcome: \"Marten to propose a PR\". This PR does that; happy to defer if Marten has one in progress.\n- 2026-07-02, rmarx: \"we just want to log the QUIC-accessible part of the session ticket blog as part of `parameters_set`\", and allow \"logging a bogus/encoded value for implementations that dont' want to expose the raw data\". SessionTicket.raw follows the RawInfo truncation rules (QLOG-MAIN Section 11.4), and session tickets are already listed as sensitive (QLOG-MAIN Section 14.1).\n\n#59 (TLS specifics) was closed as a duplicate of #121. This PR adds only TLS outcomes that change QUIC behaviour.",
       "createdAt": "2026-10-19T23:09:02Z",
-      "updatedAt": "2026-11-02T03:47:13Z",
+      "updatedAt": "2026-11-26T17:21:53Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "aa3348d94cdd63aae929245c3a7eb88b28e266bb",
       "headRepository": "quicwg/qlog",
       "headRefName": "session-ticket-0rtt",
       "headRefOid": "d6b98f3c0046cd02fced7d83af4110a2f0ae1a07",
-      "closedAt": null,
+      "closedAt": "2026-11-26T17:21:52Z",
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
-      "comments": [],
+      "comments": [
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Closing since we're instead going to remove the TLS stuff and punt it to a different schema\r\n",
+          "createdAt": "2026-11-26T17:21:52Z",
+          "updatedAt": "2026-11-26T17:21:52Z"
+        }
+      ],
       "reviews": [
         {
           "id": "PRR_kwDOCrLn6M8AAAABU43JBQ",
@@ -34301,7 +34323,7 @@
       "labels": [],
       "body": "Replaces #559. Fixes #501.\n\nThe first commit is #559, rebased on main. The second commit associates events that omit the `tuple` field with the TupleID `\"\"` instead of the initial tuple. This way, a stack can reassign `\"\"` with a `tuple_assigned` event when it migrates, and only needs to log the `tuple` for packets sent or received on other tuples.",
       "createdAt": "2026-10-24T19:26:31Z",
-      "updatedAt": "2026-11-20T01:28:19Z",
+      "updatedAt": "2026-11-27T08:20:47Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "9afc6ba92cd22ef9870de1f7ea1967b6ef971884",
@@ -34349,7 +34371,21 @@
           "updatedAt": "2026-11-20T01:28:19Z"
         }
       ],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOCrLn6M8AAAABarZtBA",
+          "commit": {
+            "abbreviatedOid": "c9497ef"
+          },
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-11-27T08:20:47Z",
+          "updatedAt": "2026-11-27T08:20:47Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 618,
@@ -34830,7 +34866,7 @@
       "labels": [],
       "body": "`QuicVersion` now holds an interpreted version number or the raw wire value for unknown versions.\n\nFixes #636.\n",
       "createdAt": "2026-10-31T13:15:32Z",
-      "updatedAt": "2026-10-31T13:15:35Z",
+      "updatedAt": "2026-11-26T17:55:52Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "4bddbbe56a0dbe710ef649668064e3d86f927b25",
@@ -34842,7 +34878,21 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOCrLn6M8AAAABalEybg",
+          "commit": {
+            "abbreviatedOid": "0d7529f"
+          },
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "state": "CHANGES_REQUESTED",
+          "body": "As noted on the issue (https://github.com/quicwg/qlog/issues/636), I don't think this approach strikes the right notes for QUIC versioning",
+          "createdAt": "2026-11-26T17:55:52Z",
+          "updatedAt": "2026-11-26T17:55:52Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 638,
@@ -35445,6 +35495,62 @@
       "headRepository": "quicwg/qlog",
       "headRefName": "remove-connection-id-updated",
       "headRefOid": "802f69e266a05541fd8d1eaa0e97508afe1a80c6",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 661,
+      "id": "PR_kwDOCrLn6M8AAAABSL7oFQ",
+      "title": "Tighten Design Overview and LogFile wording",
+      "url": "https://github.com/quicwg/qlog/pull/661",
+      "state": "OPEN",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nTightens the wording in Design Overview, Default Values, and Abstract LogFile Class\n",
+      "createdAt": "2026-11-26T18:41:38Z",
+      "updatedAt": "2026-11-26T18:41:39Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "8ac10602a81d7d61e1adf2142cb1d0e33dbf4943",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "main-schema-tone-overview",
+      "headRefOid": "d00c391b7e07d99d3aed86f2c0e04bb89894ac24",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 662,
+      "id": "PR_kwDOCrLn6M8AAAABSMBcMA",
+      "title": "Tighten QlogFile and QlogFileSeq wording",
+      "url": "https://github.com/quicwg/qlog/pull/662",
+      "state": "OPEN",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nTightens the wording in QlogFile Schema and QlogFileSeq Schema",
+      "createdAt": "2026-11-26T18:49:40Z",
+      "updatedAt": "2026-11-26T18:49:41Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "8ac10602a81d7d61e1adf2142cb1d0e33dbf4943",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "main-schema-tone-traces",
+      "headRefOid": "ac79f05a635b21a4d2a7c0c76d9cd561ade60f3f",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
