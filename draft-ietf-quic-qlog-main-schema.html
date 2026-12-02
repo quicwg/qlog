@@ -1360,7 +1360,10 @@ of this document.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
                 <p id="section-toc.1-1.15.2.2.1"><a href="#section-15.2" class="auto internal xref">15.2</a>.  <a href="#name-operational-implications-an" class="internal xref">Operational Implications and Recommendations</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.3">
-                <p id="section-toc.1-1.15.2.3.1"><a href="#section-15.3" class="auto internal xref">15.3</a>.  <a href="#name-data-minimization-or-anonym" class="internal xref">Data Minimization or Anonymization</a></p>
+                <p id="section-toc.1-1.15.2.3.1"><a href="#section-15.3" class="auto internal xref">15.3</a>.  <a href="#name-file-naming-and-creation" class="internal xref">File Naming and Creation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.4">
+                <p id="section-toc.1-1.15.2.4.1"><a href="#section-15.4" class="auto internal xref">15.4</a>.  <a href="#name-data-minimization-or-anonym" class="internal xref">Data Minimization or Anonymization</a></p>
 </li>
             </ul>
 </li>
@@ -3834,7 +3837,7 @@ values, HTTP response data, or TLS SNI field values.<a href="#section-15.1-3.8.1
         </ul>
 </section>
 </div>
-<div id="operational-implications-and-recommendations">
+<div id="ops">
 <section id="section-15.2">
         <h3 id="name-operational-implications-an">
 <a href="#section-15.2" class="section-number selfRef">15.2. </a><a href="#name-operational-implications-an" class="section-name selfRef">Operational Implications and Recommendations</a>
@@ -3870,16 +3873,62 @@ same process or component).<a href="#section-15.2-2.3.1" class="pilcrow">¶</a><
         </ul>
 </section>
 </div>
-<div id="data-minimization-or-anonymization">
+<div id="file-naming">
 <section id="section-15.3">
-        <h3 id="name-data-minimization-or-anonym">
-<a href="#section-15.3" class="section-number selfRef">15.3. </a><a href="#name-data-minimization-or-anonym" class="section-name selfRef">Data Minimization or Anonymization</a>
+        <h3 id="name-file-naming-and-creation">
+<a href="#section-15.3" class="section-number selfRef">15.3. </a><a href="#name-file-naming-and-creation" class="section-name selfRef">File Naming and Creation</a>
         </h3>
-<p id="section-15.3-1">Applying data minimization or anonymization techniques to qlog might help
+<p id="section-15.3-1">Implementations that write qlog files might derive file names using properties
+of the network protocol. This can help link an observed interaction with its
+corresponding qlog. For example, a qlog for a QUIC connection could use one of
+its Connection ID values in the filename.<a href="#section-15.3-1" class="pilcrow">¶</a></p>
+<p id="section-15.3-2">However, using property values this way carries risks because they might not
+have sufficient uniqueness to avoid naming collisions, and they might be
+controlled by the peer. Risks include:<a href="#section-15.3-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-15.3-3.1">
+            <p id="section-15.3-3.1.1">Two connections with the same identifier write to the same file, which can
+overwrite or interleave their traces.<a href="#section-15.3-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-15.3-3.2">
+            <p id="section-15.3-3.2.1">A malicious peer can choose an identifier that collides with another
+connection's trace, causing that trace to be lost or corrupted.<a href="#section-15.3-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-15.3-3.3">
+            <p id="section-15.3-3.3.1">If a file name includes peer-supplied bytes that are not restricted to a safe
+character set, a peer might influence the path of the file.<a href="#section-15.3-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-15.3-4">Implementers can mitigate such risks by:<a href="#section-15.3-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-15.3-5.1">
+            <p id="section-15.3-5.1.1">Including a random value, generated locally and not derived from peer input,
+in file names. At least 64 bits of randomness reduces the chance of accidental
+collision to a negligible level.<a href="#section-15.3-5.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-15.3-5.2">
+            <p id="section-15.3-5.2.1">Encoding any identifier in a file name using a restricted character set such
+as hexadecimal.<a href="#section-15.3-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-15.3-6">A file name does not identify a trace. Tools that correlate traces, for example
+from both ends of one connection, are advised to use the <code>group_id</code> and
+<code>vantage_point</code> fields in the qlog data and not the file name.<a href="#section-15.3-6" class="pilcrow">¶</a></p>
+<p id="section-15.3-7">Connection IDs and other identifiers in file names are visible to anyone who can
+list the directory. Access control for stored qlog files (<a href="#ops" class="auto internal xref">Section 15.2</a>) applies to
+file names as well as file contents.<a href="#section-15.3-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="data-minimization-or-anonymization">
+<section id="section-15.4">
+        <h3 id="name-data-minimization-or-anonym">
+<a href="#section-15.4" class="section-number selfRef">15.4. </a><a href="#name-data-minimization-or-anonym" class="section-name selfRef">Data Minimization or Anonymization</a>
+        </h3>
+<p id="section-15.4-1">Applying data minimization or anonymization techniques to qlog might help
 address some security and privacy risks. However, removing or anonymizing data
 without sufficient care might not enhance privacy or security and
-could diminish the utility of qlog data.<a href="#section-15.3-1" class="pilcrow">¶</a></p>
-<p id="section-15.3-2">Operators and implementers are advised to balance the value of logged data
+could diminish the utility of qlog data.<a href="#section-15.4-1" class="pilcrow">¶</a></p>
+<p id="section-15.4-2">Operators and implementers are advised to balance the value of logged data
 against the potential risks of voluntary or involuntary disclosure to trusted or
 untrusted entities. Importantly, both the breadth and depth of the data needed
 to make it useful, as well as the definition of entities depend greatly on the
@@ -3887,25 +3936,25 @@ intended use cases. For example, a research project might be tightly scoped,
 time bound, and require participants to explicitly opt in to having their data
 collected and shared in a publication. Conversely, a server administrator might
 collect telemetry on an ongoing basis for operational needs, from users with
-whom they have no relationship.<a href="#section-15.3-2" class="pilcrow">¶</a></p>
-<p id="section-15.3-3">The most extreme form of minimization or anonymization is deleting a field,
+whom they have no relationship.<a href="#section-15.4-2" class="pilcrow">¶</a></p>
+<p id="section-15.4-3">The most extreme form of minimization or anonymization is deleting a field,
 equivalent to not logging it. qlog implementations are advised to offer
-fine-grained control over this on a per-use-case or per-connection basis.<a href="#section-15.3-3" class="pilcrow">¶</a></p>
-<p id="section-15.3-4">Data can undergo anonymization, pseudonymization, permutation, truncation,
+fine-grained control over this on a per-use-case or per-connection basis.<a href="#section-15.4-3" class="pilcrow">¶</a></p>
+<p id="section-15.4-4">Data can undergo anonymization, pseudonymization, permutation, truncation,
 re-encryption, or aggregation; see <span><a href="https://rfc-editor.org/rfc/rfc8932#appendix-B" class="relref">Appendix B</a> of [<a href="#DNS-PRIVACY" class="cite xref">DNS-PRIVACY</a>]</span> for
 techniques, especially regarding IP addresses. However, operators are advised to
 be cautious, because many anonymization methods have been shown to be
 insufficient to safeguard user privacy or identity, particularly with large or
-easily correlated data sets.<a href="#section-15.3-4" class="pilcrow">¶</a></p>
-<p id="section-15.3-5">Operators are advised to consider end user rights and preferences. Active user
+easily correlated data sets.<a href="#section-15.4-4" class="pilcrow">¶</a></p>
+<p id="section-15.4-5">Operators are advised to consider end user rights and preferences. Active user
 participation (as indicated by <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span>) on a per-qlog basis is challenging
 but aligning qlog capture, storage, and removal with existing user preference
 and privacy controls is crucial. Operators are advised to consider aggressive
-approaches to deletion or aggregation.<a href="#section-15.3-5" class="pilcrow">¶</a></p>
-<p id="section-15.3-6">Some of the most sensitive data in qlog is contained in RawInfo fields (see
+approaches to deletion or aggregation.<a href="#section-15.4-5" class="pilcrow">¶</a></p>
+<p id="section-15.4-6">Some of the most sensitive data in qlog is contained in RawInfo fields (see
 <a href="#raw-info" class="auto internal xref">Section 11</a>), which can hold full packet and frame contents, and in fields
 that log keys or plaintext application data; see <a href="#data-at-risk" class="auto internal xref">Section 15.1</a>. qlog users
-are advised to include such fields only when a use case needs them.<a href="#section-15.3-6" class="pilcrow">¶</a></p>
+are advised to include such fields only when a use case needs them.<a href="#section-15.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
