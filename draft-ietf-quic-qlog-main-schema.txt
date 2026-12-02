@@ -5,12 +5,12 @@
 QUIC                                                        R. Marx, Ed.
 Internet-Draft                                                    Akamai
 Intended status: Standards Track                       L. Niccolini, Ed.
-Expires: 19 May 2027                                                Meta
+Expires: 5 June 2027                                                Meta
                                                          M. Seemann, Ed.
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                        15 November 2026
+                                                         2 December 2026
 
 
              qlog: Structured Logging for Network Protocols
@@ -52,7 +52,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 19 May 2027.
+   This Internet-Draft will expire on 5 June 2027.
 
 Copyright Notice
 
@@ -277,7 +277,7 @@ Table of Contents
 
 2.  Design Overview
 
-   The main tenets for the qlog design are:
+   The qlog design has these main tenets:
 
    *  Streamable, event-based logging
 
@@ -293,7 +293,7 @@ Table of Contents
 
    *  Metadata is stored together with event data
 
-   This is achieved by a logical logging hierarchy of:
+   The design uses a logical hierarchy:
 
    *  Log file
 
@@ -301,26 +301,24 @@ Table of Contents
 
          o  Event(s)
 
-   An abstract LogFile class is declared (Section 3), from which all
-   concrete log file formats derive using log file schemas.  This
-   document defines the QlogFile (Section 4) and QlogFileSeq (Section 5)
-   log file schemas.
+   This document declares an abstract LogFile class (Section 3), from
+   which all concrete log file schemas derive.  It defines two log file
+   schemas: QlogFile (Section 4) and QlogFileSeq (Section 5).
 
-   A trace is conceptually fluid but the conventional use case is to
-   group events related to a single data flow, such as a single logical
-   QUIC connection, at a single vantage point (Section 6).  Concrete
-   trace definitions relate to the log file schemas they are contained
-   in; see (Section 4.1, Section 4.2, and Section 5.1).
+   A trace groups related events logged at a single vantage point
+   (Section 6).  Typically, a trace contains the events of a single data
+   flow, such as one logical QUIC connection.  Each log file schema
+   defines its own trace type; see Section 4.1, Section 4.2, and
+   Section 5.1.
 
-   Events are logged at a time instant and convey specific details of
-   the logging use case.  For example, a network packet being sent or
-   received.  This document declares an abstract Event class (Section 8)
-   containing fields common to all events, which all concrete events
-   derive from.  Concrete events are defined by event schemas that
-   declare or extend a namespace, which contains one or more related
-   event types or their extensions.  For example, this document defines
-   two event schemas for two generic event namespaces loglevel and
-   simulation (see Section 10).
+   An event records something that happened at a point in time, such as
+   a network packet being sent or received.  This document declares an
+   abstract Event class (Section 8) containing fields common to all
+   events, which all concrete events derive from.  Concrete events are
+   defined by event schemas that declare or extend a namespace, which
+   contains one or more related event types or their extensions.  For
+   example, this document defines two event schemas for two generic
+   event namespaces loglevel and simulation (see Section 10).
 
 2.1.  Default Values
 
@@ -333,17 +331,16 @@ Table of Contents
    If an optional field has no default value, omitting it implies
    nothing about its value.
 
-   The rules for default values can be overridden by definitions, for
-   example by saying that an omitted field keeps its value from an
-   earlier event.
+   A definition can override these rules, for example by stating that an
+   omitted field keeps its value from an earlier event.
 
 3.  Abstract LogFile Class
 
-   A Log file is intended to contain a collection of events that are in
-   some way related.  An abstract LogFile class containing fields common
-   to all log files is defined in Figure 2.  Each concrete log file
-   schema derives from this using the CDDL unwrap operator (~) and can
-   extend it by defining semantics and any custom fields.
+   A log file contains a collection of related events.  The abstract
+   LogFile class (Figure 2) contains the fields common to all log files.
+   Each concrete log file schema derives from it using the CDDL unwrap
+   operator (~) and can extend it with its own semantics and custom
+   fields.
 
    LogFile = {
        file_schema: text
@@ -361,10 +358,9 @@ Table of Contents
    The required serialization_format field indicates the serialization
    format using a media type [RFC2046].  It is case-insensitive.
 
-   In order to make it easier to parse and identify qlog files and their
-   serialization format, the file_schema and serialization_format fields
-   and their values SHOULD be in the first 256 bytes of the resulting
-   log file.
+   To make qlog files and their serialization format easier to identify,
+   the file_schema and serialization_format fields and their values
+   SHOULD be in the first 256 bytes of the log file.
 
    The optional title and description fields provide additional free-
    text information about the file.

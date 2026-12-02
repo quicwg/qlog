@@ -25,13 +25,13 @@ ways such as JSON, CSV, or protobuf.
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.9.0
+    ConfigArgParse 1.10.1
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
     lxml 6.1.1
     natsort 8.4.0
-    platformdirs 4.14.3
+    platformdirs 4.14.7
     pycountry 24.6.1
     PyYAML 6.0.3
     requests 2.33.1
@@ -1051,11 +1051,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">qlog</td>
-<td class="right">November 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Marx, et al.</td>
-<td class="center">Expires 19 May 2027</td>
+<td class="center">Expires 5 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1068,12 +1068,12 @@ svg {
 <dd class="internet-draft">draft-ietf-quic-qlog-main-schema-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-15" class="published">15 November 2026</time>
+<time datetime="2026-12-02" class="published">2 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-19">19 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-05">5 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1143,7 +1143,7 @@ of this document.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 19 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 5 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1599,7 +1599,7 @@ JSON object.<a href="#section-1.2-9.10.1" class="pilcrow">¶</a></p>
       <h2 id="name-design-overview">
 <a href="#section-2" class="section-number selfRef">2. </a><a href="#name-design-overview" class="section-name selfRef">Design Overview</a>
       </h2>
-<p id="section-2-1">The main tenets for the qlog design are:<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-1">The qlog design has these main tenets:<a href="#section-2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-2-2.1">
           <p id="section-2-2.1.1">Streamable, event-based logging<a href="#section-2-2.1.1" class="pilcrow">¶</a></p>
@@ -1620,7 +1620,7 @@ group_ids can be used to tag events to a particular context)<a href="#section-2-
           <p id="section-2-2.5.1">Metadata is stored together with event data<a href="#section-2-2.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-2-3">This is achieved by a logical logging hierarchy of:<a href="#section-2-3" class="pilcrow">¶</a></p>
+<p id="section-2-3">The design uses a logical hierarchy:<a href="#section-2-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-2-4.1">
           <p id="section-2-4.1.1">Log file<a href="#section-2-4.1.1" class="pilcrow">¶</a></p>
@@ -1636,23 +1636,20 @@ group_ids can be used to tag events to a particular context)<a href="#section-2-
           </ul>
 </li>
       </ul>
-<p id="section-2-5">An abstract LogFile class is declared (<a href="#abstract-logfile" class="auto internal xref">Section 3</a>), from which all
-concrete log file formats derive using log file schemas. This document defines
-the QlogFile (<a href="#qlog-file-schema" class="auto internal xref">Section 4</a>) and QlogFileSeq (<a href="#qlog-file-seq-schema" class="auto internal xref">Section 5</a>)
-log file schemas.<a href="#section-2-5" class="pilcrow">¶</a></p>
-<p id="section-2-6">A trace is conceptually fluid but the conventional use case is to group events
-related to a single data flow, such as a single logical QUIC connection, at a
-single vantage point (<a href="#vantage-point" class="auto internal xref">Section 6</a>). Concrete trace definitions relate to
-the log file schemas they are contained in; see (<a href="#traces" class="auto internal xref">Section 4.1</a>, <a href="#trace" class="auto internal xref">Section 4.2</a>, and
-<a href="#traceseq" class="auto internal xref">Section 5.1</a>).<a href="#section-2-6" class="pilcrow">¶</a></p>
-<p id="section-2-7">Events are logged at a time instant and convey specific details of the logging
-use case. For example, a network packet being sent or received. This document
-declares an abstract Event class (<a href="#abstract-event" class="auto internal xref">Section 8</a>) containing fields common
-to all events, which all concrete events derive from. Concrete events are
-defined by event schemas that declare or extend a namespace, which contains one
-or more related event types or their extensions. For example, this document
-defines two event schemas for two generic event namespaces <code>loglevel</code> and
-<code>simulation</code> (see <a href="#generic-event-schema" class="auto internal xref">Section 10</a>).<a href="#section-2-7" class="pilcrow">¶</a></p>
+<p id="section-2-5">This document declares an abstract LogFile class (<a href="#abstract-logfile" class="auto internal xref">Section 3</a>), from
+which all concrete log file schemas derive. It defines two log file schemas:
+QlogFile (<a href="#qlog-file-schema" class="auto internal xref">Section 4</a>) and QlogFileSeq (<a href="#qlog-file-seq-schema" class="auto internal xref">Section 5</a>).<a href="#section-2-5" class="pilcrow">¶</a></p>
+<p id="section-2-6">A trace groups related events logged at a single vantage point
+(<a href="#vantage-point" class="auto internal xref">Section 6</a>). Typically, a trace contains the events of a single data
+flow, such as one logical QUIC connection. Each log file schema defines its own
+trace type; see <a href="#traces" class="auto internal xref">Section 4.1</a>, <a href="#trace" class="auto internal xref">Section 4.2</a>, and <a href="#traceseq" class="auto internal xref">Section 5.1</a>.<a href="#section-2-6" class="pilcrow">¶</a></p>
+<p id="section-2-7">An event records something that happened at a point in time, such as a network
+packet being sent or received. This document declares an abstract Event class
+(<a href="#abstract-event" class="auto internal xref">Section 8</a>) containing fields common to all events, which all concrete
+events derive from. Concrete events are defined by event schemas that declare or
+extend a namespace, which contains one or more related event types or their
+extensions. For example, this document defines two event schemas for two generic
+event namespaces <code>loglevel</code> and <code>simulation</code> (see <a href="#generic-event-schema" class="auto internal xref">Section 10</a>).<a href="#section-2-7" class="pilcrow">¶</a></p>
 <div id="default-values">
 <section id="section-2.1">
         <h3 id="name-default-values">
@@ -1664,8 +1661,8 @@ default value, unless <code>common_fields</code> (<a href="#common-fields" class
 default value explicitly means the same as omitting the field.<a href="#section-2.1-1" class="pilcrow">¶</a></p>
 <p id="section-2.1-2">If an optional field has no default value, omitting it implies nothing about its
 value.<a href="#section-2.1-2" class="pilcrow">¶</a></p>
-<p id="section-2.1-3">The rules for default values can be overridden by definitions, for example by saying
-that an omitted field keeps its value from an earlier event.<a href="#section-2.1-3" class="pilcrow">¶</a></p>
+<p id="section-2.1-3">A definition can override these rules, for example by stating that an omitted
+field keeps its value from an earlier event.<a href="#section-2.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1675,11 +1672,10 @@ that an omitted field keeps its value from an earlier event.<a href="#section-2.
       <h2 id="name-abstract-logfile-class">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-abstract-logfile-class" class="section-name selfRef">Abstract LogFile Class</a>
       </h2>
-<p id="section-3-1">A Log file is intended to contain a collection of events that are in some way
-related. An abstract LogFile class containing fields common to all log files is
-defined in <a href="#abstract-logfile-def" class="auto internal xref">Figure 2</a>. Each concrete log file schema derives from
-this using the CDDL unwrap operator (~) and can extend it by defining semantics
-and any custom fields.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-1">A log file contains a collection of related events. The abstract LogFile class
+(<a href="#abstract-logfile-def" class="auto internal xref">Figure 2</a>) contains the fields common to all log files. Each
+concrete log file schema derives from it using the CDDL unwrap operator (~) and
+can extend it with its own semantics and custom fields.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <span id="name-logfile-definition"></span><div id="abstract-logfile-def">
 <figure id="figure-2">
         <div class="lang-cddl sourcecode" id="section-3-2.1">
@@ -1701,9 +1697,9 @@ LogFile = {
 guidance.<a href="#section-3-3" class="pilcrow">¶</a></p>
 <p id="section-3-4">The required <code>serialization_format</code> field indicates the serialization
 format using a media type <span>[<a href="#RFC2046" class="cite xref">RFC2046</a>]</span>. It is case-insensitive.<a href="#section-3-4" class="pilcrow">¶</a></p>
-<p id="section-3-5">In order to make it easier to parse and identify qlog files and their
-serialization format, the <code>file_schema</code> and <code>serialization_format</code> fields and
-their values <span class="bcp14">SHOULD</span> be in the first 256 bytes of the resulting log file.<a href="#section-3-5" class="pilcrow">¶</a></p>
+<p id="section-3-5">To make qlog files and their serialization format easier to identify, the
+<code>file_schema</code> and <code>serialization_format</code> fields and their values <span class="bcp14">SHOULD</span> be in
+the first 256 bytes of the log file.<a href="#section-3-5" class="pilcrow">¶</a></p>
 <p id="section-3-6">The optional <code>title</code> and <code>description</code> fields provide additional free-text
 information about the file.<a href="#section-3-6" class="pilcrow">¶</a></p>
 <div id="schema-uri">
