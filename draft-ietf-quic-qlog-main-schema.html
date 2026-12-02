@@ -1741,10 +1741,9 @@ non-standard log file schema URI using a URN of the form
       <h2 id="name-qlogfile-schema">
 <a href="#section-4" class="section-number selfRef">4. </a><a href="#name-qlogfile-schema" class="section-name selfRef">QlogFile Schema</a>
       </h2>
-<p id="section-4-1">A qlog file using the QlogFile schema can contain several individual traces and
-logs from multiple vantage points that are in some way related. The top-level
-element in this schema defines only a small set of "header" fields and an array
-of component traces. This is defined in <a href="#qlog-file-def" class="auto internal xref">Figure 3</a> as:<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-1">A qlog file using the QlogFile schema can contain several related traces, from
+one or more vantage points. Its top-level element contains a small set of
+"header" fields and an array of traces, defined in <a href="#qlog-file-def" class="auto internal xref">Figure 3</a> as:<a href="#section-4-1" class="pilcrow">¶</a></p>
 <span id="name-qlogfile-definition"></span><div id="qlog-file-def">
 <figure id="figure-3">
         <div class="lang-cddl sourcecode" id="section-4-2.1">
@@ -1768,12 +1767,10 @@ field contains an array of qlog traces (<a href="#trace" class="auto internal xr
 (<a href="#abstract-event" class="auto internal xref">Section 8</a>).<a href="#section-4-4" class="pilcrow">¶</a></p>
 <p id="section-4-5">This document defines a JSON serialization for QlogFile; see <a href="#format-json" class="auto internal xref">Section 12.1</a> for
 guidance on populating the <code>serialization_format</code> field and other
-considerations. Where a qlog file is serialized to a JSON format, one of the
-downsides is that it is inherently a non-streamable format. Put differently, it
-is not possible to simply append new qlog events to a log file without "closing"
-this file at the end by appending "]}]}". Without these closing brackets, most
-JSON parsers will be unable to parse the file entirely. The alternative
-QlogFileSeq (<a href="#qlog-file-seq-schema" class="auto internal xref">Section 5</a>) is better suited to streaming use cases.<a href="#section-4-5" class="pilcrow">¶</a></p>
+considerations. JSON is not a streamable format. A logger cannot append events
+to a JSON QlogFile without closing the file by appending "]}]}", and most JSON
+parsers cannot parse a file that lacks these closing brackets. QlogFileSeq
+(<a href="#qlog-file-seq-schema" class="auto internal xref">Section 5</a>) suits streaming use cases.<a href="#section-4-5" class="pilcrow">¶</a></p>
 <p id="section-4-6">JSON serialization example:<a href="#section-4-6" class="pilcrow">¶</a></p>
 <span id="name-qlogfile-example"></span><div id="qlog-file-ex">
 <figure id="figure-4">
@@ -1797,17 +1794,17 @@ QlogFileSeq (<a href="#qlog-file-seq-schema" class="auto internal xref">Section 
         <h3 id="name-traces">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-traces" class="section-name selfRef">Traces</a>
         </h3>
-<p id="section-4.1-1">It can be useful to group several related qlog traces in a single file. For
-example, logging can happen simultaneously on the client, on the server, and at
-a point on their common network path. Combining these three traces in one file
-makes them easier to analyze, store, transfer, and annotate as a set.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.1-2">The QlogFile <code>traces</code> field is an array that contains a list of individual qlog
-traces. When capturing a qlog at a vantage point, it is expected that the traces
-field contains a single entry. Files can be aggregated, for example as part of a
-post-processing operation, by copying the traces from the component files into
-the combined <code>traces</code> array of a new, aggregated qlog file.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
-<p id="section-4.1-3">Note that another way to combine events of different traces in a single qlog
-file is through the use of the <code>group_id</code> field, discussed in <a href="#group-ids" class="auto internal xref">Section 8.3</a>.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">A single file can group several related qlog traces. For example, logging can
+happen simultaneously on the client, on the server, and at a point on their
+common network path. Combining these three traces in one file makes them easier
+to analyze, store, transfer, and annotate as a set.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-2">The QlogFile <code>traces</code> field is an array of individual qlog traces. For a capture
+at a single vantage point, the <code>traces</code> field is expected to contain a single
+entry. Files can be aggregated, for example as part of a post-processing
+operation, by copying the traces from the component files into the combined
+<code>traces</code> array of a new, aggregated qlog file.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.1-3">The <code>group_id</code> field (<a href="#group-ids" class="auto internal xref">Section 8.3</a>) is another way to combine the events of
+different traces in a single qlog file.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="trace">
@@ -1815,12 +1812,10 @@ file is through the use of the <code>group_id</code> field, discussed in <a href
         <h3 id="name-trace">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-trace" class="section-name selfRef">Trace</a>
         </h3>
-<p id="section-4.2-1">The exact conceptual definition of a Trace can be fluid. For example, a trace
-could contain all events for a single connection, for a single endpoint, for a
-single measurement interval, for a single protocol, etc. In the normal use case
-however, a trace is a log of a single data flow collected at a single location
-or vantage point. For example, for QUIC, a single trace typically contains
-events for a single logical QUIC connection for either the client or the server.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">A trace can contain, for example, all events for a single connection, endpoint,
+measurement interval, or protocol. Typically, a trace logs a single data flow.
+For QUIC, a trace typically contains the events of one logical QUIC connection,
+logged at either the client or the server.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.2-2">A Trace contains some metadata in addition to qlog events, defined in
 <a href="#trace-def" class="auto internal xref">Figure 5</a> as:<a href="#section-4.2-2" class="pilcrow">¶</a></p>
 <span id="name-trace-definition"></span><div id="trace-def">
@@ -1852,8 +1847,8 @@ the trace includes this field.<a href="#section-4.2-6" class="pilcrow">¶</a></p
 <p id="section-4.2-8">The required <code>event_schemas</code> field contains event schema URIs that identify
 concrete event namespaces and their associated types recorded in the <code>events</code>
 field. Requirements and guidelines are defined in <a href="#event-types-and-schema" class="auto internal xref">Section 9</a>.<a href="#section-4.2-8" class="pilcrow">¶</a></p>
-<p id="section-4.2-9">The semantics and context of the trace can mainly be deduced from the entries in
-the <code>common_fields</code> list and <code>vantage_point</code> field.<a href="#section-4.2-9" class="pilcrow">¶</a></p>
+<p id="section-4.2-9">The <code>common_fields</code> and <code>vantage_point</code> fields provide most of the trace's
+context.<a href="#section-4.2-9" class="pilcrow">¶</a></p>
 <p id="section-4.2-10">JSON serialization example:<a href="#section-4.2-10" class="pilcrow">¶</a></p>
 <span id="name-trace-example"></span><div id="trace-ex">
 <figure id="figure-6">
@@ -1894,10 +1889,10 @@ the <code>common_fields</code> list and <code>vantage_point</code> field.<a href
         <h3 id="name-traceerror">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-traceerror" class="section-name selfRef">TraceError</a>
         </h3>
-<p id="section-4.3-1">A TraceError indicates that an attempt to find/convert a file for inclusion in
-the aggregated qlog was made, but there was an error during the process. Rather
-than silently dropping the erroneous file, it can be explicitly included in the
-qlog file as an entry in the <code>traces</code> array, defined in <a href="#trace-error-def" class="auto internal xref">Figure 7</a> as:<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-1">A TraceError records a failure to find or convert a file for inclusion in an
+aggregated qlog file. Instead of silently dropping the file, an aggregator can
+add a TraceError to the <code>traces</code> array. TraceError is defined in
+<a href="#trace-error-def" class="auto internal xref">Figure 7</a> as:<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <span id="name-traceerror-definition"></span><div id="trace-error-def">
 <figure id="figure-7">
           <div class="lang-cddl sourcecode" id="section-4.3-2.1">
@@ -1941,9 +1936,9 @@ TraceError = {
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-qlogfileseq-schema" class="section-name selfRef">QlogFileSeq Schema</a>
       </h2>
 <p id="section-5-1">A qlog file using the QlogFileSeq schema can be serialized to a streamable JSON
-format called JSON Text Sequences (JSON-SEQ) (<span>[<a href="#RFC7464" class="cite xref">RFC7464</a>]</span>). The top-level
-element in this schema defines only a small set of "header" fields and a single
-component trace. This is defined in <a href="#qlog-file-seq-def" class="auto internal xref">Figure 9</a> as:<a href="#section-5-1" class="pilcrow">¶</a></p>
+format called JSON Text Sequences (JSON-SEQ) (<span>[<a href="#RFC7464" class="cite xref">RFC7464</a>]</span>). Its top-level
+element contains a small set of "header" fields and a single trace, defined in
+<a href="#qlog-file-seq-def" class="auto internal xref">Figure 9</a> as:<a href="#section-5-1" class="pilcrow">¶</a></p>
 <span id="name-qlogfileseq-definition"></span><div id="qlog-file-seq-def">
 <figure id="figure-9">
         <div class="lang-cddl sourcecode" id="section-5-2.1">
@@ -1961,8 +1956,8 @@ QlogFileSeq = {
 <p id="section-5-3">The QlogFileSeq schema URI is <code>urn:ietf:params:qlog:file:sequential</code>.<a href="#section-5-3" class="pilcrow">¶</a></p>
 <p id="section-5-4">QlogFileSeq extends LogFile using the CDDL unwrap operator (~), which copies the
 fields presented in <a href="#abstract-logfile" class="auto internal xref">Section 3</a>. Additionally, the required <code>trace</code>
-field contains a single TraceSeq (<a href="#traceseq" class="auto internal xref">Section 5.1</a>), which all qlog events in the
-file are related to.<a href="#section-5-4" class="pilcrow">¶</a></p>
+field contains a single TraceSeq (<a href="#traceseq" class="auto internal xref">Section 5.1</a>), to which all qlog events in the
+file relate.<a href="#section-5-4" class="pilcrow">¶</a></p>
 <p id="section-5-5">See <a href="#format-json-seq" class="auto internal xref">Section 12.2</a> for guidance on populating the <code>serialization_format</code>
 field and other serialization considerations.<a href="#section-5-5" class="pilcrow">¶</a></p>
 <p id="section-5-6">JSON-SEQ serialization example, showing a QlogFileSeq header record followed
@@ -2008,9 +2003,8 @@ shown as &lt;RS&gt;, and ends with a newline; see <span>[<a href="#RFC7464" clas
         <h3 id="name-traceseq">
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-traceseq" class="section-name selfRef">TraceSeq</a>
         </h3>
-<p id="section-5.1-1">TraceSeq is used with QlogFileSeq. It is conceptually similar to a Trace, with
-the exception that qlog events are not contained within it, but rather appended
-after it in a QlogFileSeq.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-1">TraceSeq holds the trace metadata of a QlogFileSeq. Unlike Trace, it has no
+<code>events</code> field; events are logged after it in the QlogFileSeq.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <span id="name-traceseq-definition"></span><div id="trace-seq-def">
 <figure id="figure-11">
           <div class="lang-cddl sourcecode" id="section-5.1-2.1">
