@@ -82,29 +82,28 @@ Table of Contents
      4.7.  mtu_updated
    5.  Transport Events
      5.1.  version_information
-     5.2.  alpn_information
-     5.3.  parameters_set
-     5.4.  parameters_restored
-     5.5.  packet_sent
-     5.6.  packet_received
-     5.7.  packet_dropped
-     5.8.  packet_buffered
-     5.9.  packets_acked
-     5.10. udp_datagrams_sent
-     5.11. udp_datagrams_received
-     5.12. udp_datagram_dropped
-     5.13. stream_state_updated
-     5.14. Frame-Related Events
-       5.14.1.  frames_created
-       5.14.2.  frames_parsed
-     5.15. stream_data_moved
-     5.16. datagram_data_moved
-     5.17. datagram_dropped
-     5.18. connection_data_blocked_updated
-     5.19. stream_data_blocked_updated
-     5.20. datagram_data_blocked_updated
-     5.21. migration_state_updated
-     5.22. timer_updated
+     5.2.  parameters_set
+     5.3.  parameters_restored
+     5.4.  packet_sent
+     5.5.  packet_received
+     5.6.  packet_dropped
+     5.7.  packet_buffered
+     5.8.  packets_acked
+     5.9.  udp_datagrams_sent
+     5.10. udp_datagrams_received
+     5.11. udp_datagram_dropped
+     5.12. stream_state_updated
+     5.13. Frame-Related Events
+       5.13.1.  frames_created
+       5.13.2.  frames_parsed
+     5.14. stream_data_moved
+     5.15. datagram_data_moved
+     5.16. datagram_dropped
+     5.17. connection_data_blocked_updated
+     5.18. stream_data_blocked_updated
+     5.19. datagram_data_blocked_updated
+     5.20. migration_state_updated
+     5.21. timer_updated
    6.  Security Events
      6.1.  key_updated
      6.2.  key_discarded
@@ -158,9 +157,7 @@ Table of Contents
    9.  Handling Packet Coalescing
    10. Security and Privacy Considerations
    11. IANA Considerations
-   12. References
-     12.1.  Normative References
-     12.2.  Informative References
+   12. Normative References
    Acknowledgements
    Change Log
      Since draft-ietf-qlog-quic-events-13:
@@ -225,7 +222,7 @@ Table of Contents
    A qlog trace is typically associated with a single QUIC connection.
    However, some events cannot be tied to a specific connection,
    especially on the server.  For example, a packet_dropped event
-   (Section 5.7) with the trigger "connection_unknown" is for a packet
+   (Section 5.6) with the trigger "connection_unknown" is for a packet
    that matches no known connection.
 
    There are various ways to handle these events, each with tradeoffs
@@ -315,51 +312,49 @@ Table of Contents
    +--------------------------------------+------------+--------------+
    | quic:version_information             | Core       | Section 5.1  |
    +--------------------------------------+------------+--------------+
-   | quic:alpn_information                | Core       | Section 5.2  |
+   | quic:parameters_set                  | Core       | Section 5.2  |
    +--------------------------------------+------------+--------------+
-   | quic:parameters_set                  | Core       | Section 5.3  |
+   | quic:parameters_restored             | Base       | Section 5.3  |
    +--------------------------------------+------------+--------------+
-   | quic:parameters_restored             | Base       | Section 5.4  |
+   | quic:packet_sent                     | Core       | Section 5.4  |
    +--------------------------------------+------------+--------------+
-   | quic:packet_sent                     | Core       | Section 5.5  |
+   | quic:packet_received                 | Core       | Section 5.5  |
    +--------------------------------------+------------+--------------+
-   | quic:packet_received                 | Core       | Section 5.6  |
+   | quic:packet_dropped                  | Base       | Section 5.6  |
    +--------------------------------------+------------+--------------+
-   | quic:packet_dropped                  | Base       | Section 5.7  |
+   | quic:packet_buffered                 | Base       | Section 5.7  |
    +--------------------------------------+------------+--------------+
-   | quic:packet_buffered                 | Base       | Section 5.8  |
+   | quic:packets_acked                   | Extra      | Section 5.8  |
    +--------------------------------------+------------+--------------+
-   | quic:packets_acked                   | Extra      | Section 5.9  |
+   | quic:udp_datagrams_sent              | Extra      | Section 5.9  |
    +--------------------------------------+------------+--------------+
-   | quic:udp_datagrams_sent              | Extra      | Section 5.10 |
+   | quic:udp_datagrams_received          | Extra      | Section 5.10 |
    +--------------------------------------+------------+--------------+
-   | quic:udp_datagrams_received          | Extra      | Section 5.11 |
+   | quic:udp_datagram_dropped            | Extra      | Section 5.11 |
    +--------------------------------------+------------+--------------+
-   | quic:udp_datagram_dropped            | Extra      | Section 5.12 |
-   +--------------------------------------+------------+--------------+
-   | quic:stream_state_updated            | Base       | Section 5.13 |
+   | quic:stream_state_updated            | Base       | Section 5.12 |
    +--------------------------------------+------------+--------------+
    | quic:frames_created                  | Extra      | Section      |
-   |                                      |            | 5.14.1       |
+   |                                      |            | 5.13.1       |
    +--------------------------------------+------------+--------------+
    | quic:frames_parsed                   | Extra      | Section      |
-   |                                      |            | 5.14.2       |
+   |                                      |            | 5.13.2       |
    +--------------------------------------+------------+--------------+
-   | quic:stream_data_moved               | Base       | Section 5.15 |
+   | quic:stream_data_moved               | Base       | Section 5.14 |
    +--------------------------------------+------------+--------------+
-   | quic:datagram_data_moved             | Base       | Section 5.16 |
+   | quic:datagram_data_moved             | Base       | Section 5.15 |
    +--------------------------------------+------------+--------------+
-   | quic:datagram_dropped                | Base       | Section 5.17 |
+   | quic:datagram_dropped                | Base       | Section 5.16 |
    +--------------------------------------+------------+--------------+
-   | quic:connection_data_blocked_updated | Extra      | Section 5.18 |
+   | quic:connection_data_blocked_updated | Extra      | Section 5.17 |
    +--------------------------------------+------------+--------------+
-   | quic:stream_data_blocked_updated     | Extra      | Section 5.19 |
+   | quic:stream_data_blocked_updated     | Extra      | Section 5.18 |
    +--------------------------------------+------------+--------------+
-   | quic:datagram_data_blocked_updated   | Extra      | Section 5.20 |
+   | quic:datagram_data_blocked_updated   | Extra      | Section 5.19 |
    +--------------------------------------+------------+--------------+
-   | quic:migration_state_updated         | Extra      | Section 5.21 |
+   | quic:migration_state_updated         | Extra      | Section 5.20 |
    +--------------------------------------+------------+--------------+
-   | quic:timer_updated                   | Extra      | Section 5.22 |
+   | quic:timer_updated                   | Extra      | Section 5.21 |
    +--------------------------------------+------------+--------------+
    | quic:key_updated                     | Base       | Section 6.1  |
    +--------------------------------------+------------+--------------+
@@ -394,7 +389,6 @@ Table of Contents
                    QUICTupleAssigned /
                    QUICMTUUpdated /
                    QUICVersionInformation /
-                   QUICALPNInformation /
                    QUICParametersSet /
                    QUICParametersRestored /
                    QUICPacketSent /
@@ -474,7 +468,7 @@ Table of Contents
                  Figure 3: QUICConnectionStarted definition
 
    Some QUIC stacks do not handle sockets directly, so they cannot log
-   IP addresses or ports.  All fields of TupleEndpointInfo (Figure 44)
+   IP addresses or ports.  All fields of TupleEndpointInfo (Figure 43)
    are optional, so such a stack can log local and remote with only the
    fields it knows, such as connection_ids.
 
@@ -756,52 +750,10 @@ Table of Contents
    server uses for the connection.  Otherwise, chosen_version is absent,
    and client_versions holds the version the client used.
 
-5.2.  alpn_information
+5.2.  parameters_set
 
-   The alpn_information event supports Application-Layer Protocol
-   Negotiation (ALPN) over the QUIC transport; see [RFC7301] and
-   Section 8.1 of [QUIC-TLS].  It has Core importance level.
-
-   QUIC endpoints are configured with a list of supported ALPN
-   identifiers.  During the TLS handshake, the client sends its list,
-   and the server chooses one identifier from both lists and sends it
-   back.  If no match is found, the connection is closed.
-
-   ALPN identifiers are byte sequences, which are often valid UTF-8.
-   The ALPNIdentifier type can hold either form: byte_value holds the
-   raw bytes, and string_value holds the identifier as text.
-   Implementations SHOULD log at least one form and MAY log both.
-
-   QUICALPNInformation = {
-       ? server_alpns: [* ALPNIdentifier]
-       ? client_alpns: [* ALPNIdentifier]
-       ? chosen_alpn: ALPNIdentifier
-
-       * $$quic-alpninformation-extension
-   }
-
-   ALPNIdentifier = {
-     ? byte_value: hexstring
-     ? string_value: text
-   }
-
-                 Figure 10: QUICALPNInformation definition
-
-   A client usually logs this event twice: first with client_alpns when
-   it offers its list, then with chosen_alpn when it learns the server's
-   choice.  It can instead log a single event with both fields once it
-   learns the choice.
-
-   A server logs this event once, after it chooses, with client_alpns,
-   server_alpns, and chosen_alpn.
-
-5.3.  parameters_set
-
-   The parameters_set event groups settings from several sources, such
-   as transport parameters and the TLS cipher suite, into a single
-   event.  This keeps the number of events low, and lets a reader reason
-   about what the settings do without needing to know which mechanism
-   set each one.  It has Core importance level.
+   The parameters_set event logs connection settings, such as transport
+   parameters.  It has Core importance level.
 
    Most of these settings are set once and never change.  However, they
    are often set at different times during the connection, so a trace
@@ -816,9 +768,7 @@ Table of Contents
    or with fields added through $$quic-parametersset-extension; see
    Section 8.2 of [QLOG-MAIN].
 
-   The initiator field is required.  Settings that both endpoints
-   negotiate, such as tls_cipher, are logged in both the local and the
-   remote event.
+   The initiator field is required.
 
    Each setting starts the connection with its default value, or with no
    value if it has no default.  A parameters_set event that includes a
@@ -844,15 +794,6 @@ Table of Contents
 
    QUICParametersSet = {
        initiator: Initiator
-
-       ; true if valid session ticket was received
-       ? resumption_allowed: bool
-
-       ; true if early data extension was enabled on the TLS layer
-       ? early_data_enabled: bool
-
-       ; e.g., "AES_128_GCM_SHA256"
-       ? tls_cipher: text
 
        ; RFC9000
        ? original_destination_connection_id: ConnectionID
@@ -898,9 +839,9 @@ Table of Contents
        ? value: hexstring
    }
 
-                  Figure 11: QUICParametersSet definition
+                  Figure 10: QUICParametersSet definition
 
-5.4.  parameters_restored
+5.3.  parameters_restored
 
    When using QUIC 0-RTT, clients are expected to remember and restore
    the server's transport parameters from the previous connection.  The
@@ -940,9 +881,9 @@ Table of Contents
        * $$quic-parametersrestored-extension
    }
 
-                Figure 12: QUICParametersRestored definition
+                Figure 11: QUICParametersRestored definition
 
-5.5.  packet_sent
+5.4.  packet_sent
 
    The packet_sent event indicates that a QUIC packet was sent.  It has
    Core importance level.
@@ -976,7 +917,7 @@ Table of Contents
        * $$quic-packetsent-extension
    }
 
-                    Figure 13: QUICPacketSent definition
+                    Figure 12: QUICPacketSent definition
 
    The encryption level and packet number space are not logged
    explicitly, because header.packet_type implies them for the packet
@@ -986,7 +927,7 @@ Table of Contents
 
    The is_mtu_probe_packet field defaults to false.
 
-5.6.  packet_received
+5.5.  packet_received
 
    The packet_received event indicates that a QUIC packet was received.
    It has Core importance level.
@@ -1011,7 +952,7 @@ Table of Contents
        * $$quic-packetreceived-extension
    }
 
-                  Figure 14: QUICPacketReceived definition
+                  Figure 13: QUICPacketReceived definition
 
    The encryption level and packet number space are not logged
    explicitly, because header.packet_type implies them for the packet
@@ -1019,7 +960,7 @@ Table of Contents
 
    The datagram_payload_checksum field is described in Section 9.
 
-5.7.  packet_dropped
+5.6.  packet_dropped
 
    The packet_dropped event indicates that a QUIC packet was dropped.
    It has Base importance level.
@@ -1031,7 +972,7 @@ Table of Contents
        ? header: PacketHeader
        ? raw: RawInfo
        ? datagram_payload_checksum: uint32
-       ? details: {* text => any}
+       ? details: {* identifier => any}
        ? trigger:
            "internal_error" /
            "rejected" /
@@ -1046,7 +987,7 @@ Table of Contents
        * $$quic-packetdropped-extension
    }
 
-                  Figure 15: QUICPacketDropped definition
+                  Figure 14: QUICPacketDropped definition
 
    The trigger field gives a general reason for dropping the packet, and
    the details field can hold additional implementation-specific
@@ -1077,7 +1018,7 @@ Table of Contents
 
    The datagram_payload_checksum field is described in Section 9.
 
-5.8.  packet_buffered
+5.7.  packet_buffered
 
    The packet_buffered event is emitted when a packet is buffered
    because it cannot be processed yet, for example because the keys to
@@ -1103,11 +1044,11 @@ Table of Contents
        * $$quic-packetbuffered-extension
    }
 
-                  Figure 16: QUICPacketBuffered definition
+                  Figure 15: QUICPacketBuffered definition
 
    The datagram_payload_checksum field is described in Section 9.
 
-5.9.  packets_acked
+5.8.  packets_acked
 
    The packets_acked event is emitted when one or more sent packets are
    acknowledged by the peer for the first time.  It has Extra importance
@@ -1127,13 +1068,13 @@ Table of Contents
        * $$quic-packetsacked-extension
    }
 
-                   Figure 17: QUICPacketsAcked definition
+                   Figure 16: QUICPacketsAcked definition
 
    The packet_number_space field defaults to "application_data", the
    packet number space that most packets in a typical QUIC connection
    use.
 
-5.10.  udp_datagrams_sent
+5.9.  udp_datagrams_sent
 
    The udp_datagrams_sent event indicates that one or more UDP datagrams
    were passed to the network socket.  It can show how QUIC packet
@@ -1157,7 +1098,7 @@ Table of Contents
        * $$quic-udpdatagramssent-extension
    }
 
-                 Figure 18: QUICUDPDatagramsSent definition
+                 Figure 17: QUICUDPDatagramsSent definition
 
    The RawInfo fields exclude UDP headers, because QUIC implementations
    do not always handle UDP directly.
@@ -1167,7 +1108,7 @@ Table of Contents
 
    The datagram_payload_checksums field is described in Section 9.
 
-5.11.  udp_datagrams_received
+5.10.  udp_datagrams_received
 
    The udp_datagrams_received event indicates that one or more UDP
    datagrams were received from the network socket.  It can show how the
@@ -1191,19 +1132,19 @@ Table of Contents
        * $$quic-udpdatagramsreceived-extension
    }
 
-               Figure 19: QUICUDPDatagramsReceived definition
+               Figure 18: QUICUDPDatagramsReceived definition
 
    If an event omits the ecn field, the ECN bits are the same as on the
    last udp_datagrams_received event.
 
    The datagram_payload_checksums field is described in Section 9.
 
-5.12.  udp_datagram_dropped
+5.11.  udp_datagram_dropped
 
    The udp_datagram_dropped event indicates that a UDP datagram was
    dropped, typically because it does not contain a valid QUIC packet.
    If the datagram contains a valid QUIC packet that is dropped for
-   another reason, the packet_dropped event (Section 5.7) is used
+   another reason, the packet_dropped event (Section 5.6) is used
    instead.  It has Extra importance level.
 
    QUICUDPDatagramDropped = {
@@ -1215,9 +1156,9 @@ Table of Contents
        * $$quic-udpdatagramdropped-extension
    }
 
-                Figure 20: QUICUDPDatagramDropped definition
+                Figure 19: QUICUDPDatagramDropped definition
 
-5.13.  stream_state_updated
+5.12.  stream_state_updated
 
    The stream_state_updated event is emitted when the state of a QUIC
    stream changes; see Section 3 of [QUIC-TRANSPORT].  Most state
@@ -1280,7 +1221,7 @@ Table of Contents
 
    $StreamState /= BaseStreamStates / GranularStreamStates
 
-                Figure 21: QUICStreamStateUpdated definition
+                Figure 20: QUICStreamStateUpdated definition
 
    QUIC implementations SHOULD log the BaseStreamStates, and can add the
    GranularStreamStates when more in-depth debugging is required.  Tools
@@ -1290,9 +1231,9 @@ Table of Contents
    for example when a stream is closed because of a RESET_STREAM or
    STOP_SENDING frame.
 
-5.14.  Frame-Related Events
+5.13.  Frame-Related Events
 
-   While the packet_sent (Section 5.5) and packet_received (Section 5.6)
+   While the packet_sent (Section 5.4) and packet_received (Section 5.5)
    events can convey all frames contained in a single QUIC packet, some
    implementations might not be able or willing to include frame
    information at the moment either event is logged.
@@ -1339,7 +1280,7 @@ Table of Contents
    not available when a packet event is logged, for example because
    frame processing was deferred.
 
-5.14.1.  frames_created
+5.13.1.  frames_created
 
    The frames_created event indicates that a set of QUIC frames was
    created.  It has Extra importance level.
@@ -1351,9 +1292,9 @@ Table of Contents
        * $$quic-framescreated-extension
    }
 
-                  Figure 22: QUICFramesCreated definition
+                  Figure 21: QUICFramesCreated definition
 
-5.14.2.  frames_parsed
+5.13.2.  frames_parsed
 
    The frames_parsed event indicates that a set of QUIC frames was
    parsed.  It has Extra importance level.
@@ -1365,9 +1306,9 @@ Table of Contents
        * $$quic-framesparsed-extension
    }
 
-                   Figure 23: QUICFramesParsed definition
+                   Figure 22: QUICFramesParsed definition
 
-5.15.  stream_data_moved
+5.14.  stream_data_moved
 
    The stream_data_moved event indicates that QUIC stream data moved
    between layers.  It has Base importance level.
@@ -1395,7 +1336,7 @@ Table of Contents
    omitted or be zero.
 
    This event covers only data in QUIC streams.  For data in QUIC
-   datagrams, see the datagram_data_moved event (Section 5.16).
+   datagrams, see the datagram_data_moved event (Section 5.15).
 
    QUICStreamDataMoved = {
        ? stream_id: uint64
@@ -1418,9 +1359,9 @@ Table of Contents
    $DataMovedAdditionalInfo /= "fin_set" /
                                "stream_reset"
 
-                 Figure 24: QUICStreamDataMoved definition
+                 Figure 23: QUICStreamDataMoved definition
 
-5.16.  datagram_data_moved
+5.15.  datagram_data_moved
 
    The datagram_data_moved event indicates that QUIC datagram data (see
    [QUIC-DATAGRAM]) moved between layers.  It has Base importance level.
@@ -1441,7 +1382,7 @@ Table of Contents
    headers, and raw.length MUST reflect that.
 
    This event covers only data in QUIC datagrams.  For data in QUIC
-   streams, see the stream_data_moved event (Section 5.15).
+   streams, see the stream_data_moved event (Section 5.14).
 
    QUICDatagramDataMoved = {
        ? from: $DataLocation
@@ -1451,9 +1392,9 @@ Table of Contents
        * $$quic-datagramdatamoved-extension
    }
 
-                Figure 25: QUICDatagramDataMoved definition
+                Figure 24: QUICDatagramDataMoved definition
 
-5.17.  datagram_dropped
+5.16.  datagram_dropped
 
    The datagram_dropped event indicates that QUIC DATAGRAM data (see
    [RFC9221]) was discarded locally, before sending or after reception.
@@ -1466,7 +1407,7 @@ Table of Contents
 
    Received DATAGRAM data can be discarded while its packet is still
    acknowledged.  For drops of entire QUIC packets, use packet_dropped
-   (Section 5.7).
+   (Section 5.6).
 
    QUICDatagramDropped = {
        ? direction: "sending" /
@@ -1482,9 +1423,9 @@ Table of Contents
        * $$quic-datagramdropped-extension
    }
 
-                 Figure 26: QUICDatagramDropped definition
+                 Figure 25: QUICDatagramDropped definition
 
-5.18.  connection_data_blocked_updated
+5.17.  connection_data_blocked_updated
 
    The connection_data_blocked_updated event indicates that the QUIC
    connection became blocked or unblocked for sending data.  It has
@@ -1516,9 +1457,9 @@ Table of Contents
                      "stream_id" /
                      "application"
 
-           Figure 27: QUICConnectionDataBlockedUpdated definition
+           Figure 26: QUICConnectionDataBlockedUpdated definition
 
-5.19.  stream_data_blocked_updated
+5.18.  stream_data_blocked_updated
 
    The stream_data_blocked_updated event indicates that a QUIC stream
    became blocked or unblocked for sending.  It has Extra importance
@@ -1535,9 +1476,9 @@ Table of Contents
        * $$quic-streamdatablockedupdated-extension
    }
 
-             Figure 28: QUICStreamDataBlockedUpdated definition
+             Figure 27: QUICStreamDataBlockedUpdated definition
 
-5.20.  datagram_data_blocked_updated
+5.19.  datagram_data_blocked_updated
 
    The datagram_data_blocked_updated event indicates that QUIC datagrams
    became blocked or unblocked for sending.  It has Extra importance
@@ -1552,9 +1493,9 @@ Table of Contents
        * $$quic-datagramdatablockedupdated-extension
    }
 
-            Figure 29: QUICDatagramDataBlockedUpdated definition
+            Figure 28: QUICDatagramDataBlockedUpdated definition
 
-5.21.  migration_state_updated
+5.20.  migration_state_updated
 
    The migration_state_updated event logs the progress of a connection
    migration by a client; see Section 9 of [QUIC-TRANSPORT].  It has
@@ -1608,9 +1549,9 @@ Table of Contents
        ; new path is now fully used, old path is discarded
        "migration_complete"
 
-              Figure 30: QUICMigrationStateUpdated definition
+              Figure 29: QUICMigrationStateUpdated definition
 
-5.22.  timer_updated
+5.21.  timer_updated
 
    The timer_updated event is emitted when a timer changes state.  It
    has Extra importance level.
@@ -1670,7 +1611,7 @@ Table of Contents
        * $$quic-timerupdated-extension
    }
 
-                   Figure 31: QUICTimerUpdated definition
+                   Figure 30: QUICTimerUpdated definition
 
 6.  Security Events
 
@@ -1699,7 +1640,7 @@ Table of Contents
        * $$quic-keyupdated-extension
    }
 
-                    Figure 32: QUICKeyUpdated definition
+                    Figure 31: QUICKeyUpdated definition
 
    The key_phase field holds the full key phase, which identifies the
    generation of keys; it corresponds to @M and @N in Figure 9 of
@@ -1731,7 +1672,7 @@ Table of Contents
        * $$quic-keydiscarded-extension
    }
 
-                   Figure 33: QUICKeyDiscarded definition
+                   Figure 32: QUICKeyDiscarded definition
 
 7.  Recovery Events
 
@@ -1792,7 +1733,7 @@ Table of Contents
        * $$quic-recoveryparametersset-extension
    }
 
-              Figure 34: QUICRecoveryParametersSet definition
+              Figure 33: QUICRecoveryParametersSet definition
 
    Parameters that this document does not define, such as those of other
    loss detection and recovery algorithms, can be added through $$quic-
@@ -1838,7 +1779,7 @@ Table of Contents
        * $$quic-recoverymetricsupdated-extension
    }
 
-              Figure 35: QUICRecoveryMetricsUpdated definition
+              Figure 34: QUICRecoveryMetricsUpdated definition
 
    To make logging easier, implementations MAY log values that are the
    same as previously reported values; for example, two consecutive
@@ -1870,7 +1811,7 @@ Table of Contents
        * $$quic-congestionstateupdated-extension
    }
 
-              Figure 36: QUICCongestionStateUpdated definition
+              Figure 35: QUICCongestionStateUpdated definition
 
    The trigger field SHOULD be logged if a state change can have more
    than one cause.  For example, NewReno enters recovery when it detects
@@ -1897,7 +1838,7 @@ Table of Contents
        * $$quic-packetlost-extension
    }
 
-                    Figure 37: QUICPacketLost definition
+                    Figure 36: QUICPacketLost definition
 
    The frames field lists the frames that the lost packet carried.  It
    is optional, because not all implementations keep sent packets in
@@ -1956,7 +1897,7 @@ Table of Contents
        * $$quic-markedforretransmit-extension
    }
 
-               Figure 38: QUICMarkedForRetransmit definition
+               Figure 37: QUICMarkedForRetransmit definition
 
 7.6.  ecn_state_updated
 
@@ -1983,7 +1924,7 @@ Table of Contents
      ; testing was successful
      "capable"
 
-                 Figure 39: QUICECNStateUpdated definition
+                 Figure 38: QUICECNStateUpdated definition
 
    The trigger field can be used to log why the state changed, for
    example which ECN validation check in Section 13.4.2 of
@@ -1995,20 +1936,20 @@ Table of Contents
 
    QuicVersion = hexstring
 
-                     Figure 40: QuicVersion definition
+                     Figure 39: QuicVersion definition
 
 8.2.  ConnectionID
 
    ConnectionID = hexstring
 
-                     Figure 41: ConnectionID definition
+                     Figure 40: ConnectionID definition
 
 8.3.  Initiator
 
    Initiator = "local" /
                "remote"
 
-                      Figure 42: Initiator definition
+                      Figure 41: Initiator definition
 
 8.4.  IPAddressPort
 
@@ -2023,7 +1964,7 @@ Table of Contents
        port: uint16
    } / text
 
-                    Figure 43: IPAddressPort definition
+                    Figure 42: IPAddressPort definition
 
 8.5.  TupleEndpointInfo
 
@@ -2048,7 +1989,7 @@ Table of Contents
        * $$quic-tupleendpointinfo-extension
    }
 
-                  Figure 44: TupleEndpointInfo definition
+                  Figure 43: TupleEndpointInfo definition
 
 8.6.  PacketType
 
@@ -2061,7 +2002,7 @@ Table of Contents
                    "stateless_reset" /
                    "unknown"
 
-                      Figure 45: PacketType definition
+                      Figure 44: PacketType definition
 
 8.7.  PacketNumberSpace
 
@@ -2069,7 +2010,7 @@ Table of Contents
                          "handshake" /
                          "application_data"
 
-                  Figure 46: PacketNumberSpace definition
+                  Figure 45: PacketNumberSpace definition
 
 8.8.  PacketHeader
 
@@ -2129,7 +2070,7 @@ Table of Contents
        * $$quic-packetheader-extension
    }
 
-                     Figure 47: PacketHeader definition
+                     Figure 46: PacketHeader definition
 
 8.9.  Token
 
@@ -2139,7 +2080,7 @@ Table of Contents
        ; decoded fields included in the token
        ; (typically: peer's IP address, creation time)
        ? details: {
-         * text => any
+         * identifier => any
        }
        ? raw: RawInfo
 
@@ -2149,7 +2090,7 @@ Table of Contents
    $TokenType /= "retry" /
                  "resumption"
 
-                        Figure 48: Token definition
+                        Figure 47: Token definition
 
    The token carried in an Initial packet is either a token from a Retry
    packet, or one that the server provided earlier in a NEW_TOKEN frame,
@@ -2163,7 +2104,7 @@ Table of Contents
    ; always 16 bytes
    StatelessResetToken = hexstring
 
-                 Figure 49: StatelessResetToken definition
+                 Figure 48: StatelessResetToken definition
 
    The stateless reset token is defined in Section 10.3 of
    [QUIC-TRANSPORT].
@@ -2179,7 +2120,7 @@ Table of Contents
                "server_1rtt_secret" /
                "client_1rtt_secret"
 
-                       Figure 50: KeyType definition
+                       Figure 49: KeyType definition
 
 8.12.  ECN
 
@@ -2188,7 +2129,7 @@ Table of Contents
 
    ECN = "Not-ECT" / "ECT(1)" / "ECT(0)" / "CE"
 
-                         Figure 51: ECN definition
+                         Figure 50: ECN definition
 
 8.13.  QUIC Frames
 
@@ -2198,10 +2139,10 @@ Table of Contents
 
    ; The QuicFrame is any key-value map (e.g., JSON object)
    $QuicFrame /= {
-       * text => any
+       * identifier => any
    }
 
-                Figure 52: QuicFrame type socket definition
+                Figure 51: QuicFrame type socket definition
 
    The QUIC frame types defined in this document are as follows:
 
@@ -2231,7 +2172,7 @@ Table of Contents
 
    $QuicFrame /= QuicBaseFrames
 
-                    Figure 53: QuicBaseFrames definition
+                    Figure 52: QuicBaseFrames definition
 
 8.13.1.  PaddingFrame
 
@@ -2248,7 +2189,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                     Figure 54: PaddingFrame definition
+                     Figure 53: PaddingFrame definition
 
 8.13.2.  PingFrame
 
@@ -2257,7 +2198,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                      Figure 55: PingFrame definition
+                      Figure 54: PingFrame definition
 
 8.13.3.  AckFrame
 
@@ -2285,7 +2226,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                       Figure 56: AckFrame definition
+                       Figure 55: AckFrame definition
 
    The ranges in acked_ranges do not have to be in order; for example,
    [[5,9],[1,4]] is valid.
@@ -2313,7 +2254,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                   Figure 57: ResetStreamFrame definition
+                   Figure 56: ResetStreamFrame definition
 
 8.13.5.  ResetStreamAtFrame
 
@@ -2341,7 +2282,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                  Figure 58: ResetStreamAtFrame definition
+                  Figure 57: ResetStreamAtFrame definition
 
 8.13.6.  StopSendingFrame
 
@@ -2360,7 +2301,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                   Figure 59: StopSendingFrame definition
+                   Figure 58: StopSendingFrame definition
 
 8.13.7.  CryptoFrame
 
@@ -2374,7 +2315,7 @@ Table of Contents
        raw: RawInfo
    }
 
-                     Figure 60: CryptoFrame definition
+                     Figure 59: CryptoFrame definition
 
 8.13.8.  NewTokenFrame
 
@@ -2384,7 +2325,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                    Figure 61: NewTokenFrame definition
+                    Figure 60: NewTokenFrame definition
 
 8.13.9.  StreamFrame
 
@@ -2403,7 +2344,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                     Figure 62: StreamFrame definition
+                     Figure 61: StreamFrame definition
 
 8.13.10.  MaxDataFrame
 
@@ -2413,7 +2354,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                     Figure 63: MaxDataFrame definition
+                     Figure 62: MaxDataFrame definition
 
 8.13.11.  MaxStreamDataFrame
 
@@ -2424,7 +2365,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 64: MaxStreamDataFrame definition
+                  Figure 63: MaxStreamDataFrame definition
 
 8.13.12.  MaxStreamsFrame
 
@@ -2435,7 +2376,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                   Figure 65: MaxStreamsFrame definition
+                   Figure 64: MaxStreamsFrame definition
 
 8.13.13.  DataBlockedFrame
 
@@ -2445,7 +2386,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                   Figure 66: DataBlockedFrame definition
+                   Figure 65: DataBlockedFrame definition
 
 8.13.14.  StreamDataBlockedFrame
 
@@ -2456,7 +2397,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                Figure 67: StreamDataBlockedFrame definition
+                Figure 66: StreamDataBlockedFrame definition
 
 8.13.15.  StreamsBlockedFrame
 
@@ -2467,7 +2408,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                 Figure 68: StreamsBlockedFrame definition
+                 Figure 67: StreamsBlockedFrame definition
 
 8.13.16.  NewConnectionIDFrame
 
@@ -2484,7 +2425,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                 Figure 69: NewConnectionIDFrame definition
+                 Figure 68: NewConnectionIDFrame definition
 
 8.13.17.  RetireConnectionIDFrame
 
@@ -2494,7 +2435,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-               Figure 70: RetireConnectionIDFrame definition
+               Figure 69: RetireConnectionIDFrame definition
 
 8.13.18.  PathChallengeFrame
 
@@ -2506,7 +2447,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 71: PathChallengeFrame definition
+                  Figure 70: PathChallengeFrame definition
 
 8.13.19.  PathResponseFrame
 
@@ -2518,7 +2459,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 72: PathResponseFrame definition
+                  Figure 71: PathResponseFrame definition
 
 8.13.20.  ConnectionCloseFrame
 
@@ -2561,7 +2502,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                 Figure 73: ConnectionCloseFrame definition
+                 Figure 72: ConnectionCloseFrame definition
 
 8.13.21.  HandshakeDoneFrame
 
@@ -2570,7 +2511,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 74: HandshakeDoneFrame definition
+                  Figure 73: HandshakeDoneFrame definition
 
 8.13.22.  UnknownFrame
 
@@ -2583,7 +2524,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                     Figure 75: UnknownFrame definition
+                     Figure 74: UnknownFrame definition
 
 8.13.23.  DatagramFrame
 
@@ -2599,7 +2540,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                    Figure 76: DatagramFrame definition
+                    Figure 75: DatagramFrame definition
 
 8.14.  TransportError
 
@@ -2628,7 +2569,7 @@ Table of Contents
                     ; there is no value to reflect CRYPTO_ERROR
                     ; use the CryptoError type instead
 
-                    Figure 77: TransportError definition
+                    Figure 76: TransportError definition
 
 8.15.  ApplicationError
 
@@ -2639,7 +2580,7 @@ Table of Contents
 
    $ApplicationError /= "unknown"
 
-                   Figure 78: ApplicationError definition
+                   Figure 77: ApplicationError definition
 
    Event schemas for application protocols MUST add their error strings
    by extending the $ApplicationError socket; see Section 8.2 of
@@ -2660,7 +2601,7 @@ Table of Contents
    ; all strings from "crypto_error_0x100" to "crypto_error_0x1ff"
    CryptoError = text .regexp "crypto_error_0x1[0-9a-f][0-9a-f]"
 
-                     Figure 79: CryptoError definition
+                     Figure 78: CryptoError definition
 
 9.  Handling Packet Coalescing
 
@@ -2691,16 +2632,16 @@ Table of Contents
 
    Event Types:  server_listening, connection_started,
       connection_closed, spin_bit_updated, connection_state_updated,
-      tuple_assigned, mtu_updated, version_information,
-      alpn_information, parameters_set, parameters_restored,
-      packet_sent, packet_received, packet_dropped, packet_buffered,
-      packets_acked, udp_datagrams_sent, udp_datagrams_received,
-      udp_datagram_dropped, stream_state_updated, frames_created,
-      frames_parsed, stream_data_moved, datagram_data_moved,
-      datagram_dropped, connection_data_blocked_updated,
-      stream_data_blocked_updated, datagram_data_blocked_updated,
-      migration_state_updated, timer_updated, key_updated,
-      key_discarded, recovery_parameters_set, recovery_metrics_updated,
+      tuple_assigned, mtu_updated, version_information, parameters_set,
+      parameters_restored, packet_sent, packet_received, packet_dropped,
+      packet_buffered, packets_acked, udp_datagrams_sent,
+      udp_datagrams_received, udp_datagram_dropped,
+      stream_state_updated, frames_created, frames_parsed,
+      stream_data_moved, datagram_data_moved, datagram_dropped,
+      connection_data_blocked_updated, stream_data_blocked_updated,
+      datagram_data_blocked_updated, migration_state_updated,
+      timer_updated, key_updated, key_discarded,
+      recovery_parameters_set, recovery_metrics_updated,
       congestion_state_updated, packet_lost, marked_for_retransmit,
       ecn_state_updated
 
@@ -2709,9 +2650,7 @@ Table of Contents
 
    Reference:  This document
 
-12.  References
-
-12.1.  Normative References
+12.  Normative References
 
    [CDDL]     Birkholz, H., Vigano, C., and C. Bormann, "Concise Data
               Definition Language (CDDL): A Notational Convention to
@@ -2777,13 +2716,6 @@ Table of Contents
    [RFC9868]  Touch, J. and C. Heard, Ed., "Transport Options for UDP",
               RFC 9868, DOI 10.17487/RFC9868, October 2025,
               <https://www.rfc-editor.org/rfc/rfc9868>.
-
-12.2.  Informative References
-
-   [RFC7301]  Friedl, S., Popov, A., Langley, A., and E. Stephan,
-              "Transport Layer Security (TLS) Application-Layer Protocol
-              Negotiation Extension", RFC 7301, DOI 10.17487/RFC7301,
-              July 2014, <https://www.rfc-editor.org/rfc/rfc7301>.
 
 Acknowledgements
 
