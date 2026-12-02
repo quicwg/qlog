@@ -73,7 +73,6 @@ Table of Contents
    1.  Introduction
      1.1.  Conventions and Terminology
      1.2.  Use of CDDL
-     1.3.  Identifiers
    2.  Design Overview
      2.1.  Default Values
    3.  Abstract LogFile Class
@@ -229,11 +228,6 @@ Table of Contents
    ; is only CBOR and not JSON compatible
    hexstring = text .regexp "([0-9a-f]{2})*"
 
-   ; a field name, namespace identifier, or event type identifier;
-   ; see the Identifiers section
-   ; examples: packet_sent, quic, http3
-   identifier = text .regexp "[a-z][a-z0-9]*(_[a-z0-9]+)*"
-
                  Figure 1: Additional CDDL type definitions
 
    All timestamps and time-related values (e.g., offsets) in qlog are
@@ -278,22 +272,9 @@ Table of Contents
 
    *  ; : single-line comment
 
-   *  * identifier => any : special syntax to indicate 0 or more fields
-      that have an identifier key that maps to any value.  Used to
-      indicate a generic JSON object.
-
-1.3.  Identifiers
-
-   Field names, namespace identifiers, and event type identifiers
-   (Section 9) MUST use the identifier syntax.  An identifier consists
-   of lowercase letters, digits, and "_".  It starts with a letter, and
-   each "_" sits between two letters or digits.  The identifier type in
-   Figure 1 defines this syntax.
-
-   This requirement applies to every key in a serialized log, including
-   custom fields, keys in free-form maps such as details, and keys
-   nested inside a value of type any.  CDDL cannot check keys inside a
-   value of type any, so for those keys only this text applies.
+   *  * text => any : special syntax to indicate 0 or more fields that
+      have a string key that maps to any value.  Used to indicate a
+      generic JSON object.
 
 2.  Design Overview
 
@@ -729,7 +710,7 @@ Table of Contents
    Implementation = {
        ? name: text
        ? version: text
-       * identifier => any
+       * text => any
    }
 
                     Figure 14: Implementation definition
@@ -759,8 +740,7 @@ Table of Contents
 
    Event = {
        time: float64
-       ; namespace identifier ":" event type identifier
-       name: text .regexp "[a-z][a-z0-9]*(_[a-z0-9]+)*:[a-z][a-z0-9]*(_[a-z0-9]+)*"
+       name: text
        data: $ProtocolEventData
        ? tuple: TupleID
        ? time_format: TimeFormat
@@ -768,7 +748,7 @@ Table of Contents
        ? system_info: SystemInformation
 
        ; events can contain any amount of custom fields
-       * identifier => any
+       * text => any
    }
 
                         Figure 16: Event definition
@@ -1221,7 +1201,7 @@ Table of Contents
        ? time_format: TimeFormat
        ? reference_time: ReferenceTime
        ? group_id: GroupID
-       * identifier => any
+       * text => any
    }
 
                      Figure 28: CommonFields definition
@@ -1251,22 +1231,22 @@ Table of Contents
    urn:ietf:params:qlog:events:ipoac.
 
    Concrete event types MUST belong to a single event namespace and MUST
-   have an event type identifier that uses the identifier syntax; see
-   Section 1.3.
+   have a non-empty identifier of type text.
 
-   New namespaces MUST have a globally-unique namespace identifier that
-   uses the identifier syntax; see Section 1.3.  Namespaces are mutable
-   and MAY be extended with new events.
+   New namespaces MUST have a non-empty globally-unique text identifier
+   using only characters in the URI unreserved range; see Section 2.3 of
+   [RFC3986].  Namespaces are mutable and MAY be extended with new
+   events.
 
    The value of a qlog event name field MUST be the concatenation of
    namespace identifier, colon (':'), and event type identifier (for
-   example: quic:packet_sent).  A name without this form is malformed;
-   see Section 14.  The resulting concatenation MUST be globally unique,
-   so log files can contain events from multiple event schemas without
-   the risk of name collisions.  The designated expert checks this for
-   the event types listed in the registry; see Section 9.1.  A (private
-   or non-standard) event schema that does not list its event types
-   there cannot rely on its event names being unique.
+   example: quic:packet_sent).  The resulting concatenation MUST be
+   globally unique, so log files can contain events from multiple event
+   schemas without the risk of name collisions.  The designated expert
+   checks this for the event types listed in the registry; see
+   Section 9.1.  A (private or non-standard) event schema that does not
+   list its event types there cannot rely on its event names being
+   unique.
 
    A single event schema contains exactly one of the following:
 
@@ -1368,11 +1348,9 @@ Table of Contents
    Review policy, per Section 4.5 of [RFC8126].  When reviewing
    requests, the expert MUST check that the URI is appropriate to the
    event schema and satisfies the requirements in Section 9 and this
-   section.  The expert MUST also check that the namespace identifier,
-   each listed event type, and the field names in the referenced
-   specification use the identifier syntax; see Section 1.3.  A request
-   to register a private or non-standard schema URI using a URN of the
-   forms reserved for schemas defined by an RFC above MUST be rejected.
+   section.  A request to register a private or non-standard schema URI
+   using a URN of the forms reserved for schemas defined by an RFC above
+   MUST be rejected.
 
    Registration requests should use the template defined in Section 16.
 
@@ -1394,16 +1372,6 @@ Table of Contents
    the form * $$NAMESPACE-EVENTTYPE-extension.  Other event schemas add
    fields to it with plugs that use the //= operator, and several plugs
    can extend the same socket.  An example is shown in Figure 30.
-
-   By convention, the socket name is the namespace identifier, a hyphen,
-   the event type identifier with each "_" removed, and the suffix
-   -extension.  For example, the quic:packet_sent event uses $$quic-
-   packetsent-extension.  A data type that is not event data uses its
-   CDDL type name in lowercase in place of the event type identifier.
-   For example, PacketHeader uses $$quic-packetheader-extension.  A plug
-   uses the socket name that the original definition declares, so a
-   definition can use a different name.  For example, a different name
-   avoids two definitions that share a socket.
 
    ; original definition in event schema A
    MyNSEventX = {
@@ -1566,8 +1534,16 @@ Table of Contents
 
 9.3.  Event Importance Levels
 
-   qlog defines three event importance levels, in decreasing order of
-   importance and expected usage:
+   Depending on how events are designed, it may be that several events
+   allow the logging of similar or overlapping data.  For example the
+   separate QUIC connection_started event overlaps with the more generic
+   connection_state_updated.  In these cases, it is not always clear
+   which event should be logged or used, and which event should take
+   precedence if, for example, both are present and provide conflicting
+   information.
+
+   To aid in this decision making, qlog defines three event importance
+   levels, in decreasing order of importance and expected usage:
 
    *  Core
 
@@ -1577,33 +1553,40 @@ Table of Contents
 
    Concrete event types SHOULD define an importance level.
 
-   Core-level events are the most useful for understanding how the
-   protocol behaves.  They typically cover packet and frame parsing and
-   creation, and basic internal metrics.
+   Core-level events SHOULD be present in all qlog files for a given
+   protocol.  These are typically tied to basic packet and frame parsing
+   and creation, as well as listing basic internal metrics.  Tool
+   implementers SHOULD expect and add support for these events, though
+   SHOULD NOT expect all Core events to be present in each qlog trace.
 
-   Base-level events add detail for debugging.  They typically cover
-   passing data around in buffers, changes to internal state machines,
-   and when decisions are made based on received data.  Most can be
-   inferred from Core-level events that include all their properties,
-   but explicit logging often makes it clearer how the implementation
-   behaves.
+   Base-level events add additional debugging options and MAY be present
+   in qlog files.  Most of these can be implicitly inferred from data in
+   Core events (if those contain all their properties), but for many it
+   is better to log the events explicitly as well, making it clearer how
+   the implementation behaves.  These events are for example tied to
+   passing data around in buffers, to how internal state machines
+   change, and used to help show when decisions are actually made based
+   on received data.  Tool implementers SHOULD at least add support for
+   showing the contents of these events, if they do not handle them
+   explicitly.
 
-   Extra-level events are mostly useful for low-level debugging of the
-   implementation, rather than the protocol.  They allow fine-grained
-   tracking of internal behavior.
+   Extra-level events are considered mostly useful for low-level
+   debugging of the implementation, rather than the protocol.  They
+   allow more fine-grained tracking of internal behavior.  As such, they
+   MAY be present in qlog files and tool implementers MAY add support
+   for these, but they are not required to.
 
-   Implementations might omit some details from events, such as frame
-   contents, for performance or privacy reasons (see Section 15).  In
-   that case, logging other events can recover some of the missing
-   information.  For example, a QUIC implementation can omit the details
-   of STREAM frames from its packet_received events and log
-   stream_state_updated events instead.
+   Implementers might choose not to log some details in Core-level
+   events, such as data content, for performance or privacy reasons (see
+   Section 15).  In that case, they SHOULD log relevant Base-level
+   events instead, so that the qlog output remains usable.  For example,
+   a QUIC implementation can omit the details of STREAM frames from its
+   packet_received events and log stream_state_updated events instead.
 
-   Several event types can log similar or overlapping data.  For
-   example, the QUIC connection_started event overlaps with the more
-   generic connection_state_updated.  The document that defines
-   overlapping event types can say which to use in which situations, and
-   which takes precedence if both are present and conflict.
+   Finally, for event types whose data (partially) overlap with other
+   event types' definitions, where necessary the document defining them
+   should include explicit guidance on which to use in specific
+   situations.
 
 9.4.  Relationship to On-the-Wire Data
 
@@ -1783,7 +1766,7 @@ Table of Contents
 
    SimulationScenario = {
        ? name: text
-       ? details: {* identifier => any }
+       ? details: {* text => any }
 
        * $$simulation-scenario-extension
    }
@@ -1905,7 +1888,8 @@ Table of Contents
 
    In accordance with Section 8.1 of [RFC8259], JSON files are required
    to use UTF-8 both for the file itself and the string values it
-   contains.
+   contains.  In addition, all qlog field names MUST be lowercase when
+   serialized to JSON.
 
    In order to serialize CDDL-based qlog event and data structure
    definitions to JSON, the official CDDL-to-JSON mapping defined in
@@ -1952,6 +1936,9 @@ Table of Contents
    When mapping qlog to JSON-SEQ, the Media Type is "application/
    qlog+json-seq" per [RFC8091].  The file extension/suffix SHOULD be
    ".sqlog" (for "streaming" qlog).
+
+   While not specifically required by the JSON-SEQ specification, all
+   qlog field names MUST be lowercase when serialized to JSON-SEQ.
 
    In order to serialize all other CDDL-based qlog event and data
    structure definitions to JSON-SEQ, the official CDDL-to-JSON mapping
@@ -2003,11 +1990,12 @@ Table of Contents
    file it actually contained.  In these cases, the original byte-size
    length cannot be obtained from the serialized value directly.
 
-   A schema definition can pair a field of type hexstring with a
-   separate, length-indicating field, as RawInfo does (Section 11).  The
-   length field preserves the original length when the value is
-   truncated, and also allows the value to be omitted completely (e.g.,
-   out of privacy or security considerations).
+   As such, all qlog schema definitions SHOULD include a separate,
+   length-indicating field for all fields of type hexstring they
+   specify, see for example Section 11.  This not only ensures the
+   original length can always be retrieved, but also allows the omission
+   of any raw value bytes of the field completely (e.g., out of privacy
+   or security considerations).
 
    To reduce overhead however and in the case the full raw value is
    logged, the extra length-indicating field can be left out.  As such,
@@ -2154,8 +2142,7 @@ Table of Contents
    values in the qlog format that they do not recognize.  Tools SHOULD
    indicate even unknown event occurrences within their context (e.g.,
    marking unknown events on a timeline for manual interpretation by the
-   user).  Tools MUST treat an event with a malformed name (Section 9)
-   as an unknown event.
+   user).
 
    Tool authors should be aware that, depending on the logging
    implementation, some events will not always be present in all traces.

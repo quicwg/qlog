@@ -1173,16 +1173,13 @@ of this document.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
         </h2>
 <nav class="toc"><ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
-            <p id="section-toc.1-1.1.1"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
                 <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-conventions-and-terminology" class="internal xref">Conventions and Terminology</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
                 <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-use-of-cddl" class="internal xref">Use of CDDL</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.3">
-                <p id="section-toc.1-1.1.2.3.1" class="keepWithNext"><a href="#section-1.3" class="auto internal xref">1.3</a>.  <a href="#name-identifiers" class="internal xref">Identifiers</a></p>
 </li>
             </ul>
 </li>
@@ -1535,11 +1532,6 @@ uint64 = uint .size 8
 ; this is needed because the default CDDL binary string (bytes/bstr)
 ; is only CBOR and not JSON compatible
 hexstring = text .regexp "([0-9a-f]{2})*"
-
-; a field name, namespace identifier, or event type identifier;
-; see the Identifiers section
-; examples: packet_sent, quic, http3
-identifier = text .regexp "[a-z][a-z0-9]*(_[a-z0-9]+)*"
 </pre>
 </div>
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
@@ -1596,27 +1588,11 @@ minimum size of 1 element<a href="#section-1.2-9.5.1" class="pilcrow">¶</a></p>
             <p id="section-1.2-9.9.1"><code>;</code> : single-line comment<a href="#section-1.2-9.9.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-1.2-9.10">
-            <p id="section-1.2-9.10.1"><code>* identifier =&gt; any</code> : special syntax to indicate 0 or more fields that
-have an identifier key that maps to any value. Used to indicate a generic
+            <p id="section-1.2-9.10.1"><code>* text =&gt; any</code> : special syntax to indicate 0 or more fields that
+have a string key that maps to any value. Used to indicate a generic
 JSON object.<a href="#section-1.2-9.10.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-</section>
-</div>
-<div id="identifiers">
-<section id="section-1.3">
-        <h3 id="name-identifiers">
-<a href="#section-1.3" class="section-number selfRef">1.3. </a><a href="#name-identifiers" class="section-name selfRef">Identifiers</a>
-        </h3>
-<p id="section-1.3-1">Field names, namespace identifiers, and event type identifiers
-(<a href="#event-types-and-schema" class="auto internal xref">Section 9</a>) <span class="bcp14">MUST</span> use the identifier syntax. An identifier
-consists of lowercase letters, digits, and "<em>". It starts with a letter, and
-each "</em>" sits between two letters or digits. The <code>identifier</code> type in
-<a href="#cddl-custom-types-def" class="auto internal xref">Figure 1</a> defines this syntax.<a href="#section-1.3-1" class="pilcrow">¶</a></p>
-<p id="section-1.3-2">This requirement applies to every key in a serialized log, including custom
-fields, keys in free-form maps such as <code>details</code>, and keys nested inside a value
-of type <code>any</code>. CDDL cannot check keys inside a value of type <code>any</code>, so for those
-keys only this text applies.<a href="#section-1.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2154,7 +2130,7 @@ perspectives manually.<a href="#section-6-8" class="pilcrow">¶</a></p>
 Implementation = {
     ? name: text
     ? version: text
-    * identifier =&gt; any
+    * text =&gt; any
 }
 </pre>
 </div>
@@ -2198,8 +2174,7 @@ defined in <a href="#event-def" class="auto internal xref">Figure 16</a>.<a href
 <pre>
 Event = {
     time: float64
-    ; namespace identifier ":" event type identifier
-    name: text .regexp "[a-z][a-z0-9]*(_[a-z0-9]+)*:[a-z][a-z0-9]*(_[a-z0-9]+)*"
+    name: text
     data: $ProtocolEventData
     ? tuple: TupleID
     ? time_format: TimeFormat
@@ -2207,7 +2182,7 @@ Event = {
     ? system_info: SystemInformation
 
     ; events can contain any amount of custom fields
-    * identifier =&gt; any
+    * text =&gt; any
 }
 </pre>
 </div>
@@ -2721,7 +2696,7 @@ CommonFields = {
     ? time_format: TimeFormat
     ? reference_time: ReferenceTime
     ? group_id: GroupID
-    * identifier =&gt; any
+    * text =&gt; any
 }
 </pre>
 </div>
@@ -2754,15 +2729,14 @@ a new event schema with URI
 document that defines qlog events for a new hypothetical protocol called "IPoAC"
 would define and register both the new event namespace <code>ipoac</code> and the event
 schema URI <code>urn:ietf:params:qlog:events:ipoac</code>.<a href="#section-9-2" class="pilcrow">¶</a></p>
-<p id="section-9-3">Concrete event types <span class="bcp14">MUST</span> belong to a single event namespace and <span class="bcp14">MUST</span> have an
-event type identifier that uses the identifier syntax; see <a href="#identifiers" class="auto internal xref">Section 1.3</a>.<a href="#section-9-3" class="pilcrow">¶</a></p>
-<p id="section-9-4">New namespaces <span class="bcp14">MUST</span> have a globally-unique namespace identifier that uses the
-identifier syntax; see <a href="#identifiers" class="auto internal xref">Section 1.3</a>.
+<p id="section-9-3">Concrete event types <span class="bcp14">MUST</span> belong to a single event namespace and <span class="bcp14">MUST</span> have a
+non-empty identifier of type <code>text</code>.<a href="#section-9-3" class="pilcrow">¶</a></p>
+<p id="section-9-4">New namespaces <span class="bcp14">MUST</span> have a non-empty globally-unique text identifier using only
+characters in the URI unreserved range; see <span><a href="https://rfc-editor.org/rfc/rfc3986#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC3986" class="cite xref">RFC3986</a>]</span>.
 Namespaces are mutable and <span class="bcp14">MAY</span> be extended with new events.<a href="#section-9-4" class="pilcrow">¶</a></p>
 <p id="section-9-5">The value of a qlog event <code>name</code> field <span class="bcp14">MUST</span> be the concatenation of namespace
 identifier, colon (':'), and event type identifier (for example:
-quic:packet_sent). A <code>name</code> without this form is malformed; see <a href="#tooling" class="auto internal xref">Section 14</a>. The
-resulting concatenation <span class="bcp14">MUST</span> be globally unique, so log
+quic:packet_sent). The resulting concatenation <span class="bcp14">MUST</span> be globally unique, so log
 files can contain events from multiple event schemas without the risk of name
 collisions. The designated expert checks this for the event types listed in
 the registry; see <a href="#event-schema-reg" class="auto internal xref">Section 9.1</a>. A (private or non-standard) event schema that does not list its
@@ -2867,11 +2841,9 @@ ceases to exist.<a href="#section-9.1-4" class="pilcrow">¶</a></p>
 <p id="section-9.1-5">The "qlog event schema URIs" registry operates under the Expert Review policy,
 per <span><a href="https://rfc-editor.org/rfc/rfc8126#section-4.5" class="relref">Section 4.5</a> of [<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.  When reviewing requests, the expert <span class="bcp14">MUST</span> check
 that the URI is appropriate to the event schema and satisfies the requirements
-in <a href="#event-types-and-schema" class="auto internal xref">Section 9</a> and this section. The expert <span class="bcp14">MUST</span> also check that
-the namespace identifier, each listed event type, and the field names in the
-referenced specification use the identifier syntax; see <a href="#identifiers" class="auto internal xref">Section 1.3</a>. A
-request to register a private or non-standard schema URI using a URN of the
-forms reserved for schemas defined by an RFC above <span class="bcp14">MUST</span> be rejected.<a href="#section-9.1-5" class="pilcrow">¶</a></p>
+in <a href="#event-types-and-schema" class="auto internal xref">Section 9</a> and this section. A request to register a private
+or non-standard schema URI using a URN of the forms reserved for schemas defined
+by an RFC above <span class="bcp14">MUST</span> be rejected.<a href="#section-9.1-5" class="pilcrow">¶</a></p>
 <p id="section-9.1-6">Registration requests should use the template defined in <a href="#iana" class="auto internal xref">Section 16</a>.<a href="#section-9.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2893,17 +2865,9 @@ definition includes the socket as an entry of the form
 <code>* $$NAMESPACE-EVENTTYPE-extension</code>. Other event schemas add fields to it with
 plugs that use the <code>//=</code> operator, and several plugs can extend the same socket.
 An example is shown in <a href="#groupsocket-extension-example" class="auto internal xref">Figure 30</a>.<a href="#section-9.2-3" class="pilcrow">¶</a></p>
-<p id="section-9.2-4">By convention, the socket name is the namespace identifier, a hyphen, the event
-type identifier with each "_" removed, and the suffix <code>-extension</code>. For example,
-the <code>quic:packet_sent</code> event uses <code>$$quic-packetsent-extension</code>. A data type
-that is not event data uses its CDDL type name in lowercase in place of the
-event type identifier. For example, <code>PacketHeader</code> uses
-<code>$$quic-packetheader-extension</code>. A plug uses the socket name that the original
-definition declares, so a definition can use a different name. For example, a
-different name avoids two definitions that share a socket.<a href="#section-9.2-4" class="pilcrow">¶</a></p>
 <span id="name-example-of-using-a-generic-"></span><div id="groupsocket-extension-example">
 <figure id="figure-30">
-          <div class="alignLeft art-text artwork" id="section-9.2-5.1">
+          <div class="alignLeft art-text artwork" id="section-9.2-4.1">
 <pre>
 ; original definition in event schema A
 MyNSEventX = {
@@ -2936,16 +2900,16 @@ MyNSEventX = {
 <a href="#name-example-of-using-a-generic-" class="selfRef">Example of using a generic CDDL group socket to extend an existing event data definition</a>
           </figcaption></figure>
 </div>
-<p id="section-9.2-6">Secondly, a "type socket" allows documents to define entirely new event data
+<p id="section-9.2-5">Secondly, a "type socket" allows documents to define entirely new event data
 definitions. The type of the <code>data</code> field in the qlog Event type (see
 <a href="#event-def" class="auto internal xref">Figure 16</a>) is the type socket <code>$ProtocolEventData</code>, which acts as an open
 enum of the types allowed for the <code>data</code> field. Each new event data definition
 is its own CDDL type, added to <code>$ProtocolEventData</code> with a plug that uses the
 <code>/=</code> operator. Any generic key-value map type can be added this way. The example
-in <a href="#protocoleventdata-def" class="auto internal xref">Figure 31</a> shows <code>$ProtocolEventData</code> extended with two types.<a href="#section-9.2-6" class="pilcrow">¶</a></p>
+in <a href="#protocoleventdata-def" class="auto internal xref">Figure 31</a> shows <code>$ProtocolEventData</code> extended with two types.<a href="#section-9.2-5" class="pilcrow">¶</a></p>
 <span id="name-protocoleventdata-extension"></span><div id="protocoleventdata-def">
 <figure id="figure-31">
-          <div class="alignLeft art-text artwork" id="section-9.2-7.1">
+          <div class="alignLeft art-text artwork" id="section-9.2-6.1">
 <pre>
 ; We define two new concrete events in a new event schema
 MyNSEvent1 = {
@@ -2972,16 +2936,16 @@ $ProtocolEventData /= MyNSEvent1 / MyNSEvent2
 <a href="#name-protocoleventdata-extension" class="selfRef">ProtocolEventData extension</a>
           </figcaption></figure>
 </div>
-<p id="section-9.2-8">Event schemas defining new qlog events <span class="bcp14">MUST</span> properly extend <code>$ProtocolEventData</code>
+<p id="section-9.2-7">Event schemas defining new qlog events <span class="bcp14">MUST</span> properly extend <code>$ProtocolEventData</code>
 when defining data fields to enable automated validation of aggregated qlog
 schemas. Furthermore, they <span class="bcp14">SHOULD</span> add a <code>* $$NAMESPACE-EVENTTYPE-extension</code>
 extension field to newly defined event data to allow the new events to be
-properly extended by other event schemas.<a href="#section-9.2-8" class="pilcrow">¶</a></p>
-<p id="section-9.2-9">A combined but purely illustrative example of the use of both extension points
-for a conceptual QUIC <code>packet_sent</code> event is shown in <a href="#data-ex" class="auto internal xref">Figure 32</a>:<a href="#section-9.2-9" class="pilcrow">¶</a></p>
+properly extended by other event schemas.<a href="#section-9.2-7" class="pilcrow">¶</a></p>
+<p id="section-9.2-8">A combined but purely illustrative example of the use of both extension points
+for a conceptual QUIC <code>packet_sent</code> event is shown in <a href="#data-ex" class="auto internal xref">Figure 32</a>:<a href="#section-9.2-8" class="pilcrow">¶</a></p>
 <span id="name-example-of-an-extended-data"></span><div id="data-ex">
 <figure id="figure-32">
-          <div class="alignLeft art-text artwork" id="section-9.2-10.1">
+          <div class="alignLeft art-text artwork" id="section-9.2-9.1">
 <pre>
 ; defined in the main QUIC event schema
 QUICPacketSent = {
@@ -3088,41 +3052,52 @@ QUICPacketDropped = {
         <h3 id="name-event-importance-levels">
 <a href="#section-9.3" class="section-number selfRef">9.3. </a><a href="#name-event-importance-levels" class="section-name selfRef">Event Importance Levels</a>
         </h3>
-<p id="section-9.3-1">qlog defines three event importance levels, in decreasing order of importance
-and expected usage:<a href="#section-9.3-1" class="pilcrow">¶</a></p>
+<p id="section-9.3-1">Depending on how events are designed, it may be that several events allow the
+logging of similar or overlapping data. For example the separate QUIC
+<code>connection_started</code> event overlaps with the more generic
+<code>connection_state_updated</code>. In these cases, it is not always clear which event
+should be logged or used, and which event should take precedence if, for
+example, both are present and provide conflicting information.<a href="#section-9.3-1" class="pilcrow">¶</a></p>
+<p id="section-9.3-2">To aid in this decision making, qlog defines three event importance levels, in
+decreasing order of importance and expected usage:<a href="#section-9.3-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-9.3-2.1">
-            <p id="section-9.3-2.1.1">Core<a href="#section-9.3-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-9.3-3.1">
+            <p id="section-9.3-3.1.1">Core<a href="#section-9.3-3.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-9.3-2.2">
-            <p id="section-9.3-2.2.1">Base<a href="#section-9.3-2.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-9.3-3.2">
+            <p id="section-9.3-3.2.1">Base<a href="#section-9.3-3.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-9.3-2.3">
-            <p id="section-9.3-2.3.1">Extra<a href="#section-9.3-2.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-9.3-3.3">
+            <p id="section-9.3-3.3.1">Extra<a href="#section-9.3-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-9.3-3">Concrete event types <span class="bcp14">SHOULD</span> define an importance level.<a href="#section-9.3-3" class="pilcrow">¶</a></p>
-<p id="section-9.3-4">Core-level events are the most useful for understanding how the protocol
-behaves. They typically cover packet and frame parsing and creation, and basic
-internal metrics.<a href="#section-9.3-4" class="pilcrow">¶</a></p>
-<p id="section-9.3-5">Base-level events add detail for debugging. They typically cover passing data
-around in buffers, changes to internal state machines, and when decisions are
-made based on received data. Most can be inferred from Core-level events that
-include all their properties, but explicit logging often makes it clearer how
-the implementation behaves.<a href="#section-9.3-5" class="pilcrow">¶</a></p>
-<p id="section-9.3-6">Extra-level events are mostly useful for low-level debugging of the
-implementation, rather than the protocol. They allow fine-grained tracking of
-internal behavior.<a href="#section-9.3-6" class="pilcrow">¶</a></p>
-<p id="section-9.3-7">Implementations might omit some details from events, such as frame contents,
-for performance or privacy reasons (see <a href="#privacy" class="auto internal xref">Section 15</a>). In that case, logging
-other events can recover some of the missing information. For example, a QUIC
-implementation can omit the details of STREAM frames from its <code>packet_received</code>
-events and log <code>stream_state_updated</code> events instead.<a href="#section-9.3-7" class="pilcrow">¶</a></p>
-<p id="section-9.3-8">Several event types can log similar or overlapping data. For example, the QUIC
-<code>connection_started</code> event overlaps with the more generic
-<code>connection_state_updated</code>. The document that defines overlapping event types
-can say which to use in which situations, and which takes precedence if both are
-present and conflict.<a href="#section-9.3-8" class="pilcrow">¶</a></p>
+<p id="section-9.3-4">Concrete event types <span class="bcp14">SHOULD</span> define an importance level.<a href="#section-9.3-4" class="pilcrow">¶</a></p>
+<p id="section-9.3-5">Core-level events <span class="bcp14">SHOULD</span> be present in all qlog files for a given protocol.
+These are typically tied to basic packet and frame parsing and creation, as well
+as listing basic internal metrics. Tool implementers <span class="bcp14">SHOULD</span> expect and add
+support for these events, though <span class="bcp14">SHOULD NOT</span> expect all Core events to be present
+in each qlog trace.<a href="#section-9.3-5" class="pilcrow">¶</a></p>
+<p id="section-9.3-6">Base-level events add additional debugging options and <span class="bcp14">MAY</span> be present in qlog
+files. Most of these can be implicitly inferred from data in Core events (if
+those contain all their properties), but for many it is better to log the events
+explicitly as well, making it clearer how the implementation behaves. These
+events are for example tied to passing data around in buffers, to how internal
+state machines change, and used to help show when decisions are actually made
+based on received data. Tool implementers <span class="bcp14">SHOULD</span> at least add support for
+showing the contents of these events, if they do not handle them explicitly.<a href="#section-9.3-6" class="pilcrow">¶</a></p>
+<p id="section-9.3-7">Extra-level events are considered mostly useful for low-level debugging of the
+implementation, rather than the protocol. They allow more fine-grained tracking
+of internal behavior. As such, they <span class="bcp14">MAY</span> be present in qlog files and tool
+implementers <span class="bcp14">MAY</span> add support for these, but they are not required to.<a href="#section-9.3-7" class="pilcrow">¶</a></p>
+<p id="section-9.3-8">Implementers might choose not to log some details in Core-level events, such as
+data content, for performance or privacy reasons (see <a href="#privacy" class="auto internal xref">Section 15</a>). In that
+case, they <span class="bcp14">SHOULD</span> log relevant Base-level events instead, so that the qlog
+output remains usable. For example, a QUIC implementation can omit the details
+of STREAM frames from its <code>packet_received</code> events and log
+<code>stream_state_updated</code> events instead.<a href="#section-9.3-8" class="pilcrow">¶</a></p>
+<p id="section-9.3-9">Finally, for event types whose data (partially) overlap with other event types'
+definitions, where necessary the document defining them should include explicit
+guidance on which to use in specific situations.<a href="#section-9.3-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="on-the-wire">
@@ -3384,7 +3359,7 @@ one trace (e.g., split by <code>group_id</code>). It has Extra importance level.
 <pre>
 SimulationScenario = {
     ? name: text
-    ? details: {* identifier =&gt; any }
+    ? details: {* text =&gt; any }
 
     * $$simulation-scenario-extension
 }
@@ -3523,7 +3498,8 @@ chosen serialization format.<a href="#section-12-5" class="pilcrow">¶</a></p>
 Media Type is "application/qlog+json" per <span>[<a href="#RFC6839" class="cite xref">RFC6839</a>]</span>. The file
 extension/suffix <span class="bcp14">SHOULD</span> be ".qlog".<a href="#section-12.1-1" class="pilcrow">¶</a></p>
 <p id="section-12.1-2">In accordance with <span><a href="https://rfc-editor.org/rfc/rfc8259#section-8.1" class="relref">Section 8.1</a> of [<a href="#RFC8259" class="cite xref">RFC8259</a>]</span>, JSON files are required to use
-UTF-8 both for the file itself and the string values it contains.<a href="#section-12.1-2" class="pilcrow">¶</a></p>
+UTF-8 both for the file itself and the string values it contains. In addition,
+all qlog field names <span class="bcp14">MUST</span> be lowercase when serialized to JSON.<a href="#section-12.1-2" class="pilcrow">¶</a></p>
 <p id="section-12.1-3">In order to serialize CDDL-based qlog event and data structure
 definitions to JSON, the official CDDL-to-JSON mapping defined in
 <span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be employed.<a href="#section-12.1-3" class="pilcrow">¶</a></p>
@@ -3563,9 +3539,11 @@ different sources in a single JSON-SEQ qlog file.<a href="#section-12.2-5" class
 <p id="section-12.2-6">When mapping qlog to JSON-SEQ, the Media Type is "application/qlog+json-seq" per
 <span>[<a href="#RFC8091" class="cite xref">RFC8091</a>]</span>. The file extension/suffix <span class="bcp14">SHOULD</span> be ".sqlog" (for "streaming"
 qlog).<a href="#section-12.2-6" class="pilcrow">¶</a></p>
-<p id="section-12.2-7">In order to serialize all other CDDL-based qlog event and data structure
+<p id="section-12.2-7">While not specifically required by the JSON-SEQ specification, all qlog field
+names <span class="bcp14">MUST</span> be lowercase when serialized to JSON-SEQ.<a href="#section-12.2-7" class="pilcrow">¶</a></p>
+<p id="section-12.2-8">In order to serialize all other CDDL-based qlog event and data structure
 definitions to JSON-SEQ, the official CDDL-to-JSON mapping defined in
-<span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be employed.<a href="#section-12.2-7" class="pilcrow">¶</a></p>
+<span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be employed.<a href="#section-12.2-8" class="pilcrow">¶</a></p>
 <div id="supporting-json-text-sequences-in-tooling">
 <section id="section-12.2.1">
           <h4 id="name-supporting-json-text-sequen">
@@ -3618,11 +3596,11 @@ to log a full raw blob (using the <code>hexstring</code> type) but instead a tru
 value. For example, one might only store the first 100 bytes of an HTTP response
 body to be able to discern which file it actually contained. In these cases, the
 original byte-size length cannot be obtained from the serialized value directly.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
-<p id="section-12.4-2">A schema definition can pair a field of type <code>hexstring</code> with a separate,
-length-indicating field, as RawInfo does (<a href="#raw-info" class="auto internal xref">Section 11</a>). The length field
-preserves the original length when the value is truncated, and also allows the
-value to be omitted completely (e.g., out of privacy or security
-considerations).<a href="#section-12.4-2" class="pilcrow">¶</a></p>
+<p id="section-12.4-2">As such, all qlog schema definitions <span class="bcp14">SHOULD</span> include a separate,
+length-indicating field for all fields of type <code>hexstring</code> they specify, see for
+example <a href="#raw-info" class="auto internal xref">Section 11</a>. This not only ensures the original length can always be
+retrieved, but also allows the omission of any raw value bytes of the field
+completely (e.g., out of privacy or security considerations).<a href="#section-12.4-2" class="pilcrow">¶</a></p>
 <p id="section-12.4-3">To reduce overhead however and in the case the full raw value is logged, the
 extra length-indicating field can be left out. As such, tools <span class="bcp14">SHOULD</span> be able to
 deal with this situation and derive the length of the field from the raw value
@@ -3784,8 +3762,7 @@ contain enough supported information to correctly execute the tool's logic, it
 <p id="section-14-2">Tools <span class="bcp14">MUST NOT</span> produce breaking errors for any field names and/or values in the
 qlog format that they do not recognize. Tools <span class="bcp14">SHOULD</span> indicate even unknown event
 occurrences within their context (e.g., marking unknown events on a timeline for
-manual interpretation by the user). Tools <span class="bcp14">MUST</span> treat an event with a malformed
-<code>name</code> (<a href="#event-types-and-schema" class="auto internal xref">Section 9</a>) as an unknown event.<a href="#section-14-2" class="pilcrow">¶</a></p>
+manual interpretation by the user).<a href="#section-14-2" class="pilcrow">¶</a></p>
 <p id="section-14-3">Tool authors should be aware that, depending on the logging implementation, some
 events will not always be present in all traces. For example, using a circular
 logging buffer of a fixed size, it could be that the earliest events (e.g.,
