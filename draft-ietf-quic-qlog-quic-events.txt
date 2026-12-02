@@ -76,11 +76,10 @@ Table of Contents
      4.1.  server_listening
      4.2.  connection_started
      4.3.  connection_closed
-     4.4.  connection_id_updated
-     4.5.  spin_bit_updated
-     4.6.  connection_state_updated
-     4.7.  tuple_assigned
-     4.8.  mtu_updated
+     4.4.  spin_bit_updated
+     4.5.  connection_state_updated
+     4.6.  tuple_assigned
+     4.7.  mtu_updated
    5.  Transport Events
      5.1.  version_information
      5.2.  alpn_information
@@ -306,15 +305,13 @@ Table of Contents
    +--------------------------------------+------------+--------------+
    | quic:connection_closed               | Base       | Section 4.3  |
    +--------------------------------------+------------+--------------+
-   | quic:connection_id_updated           | Base       | Section 4.4  |
+   | quic:spin_bit_updated                | Base       | Section 4.4  |
    +--------------------------------------+------------+--------------+
-   | quic:spin_bit_updated                | Base       | Section 4.5  |
+   | quic:connection_state_updated        | Base       | Section 4.5  |
    +--------------------------------------+------------+--------------+
-   | quic:connection_state_updated        | Base       | Section 4.6  |
+   | quic:tuple_assigned                  | Base       | Section 4.6  |
    +--------------------------------------+------------+--------------+
-   | quic:tuple_assigned                  | Base       | Section 4.7  |
-   +--------------------------------------+------------+--------------+
-   | quic:mtu_updated                     | Extra      | Section 4.8  |
+   | quic:mtu_updated                     | Extra      | Section 4.7  |
    +--------------------------------------+------------+--------------+
    | quic:version_information             | Core       | Section 5.1  |
    +--------------------------------------+------------+--------------+
@@ -392,7 +389,6 @@ Table of Contents
    QuicEventData = QUICServerListening /
                    QUICConnectionStarted /
                    QUICConnectionClosed /
-                   QUICConnectionIDUpdated /
                    QUICSpinBitUpdated /
                    QUICConnectionStateUpdated /
                    QUICTupleAssigned /
@@ -478,7 +474,7 @@ Table of Contents
                  Figure 3: QUICConnectionStarted definition
 
    Some QUIC stacks do not handle sockets directly, so they cannot log
-   IP addresses or ports.  All fields of TupleEndpointInfo (Figure 45)
+   IP addresses or ports.  All fields of TupleEndpointInfo (Figure 44)
    are optional, so such a stack can log local and remote with only the
    fields it knows, such as connection_ids.
 
@@ -557,31 +553,7 @@ Table of Contents
    the connection, but can be less clear at the endpoint that receives
    the CONNECTION_CLOSE frame.
 
-4.4.  connection_id_updated
-
-   The connection_id_updated event is emitted when either endpoint
-   updates its current connection ID.  This typically happens rarely
-   during a connection, so logging this event is more efficient than
-   logging the connection ID in every packet_sent or packet_received
-   event.  It has Base importance level.
-
-   The connection_id_updated event is viewed from the perspective of the
-   endpoint applying the new ID.  When the endpoint receives a new
-   connection ID from the peer, the initiator field is "remote".  When
-   the endpoint updates its own connection ID, the initiator field is
-   "local".
-
-   QUICConnectionIDUpdated = {
-       initiator: Initiator
-       ? old: ConnectionID
-       ? new: ConnectionID
-
-       * $$quic-connectionidupdated-extension
-   }
-
-                Figure 5: QUICConnectionIDUpdated definition
-
-4.5.  spin_bit_updated
+4.4.  spin_bit_updated
 
    The spin_bit_updated event is emitted when the value of the QUIC
    latency spin bit changes; see Section 17.4 of [QUIC-TRANSPORT].  It
@@ -594,9 +566,9 @@ Table of Contents
        * $$quic-spinbitupdated-extension
    }
 
-                  Figure 6: QUICSpinBitUpdated definition
+                  Figure 5: QUICSpinBitUpdated definition
 
-4.6.  connection_state_updated
+4.5.  connection_state_updated
 
    The connection_state_updated event is emitted when the connection
    changes state, to track progress through the QUIC handshake and
@@ -662,7 +634,7 @@ Table of Contents
 
    $ConnectionState /= BaseConnectionStates / GranularConnectionStates
 
-              Figure 7: QUICConnectionStateUpdated definition
+              Figure 6: QUICConnectionStateUpdated definition
 
    The connection_state_updated event overlaps with the
    connection_closed and connection_started events, and with the frames
@@ -673,7 +645,7 @@ Table of Contents
    handle these custom states in a similar way to the states defined in
    this document.
 
-4.7.  tuple_assigned
+4.6.  tuple_assigned
 
    The tuple_assigned event associates a TupleID with the details of a
    network tuple, such as its IP addresses, ports, and connection IDs.
@@ -698,7 +670,7 @@ Table of Contents
        * $$quic-tupleassigned-extension
    }
 
-                   Figure 8: QUICTupleAssigned definition
+                   Figure 7: QUICTupleAssigned definition
 
    Implementations choose their own tuple_id values.  For example, a
    TupleID can be an incrementing integer, the first Destination
@@ -718,7 +690,7 @@ Table of Contents
    updates.  An event with both tuple_local and tuple_remote omitted
    indicates that the TupleID was abandoned.
 
-4.8.  mtu_updated
+4.7.  mtu_updated
 
    The mtu_updated event indicates that the estimated Path MTU was
    updated.  This happens as part of Path MTU discovery; see Section 14
@@ -735,7 +707,7 @@ Table of Contents
        * $$quic-mtuupdated-extension
    }
 
-                    Figure 9: QUICMTUUpdated definition
+                    Figure 8: QUICMTUUpdated definition
 
    The done field defaults to false.
 
@@ -761,7 +733,7 @@ Table of Contents
        * $$quic-versioninformation-extension
    }
 
-                Figure 10: QUICVersionInformation definition
+                Figure 9: QUICVersionInformation definition
 
    A client logs this event when it sends its first Initial packet.  The
    event includes client_versions, and chosen_version holds the version
@@ -813,7 +785,7 @@ Table of Contents
      ? string_value: text
    }
 
-                 Figure 11: QUICALPNInformation definition
+                 Figure 10: QUICALPNInformation definition
 
    A client usually logs this event twice: first with client_alpns when
    it offers its list, then with chosen_alpn when it learns the server's
@@ -926,7 +898,7 @@ Table of Contents
        ? value: hexstring
    }
 
-                  Figure 12: QUICParametersSet definition
+                  Figure 11: QUICParametersSet definition
 
 5.4.  parameters_restored
 
@@ -968,7 +940,7 @@ Table of Contents
        * $$quic-parametersrestored-extension
    }
 
-                Figure 13: QUICParametersRestored definition
+                Figure 12: QUICParametersRestored definition
 
 5.5.  packet_sent
 
@@ -1004,7 +976,7 @@ Table of Contents
        * $$quic-packetsent-extension
    }
 
-                    Figure 14: QUICPacketSent definition
+                    Figure 13: QUICPacketSent definition
 
    The encryption level and packet number space are not logged
    explicitly, because header.packet_type implies them for the packet
@@ -1039,7 +1011,7 @@ Table of Contents
        * $$quic-packetreceived-extension
    }
 
-                  Figure 15: QUICPacketReceived definition
+                  Figure 14: QUICPacketReceived definition
 
    The encryption level and packet number space are not logged
    explicitly, because header.packet_type implies them for the packet
@@ -1074,7 +1046,7 @@ Table of Contents
        * $$quic-packetdropped-extension
    }
 
-                  Figure 16: QUICPacketDropped definition
+                  Figure 15: QUICPacketDropped definition
 
    The trigger field gives a general reason for dropping the packet, and
    the details field can hold additional implementation-specific
@@ -1131,7 +1103,7 @@ Table of Contents
        * $$quic-packetbuffered-extension
    }
 
-                  Figure 17: QUICPacketBuffered definition
+                  Figure 16: QUICPacketBuffered definition
 
    The datagram_payload_checksum field is described in Section 9.
 
@@ -1155,7 +1127,7 @@ Table of Contents
        * $$quic-packetsacked-extension
    }
 
-                   Figure 18: QUICPacketsAcked definition
+                   Figure 17: QUICPacketsAcked definition
 
    The packet_number_space field defaults to "application_data", the
    packet number space that most packets in a typical QUIC connection
@@ -1185,7 +1157,7 @@ Table of Contents
        * $$quic-udpdatagramssent-extension
    }
 
-                 Figure 19: QUICUDPDatagramsSent definition
+                 Figure 18: QUICUDPDatagramsSent definition
 
    The RawInfo fields exclude UDP headers, because QUIC implementations
    do not always handle UDP directly.
@@ -1219,7 +1191,7 @@ Table of Contents
        * $$quic-udpdatagramsreceived-extension
    }
 
-               Figure 20: QUICUDPDatagramsReceived definition
+               Figure 19: QUICUDPDatagramsReceived definition
 
    If an event omits the ecn field, the ECN bits are the same as on the
    last udp_datagrams_received event.
@@ -1243,7 +1215,7 @@ Table of Contents
        * $$quic-udpdatagramdropped-extension
    }
 
-                Figure 21: QUICUDPDatagramDropped definition
+                Figure 20: QUICUDPDatagramDropped definition
 
 5.13.  stream_state_updated
 
@@ -1308,7 +1280,7 @@ Table of Contents
 
    $StreamState /= BaseStreamStates / GranularStreamStates
 
-                Figure 22: QUICStreamStateUpdated definition
+                Figure 21: QUICStreamStateUpdated definition
 
    QUIC implementations SHOULD log the BaseStreamStates, and can add the
    GranularStreamStates when more in-depth debugging is required.  Tools
@@ -1379,7 +1351,7 @@ Table of Contents
        * $$quic-framescreated-extension
    }
 
-                  Figure 23: QUICFramesCreated definition
+                  Figure 22: QUICFramesCreated definition
 
 5.14.2.  frames_parsed
 
@@ -1393,7 +1365,7 @@ Table of Contents
        * $$quic-framesparsed-extension
    }
 
-                   Figure 24: QUICFramesParsed definition
+                   Figure 23: QUICFramesParsed definition
 
 5.15.  stream_data_moved
 
@@ -1446,7 +1418,7 @@ Table of Contents
    $DataMovedAdditionalInfo /= "fin_set" /
                                "stream_reset"
 
-                 Figure 25: QUICStreamDataMoved definition
+                 Figure 24: QUICStreamDataMoved definition
 
 5.16.  datagram_data_moved
 
@@ -1479,7 +1451,7 @@ Table of Contents
        * $$quic-datagramdatamoved-extension
    }
 
-                Figure 26: QUICDatagramDataMoved definition
+                Figure 25: QUICDatagramDataMoved definition
 
 5.17.  datagram_dropped
 
@@ -1510,7 +1482,7 @@ Table of Contents
        * $$quic-datagramdropped-extension
    }
 
-                 Figure 27: QUICDatagramDropped definition
+                 Figure 26: QUICDatagramDropped definition
 
 5.18.  connection_data_blocked_updated
 
@@ -1544,7 +1516,7 @@ Table of Contents
                      "stream_id" /
                      "application"
 
-           Figure 28: QUICConnectionDataBlockedUpdated definition
+           Figure 27: QUICConnectionDataBlockedUpdated definition
 
 5.19.  stream_data_blocked_updated
 
@@ -1563,7 +1535,7 @@ Table of Contents
        * $$quic-streamdatablockedupdated-extension
    }
 
-             Figure 29: QUICStreamDataBlockedUpdated definition
+             Figure 28: QUICStreamDataBlockedUpdated definition
 
 5.20.  datagram_data_blocked_updated
 
@@ -1580,7 +1552,7 @@ Table of Contents
        * $$quic-datagramdatablockedupdated-extension
    }
 
-            Figure 30: QUICDatagramDataBlockedUpdated definition
+            Figure 29: QUICDatagramDataBlockedUpdated definition
 
 5.21.  migration_state_updated
 
@@ -1636,7 +1608,7 @@ Table of Contents
        ; new path is now fully used, old path is discarded
        "migration_complete"
 
-              Figure 31: QUICMigrationStateUpdated definition
+              Figure 30: QUICMigrationStateUpdated definition
 
 5.22.  timer_updated
 
@@ -1698,7 +1670,7 @@ Table of Contents
        * $$quic-timerupdated-extension
    }
 
-                   Figure 32: QUICTimerUpdated definition
+                   Figure 31: QUICTimerUpdated definition
 
 6.  Security Events
 
@@ -1727,7 +1699,7 @@ Table of Contents
        * $$quic-keyupdated-extension
    }
 
-                    Figure 33: QUICKeyUpdated definition
+                    Figure 32: QUICKeyUpdated definition
 
    The key_phase field holds the full key phase, which identifies the
    generation of keys; it corresponds to @M and @N in Figure 9 of
@@ -1759,7 +1731,7 @@ Table of Contents
        * $$quic-keydiscarded-extension
    }
 
-                   Figure 34: QUICKeyDiscarded definition
+                   Figure 33: QUICKeyDiscarded definition
 
 7.  Recovery Events
 
@@ -1820,7 +1792,7 @@ Table of Contents
        * $$quic-recoveryparametersset-extension
    }
 
-              Figure 35: QUICRecoveryParametersSet definition
+              Figure 34: QUICRecoveryParametersSet definition
 
    Parameters that this document does not define, such as those of other
    loss detection and recovery algorithms, can be added through $$quic-
@@ -1866,7 +1838,7 @@ Table of Contents
        * $$quic-recoverymetricsupdated-extension
    }
 
-              Figure 36: QUICRecoveryMetricsUpdated definition
+              Figure 35: QUICRecoveryMetricsUpdated definition
 
    To make logging easier, implementations MAY log values that are the
    same as previously reported values; for example, two consecutive
@@ -1898,7 +1870,7 @@ Table of Contents
        * $$quic-congestionstateupdated-extension
    }
 
-              Figure 37: QUICCongestionStateUpdated definition
+              Figure 36: QUICCongestionStateUpdated definition
 
    The trigger field SHOULD be logged if a state change can have more
    than one cause.  For example, NewReno enters recovery when it detects
@@ -1925,7 +1897,7 @@ Table of Contents
        * $$quic-packetlost-extension
    }
 
-                    Figure 38: QUICPacketLost definition
+                    Figure 37: QUICPacketLost definition
 
    The frames field lists the frames that the lost packet carried.  It
    is optional, because not all implementations keep sent packets in
@@ -1984,7 +1956,7 @@ Table of Contents
        * $$quic-markedforretransmit-extension
    }
 
-               Figure 39: QUICMarkedForRetransmit definition
+               Figure 38: QUICMarkedForRetransmit definition
 
 7.6.  ecn_state_updated
 
@@ -2011,7 +1983,7 @@ Table of Contents
      ; testing was successful
      "capable"
 
-                 Figure 40: QUICECNStateUpdated definition
+                 Figure 39: QUICECNStateUpdated definition
 
    The trigger field can be used to log why the state changed, for
    example which ECN validation check in Section 13.4.2 of
@@ -2023,20 +1995,20 @@ Table of Contents
 
    QuicVersion = hexstring
 
-                     Figure 41: QuicVersion definition
+                     Figure 40: QuicVersion definition
 
 8.2.  ConnectionID
 
    ConnectionID = hexstring
 
-                     Figure 42: ConnectionID definition
+                     Figure 41: ConnectionID definition
 
 8.3.  Initiator
 
    Initiator = "local" /
                "remote"
 
-                      Figure 43: Initiator definition
+                      Figure 42: Initiator definition
 
 8.4.  IPAddressPort
 
@@ -2051,7 +2023,7 @@ Table of Contents
        port: uint16
    } / text
 
-                    Figure 44: IPAddressPort definition
+                    Figure 43: IPAddressPort definition
 
 8.5.  TupleEndpointInfo
 
@@ -2076,7 +2048,7 @@ Table of Contents
        * $$quic-tupleendpointinfo-extension
    }
 
-                  Figure 45: TupleEndpointInfo definition
+                  Figure 44: TupleEndpointInfo definition
 
 8.6.  PacketType
 
@@ -2089,7 +2061,7 @@ Table of Contents
                    "stateless_reset" /
                    "unknown"
 
-                      Figure 46: PacketType definition
+                      Figure 45: PacketType definition
 
 8.7.  PacketNumberSpace
 
@@ -2097,7 +2069,7 @@ Table of Contents
                          "handshake" /
                          "application_data"
 
-                  Figure 47: PacketNumberSpace definition
+                  Figure 46: PacketNumberSpace definition
 
 8.8.  PacketHeader
 
@@ -2148,8 +2120,6 @@ Table of Contents
        ? token: Token
 
        ; only if present in the header.
-       ; if correctly using connection_id_updated events,
-       ; dcid can be skipped for 1RTT packets
        ? version: QuicVersion
        ? scil: uint8
        ? dcil: uint8
@@ -2159,7 +2129,7 @@ Table of Contents
        * $$quic-packetheader-extension
    }
 
-                     Figure 48: PacketHeader definition
+                     Figure 47: PacketHeader definition
 
 8.9.  Token
 
@@ -2179,7 +2149,7 @@ Table of Contents
    $TokenType /= "retry" /
                  "resumption"
 
-                        Figure 49: Token definition
+                        Figure 48: Token definition
 
    The token carried in an Initial packet is either a token from a Retry
    packet, or one that the server provided earlier in a NEW_TOKEN frame,
@@ -2193,7 +2163,7 @@ Table of Contents
    ; always 16 bytes
    StatelessResetToken = hexstring
 
-                 Figure 50: StatelessResetToken definition
+                 Figure 49: StatelessResetToken definition
 
    The stateless reset token is defined in Section 10.3 of
    [QUIC-TRANSPORT].
@@ -2209,7 +2179,7 @@ Table of Contents
                "server_1rtt_secret" /
                "client_1rtt_secret"
 
-                       Figure 51: KeyType definition
+                       Figure 50: KeyType definition
 
 8.12.  ECN
 
@@ -2218,7 +2188,7 @@ Table of Contents
 
    ECN = "Not-ECT" / "ECT(1)" / "ECT(0)" / "CE"
 
-                         Figure 52: ECN definition
+                         Figure 51: ECN definition
 
 8.13.  QUIC Frames
 
@@ -2231,7 +2201,7 @@ Table of Contents
        * text => any
    }
 
-                Figure 53: QuicFrame type socket definition
+                Figure 52: QuicFrame type socket definition
 
    The QUIC frame types defined in this document are as follows:
 
@@ -2261,7 +2231,7 @@ Table of Contents
 
    $QuicFrame /= QuicBaseFrames
 
-                    Figure 54: QuicBaseFrames definition
+                    Figure 53: QuicBaseFrames definition
 
 8.13.1.  PaddingFrame
 
@@ -2278,7 +2248,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                     Figure 55: PaddingFrame definition
+                     Figure 54: PaddingFrame definition
 
 8.13.2.  PingFrame
 
@@ -2287,7 +2257,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                      Figure 56: PingFrame definition
+                      Figure 55: PingFrame definition
 
 8.13.3.  AckFrame
 
@@ -2315,7 +2285,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                       Figure 57: AckFrame definition
+                       Figure 56: AckFrame definition
 
    The ranges in acked_ranges do not have to be in order; for example,
    [[5,9],[1,4]] is valid.
@@ -2343,7 +2313,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                   Figure 58: ResetStreamFrame definition
+                   Figure 57: ResetStreamFrame definition
 
 8.13.5.  ResetStreamAtFrame
 
@@ -2371,7 +2341,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                  Figure 59: ResetStreamAtFrame definition
+                  Figure 58: ResetStreamAtFrame definition
 
 8.13.6.  StopSendingFrame
 
@@ -2390,7 +2360,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                   Figure 60: StopSendingFrame definition
+                   Figure 59: StopSendingFrame definition
 
 8.13.7.  CryptoFrame
 
@@ -2404,7 +2374,7 @@ Table of Contents
        raw: RawInfo
    }
 
-                     Figure 61: CryptoFrame definition
+                     Figure 60: CryptoFrame definition
 
 8.13.8.  NewTokenFrame
 
@@ -2414,7 +2384,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                    Figure 62: NewTokenFrame definition
+                    Figure 61: NewTokenFrame definition
 
 8.13.9.  StreamFrame
 
@@ -2433,7 +2403,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                     Figure 63: StreamFrame definition
+                     Figure 62: StreamFrame definition
 
 8.13.10.  MaxDataFrame
 
@@ -2443,7 +2413,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                     Figure 64: MaxDataFrame definition
+                     Figure 63: MaxDataFrame definition
 
 8.13.11.  MaxStreamDataFrame
 
@@ -2454,7 +2424,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 65: MaxStreamDataFrame definition
+                  Figure 64: MaxStreamDataFrame definition
 
 8.13.12.  MaxStreamsFrame
 
@@ -2465,7 +2435,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                   Figure 66: MaxStreamsFrame definition
+                   Figure 65: MaxStreamsFrame definition
 
 8.13.13.  DataBlockedFrame
 
@@ -2475,7 +2445,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                   Figure 67: DataBlockedFrame definition
+                   Figure 66: DataBlockedFrame definition
 
 8.13.14.  StreamDataBlockedFrame
 
@@ -2486,7 +2456,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                Figure 68: StreamDataBlockedFrame definition
+                Figure 67: StreamDataBlockedFrame definition
 
 8.13.15.  StreamsBlockedFrame
 
@@ -2497,7 +2467,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                 Figure 69: StreamsBlockedFrame definition
+                 Figure 68: StreamsBlockedFrame definition
 
 8.13.16.  NewConnectionIDFrame
 
@@ -2514,7 +2484,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                 Figure 70: NewConnectionIDFrame definition
+                 Figure 69: NewConnectionIDFrame definition
 
 8.13.17.  RetireConnectionIDFrame
 
@@ -2524,7 +2494,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-               Figure 71: RetireConnectionIDFrame definition
+               Figure 70: RetireConnectionIDFrame definition
 
 8.13.18.  PathChallengeFrame
 
@@ -2536,7 +2506,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 72: PathChallengeFrame definition
+                  Figure 71: PathChallengeFrame definition
 
 8.13.19.  PathResponseFrame
 
@@ -2548,7 +2518,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 73: PathResponseFrame definition
+                  Figure 72: PathResponseFrame definition
 
 8.13.20.  ConnectionCloseFrame
 
@@ -2591,7 +2561,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                 Figure 74: ConnectionCloseFrame definition
+                 Figure 73: ConnectionCloseFrame definition
 
 8.13.21.  HandshakeDoneFrame
 
@@ -2600,7 +2570,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 75: HandshakeDoneFrame definition
+                  Figure 74: HandshakeDoneFrame definition
 
 8.13.22.  UnknownFrame
 
@@ -2613,7 +2583,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                     Figure 76: UnknownFrame definition
+                     Figure 75: UnknownFrame definition
 
 8.13.23.  DatagramFrame
 
@@ -2629,7 +2599,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                    Figure 77: DatagramFrame definition
+                    Figure 76: DatagramFrame definition
 
 8.14.  TransportError
 
@@ -2658,7 +2628,7 @@ Table of Contents
                     ; there is no value to reflect CRYPTO_ERROR
                     ; use the CryptoError type instead
 
-                    Figure 78: TransportError definition
+                    Figure 77: TransportError definition
 
 8.15.  ApplicationError
 
@@ -2669,7 +2639,7 @@ Table of Contents
 
    $ApplicationError /= "unknown"
 
-                   Figure 79: ApplicationError definition
+                   Figure 78: ApplicationError definition
 
    Event schemas for application protocols MUST add their error strings
    by extending the $ApplicationError socket; see Section 8.2 of
@@ -2690,7 +2660,7 @@ Table of Contents
    ; all strings from "crypto_error_0x100" to "crypto_error_0x1ff"
    CryptoError = text .regexp "crypto_error_0x1[0-9a-f][0-9a-f]"
 
-                     Figure 80: CryptoError definition
+                     Figure 79: CryptoError definition
 
 9.  Handling Packet Coalescing
 
@@ -2720,18 +2690,17 @@ Table of Contents
    Namespace:  quic
 
    Event Types:  server_listening, connection_started,
-      connection_closed, connection_id_updated, spin_bit_updated,
-      connection_state_updated, tuple_assigned, mtu_updated,
-      version_information, alpn_information, parameters_set,
-      parameters_restored, packet_sent, packet_received, packet_dropped,
-      packet_buffered, packets_acked, udp_datagrams_sent,
-      udp_datagrams_received, udp_datagram_dropped,
-      stream_state_updated, frames_created, frames_parsed,
-      stream_data_moved, datagram_data_moved, datagram_dropped,
-      connection_data_blocked_updated, stream_data_blocked_updated,
-      datagram_data_blocked_updated, migration_state_updated,
-      timer_updated, key_updated, key_discarded,
-      recovery_parameters_set, recovery_metrics_updated,
+      connection_closed, spin_bit_updated, connection_state_updated,
+      tuple_assigned, mtu_updated, version_information,
+      alpn_information, parameters_set, parameters_restored,
+      packet_sent, packet_received, packet_dropped, packet_buffered,
+      packets_acked, udp_datagrams_sent, udp_datagrams_received,
+      udp_datagram_dropped, stream_state_updated, frames_created,
+      frames_parsed, stream_data_moved, datagram_data_moved,
+      datagram_dropped, connection_data_blocked_updated,
+      stream_data_blocked_updated, datagram_data_blocked_updated,
+      migration_state_updated, timer_updated, key_updated,
+      key_discarded, recovery_parameters_set, recovery_metrics_updated,
       congestion_state_updated, packet_lost, marked_for_retransmit,
       ecn_state_updated
 
