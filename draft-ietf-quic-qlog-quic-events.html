@@ -2130,7 +2130,6 @@ QUICConnectionClosed = {
                         CryptoError
     ? application_error: $ApplicationError
 
-    ; if connection_error or application_error === "unknown"
     ? error_code: uint64
 
     ? internal_code: uint64
@@ -2567,11 +2566,7 @@ importance level.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 QUICPacketSent = {
     header: PacketHeader
     ? frames: [* $QuicFrame]
-
-    ; only if header.packet_type === "stateless_reset"
     ? stateless_reset_token: StatelessResetToken
-
-    ; only if header.packet_type === "version_negotiation"
     ? supported_versions: [+ QuicVersion]
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
@@ -2601,8 +2596,10 @@ QUICPacketSent = {
 </div>
 <p id="section-5.4-3">The encryption level and packet number space are not logged explicitly,
 because <code>header.packet_type</code> implies them for the packet types that have them.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
-<p id="section-5.4-4">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
-<p id="section-5.4-5">The <code>is_mtu_probe_packet</code> field defaults to false.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">The <code>stateless_reset_token</code> field is logged only for a Stateless Reset, and the
+<code>supported_versions</code> field only for a Version Negotiation packet.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-6">The <code>is_mtu_probe_packet</code> field defaults to false.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="quic-packetreceived">
@@ -2619,11 +2616,7 @@ Core importance level.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
 QUICPacketReceived = {
     header: PacketHeader
     ? frames: [* $QuicFrame]
-
-    ; only if header.packet_type === "stateless_reset"
     ? stateless_reset_token: StatelessResetToken
-
-    ; only if header.packet_type === "version_negotiation"
     ? supported_versions: [+ QuicVersion]
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
@@ -2644,7 +2637,9 @@ QUICPacketReceived = {
 </div>
 <p id="section-5.5-3">The encryption level and packet number space are not logged explicitly,
 because <code>header.packet_type</code> implies them for the packet types that have them.<a href="#section-5.5-3" class="pilcrow">¶</a></p>
-<p id="section-5.5-4">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.5-4" class="pilcrow">¶</a></p>
+<p id="section-5.5-4">The <code>stateless_reset_token</code> field is logged only for a Stateless Reset, and the
+<code>supported_versions</code> field only for a Version Negotiation packet.<a href="#section-5.5-4" class="pilcrow">¶</a></p>
+<p id="section-5.5-5">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.5-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="quic-packetdropped">
@@ -3438,8 +3433,6 @@ QUICTimerUpdated = {
                 "expired" /
                 "cancelled"
 
-    ; if event_type === "set": delta time is in ms from
-    ; this event's timestamp until when the timer should trigger
     ? delta: float32
 
     * $$quic-timerupdated-extension
@@ -3450,6 +3443,8 @@ QUICTimerUpdated = {
 <a href="#name-quictimerupdated-definition" class="selfRef">QUICTimerUpdated definition</a>
           </figcaption></figure>
 </div>
+<p id="section-5.21-9">If <code>event_type</code> is "set", the <code>delta</code> field holds the time in milliseconds from
+this event's timestamp until the timer expires.<a href="#section-5.21-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3476,8 +3471,6 @@ QUICKeyUpdated = {
     key_type: $KeyType
     ? old: hexstring
     ? new: hexstring
-
-    ; needed for 1RTT key updates
     ? key_phase: uint64
     ? trigger:
         ; (e.g., initial, handshake and 0-RTT keys
@@ -3496,7 +3489,7 @@ QUICKeyUpdated = {
 </div>
 <p id="section-6.1-4">The <code>key_phase</code> field holds the full key phase, which identifies the
 generation of keys; it corresponds to @M and @N in Figure 9 of <span><a href="https://rfc-editor.org/rfc/rfc9001#section-6" class="relref">Section 6</a> of [<a href="#QUIC-TLS" class="cite xref">QUIC-TLS</a>]</span>. The Key Phase bit in the packet header is the least significant
-bit of this value.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
+bit of this value. The field is needed for 1-RTT key updates.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="quic-keydiscarded">
@@ -3515,8 +3508,6 @@ level during the handshake, or after a key update; see <span><a href="https://rf
 QUICKeyDiscarded = {
     key_type: $KeyType
     ? key: hexstring
-
-    ; needed for 1RTT key updates
     ? key_phase: uint64
     ? trigger:
         ; (e.g., initial, handshake and 0-RTT keys
@@ -3533,6 +3524,8 @@ QUICKeyDiscarded = {
 <a href="#name-quickeydiscarded-definition" class="selfRef">QUICKeyDiscarded definition</a>
           </figcaption></figure>
 </div>
+<p id="section-6.2-4">The <code>key_phase</code> field holds the full key phase, as in <code>key_updated</code>
+(<a href="#quic-keyupdated" class="auto internal xref">Section 6.1</a>). It is needed for 1-RTT key updates.<a href="#section-6.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -4032,32 +4025,13 @@ signifies the length of the packet number plus the payload.<a href="#section-8.8
 <pre>
 PacketHeader = {
     packet_type: $PacketType
-
-    ; only if packet_type === "unknown"
     ? packet_type_bytes: uint64
-
-    ; only if packet_type === "1RTT"
     ? spin_bit: bool
-
-    ; only if packet_type === "1RTT", and if the key phase was
-    ; determined from the key_phase_bit
     ? key_phase: uint64
-
-    ; only if packet_type === "1RTT", and if key_phase is not set
     ? key_phase_bit: bool
-
-    ; only if packet_type === "initial" || "handshake" || "0RTT" ||
-    ;                         "1RTT"
     ? packet_number_length: uint8
-
-    ; only if packet_type === "initial" || "handshake" || "0RTT" ||
-    ;                         "1RTT"
     ? packet_number: uint64
-
-    ; only if packet_type === "initial" || "retry"
     ? token: Token
-
-    ; only if present in the header.
     ? version: QuicVersion
     ? scil: uint8
     ? dcil: uint8
@@ -4072,6 +4046,15 @@ PacketHeader = {
 <a href="#name-packetheader-definition" class="selfRef">PacketHeader definition</a>
           </figcaption></figure>
 </div>
+<p id="section-8.8-6">The <code>spin_bit</code>, <code>key_phase</code>, and <code>key_phase_bit</code> fields are logged only for
+1-RTT packets.<a href="#section-8.8-6" class="pilcrow">¶</a></p>
+<p id="section-8.8-7">If the full key phase was determined from the Key Phase bit, it is logged in
+<code>key_phase</code>. Otherwise, the bit itself can be logged in <code>key_phase_bit</code>.<a href="#section-8.8-7" class="pilcrow">¶</a></p>
+<p id="section-8.8-8">The <code>packet_number_length</code> and <code>packet_number</code> fields are logged only for
+Initial, 0-RTT, Handshake, and 1-RTT packets, and the <code>token</code> field only for
+Initial and Retry packets.<a href="#section-8.8-8" class="pilcrow">¶</a></p>
+<p id="section-8.8-9">The <code>version</code>, <code>scil</code>, <code>dcil</code>, <code>scid</code>, and <code>dcid</code> fields are logged only when
+the packet header contains the corresponding field.<a href="#section-8.8-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="token">
@@ -4330,7 +4313,6 @@ ResetStreamFrame = {
     stream_id: uint64
     error: $ApplicationError
 
-    ; if error === "unknown"
     ? error_code: uint64
 
     ; in bytes
@@ -4363,7 +4345,6 @@ ResetStreamAtFrame = {
     stream_id: uint64
     error: $ApplicationError
 
-    ; if error === "unknown"
     ? error_code: uint64
 
     ; in bytes
@@ -4399,7 +4380,6 @@ StopSendingFrame = {
     stream_id: uint64
     error: $ApplicationError
 
-    ; if error === "unknown"
     ? error_code: uint64
 
     ? raw: RawInfo
@@ -4751,13 +4731,11 @@ ConnectionCloseFrame = {
     ? error: $TransportError / CryptoError /
              $ApplicationError
 
-    ; if error === "unknown"
     ? error_code: uint64
 
     ? reason: text
     ? reason_bytes: hexstring
 
-    ; when error_space === "transport"
     ? trigger_frame_type: uint64 /
                           text
     ? raw: RawInfo

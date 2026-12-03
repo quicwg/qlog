@@ -391,11 +391,7 @@ Table of Contents
        ? initiator: Initiator
        stream_id: uint64
        stream_type: $HTTP3StreamType
-
-       ; only when stream_type === "unknown" or "reserved"
        ? stream_type_bytes: uint64
-
-       ; only when stream_type === "push"
        ? associated_push_id: uint64
 
        * $$http3-streamtypeset-extension
@@ -411,6 +407,10 @@ Table of Contents
 
                   Figure 4: HTTP3StreamTypeSet definition
 
+   The associated_push_id field is logged only for push streams.  It
+   holds the Push ID that follows the stream type; see Section 6.2.2 of
+   [HTTP/3].
+
 3.4.  priority_updated
 
    The priority_updated event is emitted when the priority of a request
@@ -424,10 +424,7 @@ Table of Contents
    fields can capture these details.
 
    HTTP3PriorityUpdated = {
-       ; if the prioritized element is a request stream
        ? stream_id: uint64
-
-       ; if the prioritized element is a push stream
        ? push_id: uint64
 
        ? old: HTTP3Priority
@@ -446,6 +443,9 @@ Table of Contents
    }
 
                  Figure 5: HTTP3PriorityUpdated definition
+
+   The stream_id field is logged if the prioritized element is a request
+   stream, and the push_id field if it is a push stream.
 
 3.5.  frame_created
 
@@ -696,7 +696,6 @@ Table of Contents
 
    HTTP3Setting = {
        ? name: $HTTP3SettingsName
-       ; only when name === "unknown" or "reserved"
        ? name_bytes: uint64
 
        value: uint64
@@ -780,10 +779,7 @@ Table of Contents
    HTTP3PriorityUpdateFrame = {
        frame_type: "priority_update"
 
-       ; if the prioritized element is a request stream
        ? stream_id: uint64
-
-       ; if the prioritized element is a push stream
        ? push_id: uint64
 
        priority_field_value: HTTP3Priority
@@ -795,6 +791,9 @@ Table of Contents
    HTTP3Priority = text
 
                Figure 24: HTTP3PriorityUpdateFrame definition
+
+   The stream_id field is logged if the prioritized element is a request
+   stream, and the push_id field if it is a push stream.
 
 4.2.11.  HTTP3OriginFrame
 
