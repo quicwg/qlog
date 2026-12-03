@@ -575,13 +575,15 @@ would be represented in a JSON serialization as:
 ~~~
 {: #h3-headersframe-ex title="HTTP3HeadersFrame example"}
 
-{{Section 4.2 of RFC9114}} and {{Section 5.1 of RFC9110}} define rules for the
-characters used in HTTP field section names and values. Characters outside the
-range are invalid and result in the message being treated as malformed. It can
-however be useful to also log these invalid HTTP fields. Characters in the
-allowed range can be safely logged by the text type used in the `name` and
-`value` fields of `HTTP3HTTPField`. Characters outside the range are unsafe for the
-text type and need to be logged using the `name_bytes` and `value_bytes` fields.
+{{Section 5 of RFC9110}} defines the characters allowed in HTTP field names
+and values, and a message that uses other characters is malformed; see
+{{Section 4.1.2 of RFC9114}}. It can however be useful to also log these
+invalid HTTP fields. The `name` and `value` fields of `HTTP3HTTPField` hold the
+field name or value decoded as UTF-8. A name or value that is not valid UTF-8,
+such as a field value containing obs-text ({{Section 5.5 of RFC9110}}), cannot
+be held in these fields without loss. Implementations SHOULD log such a name or
+value in the `name_bytes` or `value_bytes` field, which holds the bytes as
+received.
 An instance of `HTTP3HTTPField` MUST include either the `name` or `name_bytes`
 field and MAY include both. An `HTTP3HTTPField` MAY include a `value` or
 `value_bytes` field or neither.
