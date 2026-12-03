@@ -1620,9 +1620,30 @@ extensions described in <span><a href="https://datatracker.ietf.org/doc/html/dra
 event type concepts; the name, data, group_id, and time-related fields; and the
 TupleID and RawInfo types.<a href="#section-1.4-3" class="pilcrow">¶</a></p>
 <p id="section-1.4-4">Events are defined with an importance level as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-9.3" class="relref">Section 9.3</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>.<a href="#section-1.4-4" class="pilcrow">¶</a></p>
-<p id="section-1.4-5">As is the case for <span>[<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>, the qlog schema definitions in this document
+<p id="section-1.4-5">This document uses the following terms for groups of events:<a href="#section-1.4-5" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-1.4-6">
+          <dt id="section-1.4-6.1">Packet-level events:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.4-6.2">
+            <p id="section-1.4-6.2.1">The <code>packet_sent</code>, <code>packet_received</code>, <code>packet_dropped</code>, <code>packet_buffered</code>,
+<code>packets_acked</code>, and <code>packet_lost</code> events, each of which describes one or more
+QUIC packets.<a href="#section-1.4-6.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.4-6.3">UDP datagram events:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.4-6.4">
+            <p id="section-1.4-6.4.1">The <code>udp_datagrams_sent</code>, <code>udp_datagrams_received</code>, and
+<code>udp_datagram_dropped</code> events.<a href="#section-1.4-6.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.4-6.5">Frame-related events:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.4-6.6">
+            <p id="section-1.4-6.6.1">The <code>frames_created</code> and <code>frames_parsed</code> events; see <a href="#frame-related-events" class="auto internal xref">Section 5.13</a>.<a href="#section-1.4-6.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-1.4-7">As is the case for <span>[<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>, the qlog schema definitions in this document
 are intentionally agnostic to serialization formats. The choice of format is an
-implementation decision.<a href="#section-1.4-5" class="pilcrow">¶</a></p>
+implementation decision.<a href="#section-1.4-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3010,8 +3031,8 @@ STREAM frames received over two packets can be serialized as:<a href="#section-5
 <code>packet_received</code> or <code>packet_sent</code> event, such as the packet's encryption
 level. Use cases that need such information are better served by those events.<a href="#section-5.13-7" class="pilcrow">¶</a></p>
 <p id="section-5.13-8">Extensions can use frame-related events to log information that is not
-available when a packet event is logged, for example because frame processing
-was deferred.<a href="#section-5.13-8" class="pilcrow">¶</a></p>
+available when a packet-level event is logged, for example because frame
+processing was deferred.<a href="#section-5.13-8" class="pilcrow">¶</a></p>
 <div id="quic-framescreated">
 <section id="section-5.13.1">
           <h4 id="name-frames_created">
@@ -4222,10 +4243,10 @@ $QuicFrame /= QuicBaseFrames
           </h4>
 <p id="section-8.13.1-1">A PADDING frame is a single byte with the value 0, so each padding byte is its
 own frame; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-19.1" class="relref">Section 19.1</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. Logging each one as a
-separate PaddingFrame could add hundreds of entries to a single packet event,
-for example when a client pads an Initial packet to 1200 bytes. Implementations
-<span class="bcp14">SHOULD</span> instead log a single PaddingFrame for the packet, and set its
-<code>raw.payload_length</code> field to the number of PADDING frames in the packet.<a href="#section-8.13.1-1" class="pilcrow">¶</a></p>
+separate PaddingFrame could add hundreds of entries to a single packet-level
+event, for example when a client pads an Initial packet to 1200 bytes.
+Implementations <span class="bcp14">SHOULD</span> instead log a single PaddingFrame for the packet, and set
+its <code>raw.payload_length</code> field to the number of PADDING frames in the packet.<a href="#section-8.13.1-1" class="pilcrow">¶</a></p>
 <span id="name-paddingframe-definition"></span><div id="paddingframe-def">
 <figure id="figure-53">
             <div class="lang-cddl sourcecode" id="section-8.13.1-2.1">
@@ -4936,7 +4957,7 @@ CryptoError = text .regexp "crypto_error_0x1[0-9a-f][0-9a-f]"
 <p id="section-9-1">Multiple QUIC packets can be coalesced into a single UDP datagram, especially
 during the handshake; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-12.2" class="relref">Section 12.2</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. Neither QUIC nor
 UDP provides a way to tell which packets shared a datagram.<a href="#section-9-1" class="pilcrow">¶</a></p>
-<p id="section-9-2">To let tools match QUIC packet events to UDP datagram events, the optional
+<p id="section-9-2">To let tools match packet-level events to UDP datagram events, the optional
 <code>datagram_payload_checksum</code> field carries a 32-bit CRC32c of the UDP payload,
 calculated as described in <span><a href="https://rfc-editor.org/rfc/rfc9868#section-11.3" class="relref">Section 11.3</a> of [<a href="#RFC9868" class="cite xref">RFC9868</a>]</span>. The UDP datagram
 events carry one checksum per datagram, in their <code>datagram_payload_checksums</code>

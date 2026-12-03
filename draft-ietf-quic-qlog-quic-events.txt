@@ -260,6 +260,18 @@ Table of Contents
    Events are defined with an importance level as described in
    Section 9.3 of [QLOG-MAIN].
 
+   This document uses the following terms for groups of events:
+
+   Packet-level events:  The packet_sent, packet_received,
+      packet_dropped, packet_buffered, packets_acked, and packet_lost
+      events, each of which describes one or more QUIC packets.
+
+   UDP datagram events:  The udp_datagrams_sent, udp_datagrams_received,
+      and udp_datagram_dropped events.
+
+   Frame-related events:  The frames_created and frames_parsed events;
+      see Section 5.13.
+
    As is the case for [QLOG-MAIN], the qlog schema definitions in this
    document are intentionally agnostic to serialization formats.  The
    choice of format is an implementation decision.
@@ -1292,8 +1304,8 @@ Table of Contents
    those events.
 
    Extensions can use frame-related events to log information that is
-   not available when a packet event is logged, for example because
-   frame processing was deferred.
+   not available when a packet-level event is logged, for example
+   because frame processing was deferred.
 
 5.13.1.  frames_created
 
@@ -2195,10 +2207,10 @@ Table of Contents
    A PADDING frame is a single byte with the value 0, so each padding
    byte is its own frame; see Section 19.1 of [QUIC-TRANSPORT].  Logging
    each one as a separate PaddingFrame could add hundreds of entries to
-   a single packet event, for example when a client pads an Initial
-   packet to 1200 bytes.  Implementations SHOULD instead log a single
-   PaddingFrame for the packet, and set its raw.payload_length field to
-   the number of PADDING frames in the packet.
+   a single packet-level event, for example when a client pads an
+   Initial packet to 1200 bytes.  Implementations SHOULD instead log a
+   single PaddingFrame for the packet, and set its raw.payload_length
+   field to the number of PADDING frames in the packet.
 
    PaddingFrame = {
        frame_type: "padding"
@@ -2626,7 +2638,7 @@ Table of Contents
    [QUIC-TRANSPORT].  Neither QUIC nor UDP provides a way to tell which
    packets shared a datagram.
 
-   To let tools match QUIC packet events to UDP datagram events, the
+   To let tools match packet-level events to UDP datagram events, the
    optional datagram_payload_checksum field carries a 32-bit CRC32c of
    the UDP payload, calculated as described in Section 11.3 of
    [RFC9868].  The UDP datagram events carry one checksum per datagram,
