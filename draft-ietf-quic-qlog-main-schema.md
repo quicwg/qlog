@@ -1018,13 +1018,15 @@ JSON serialization with repeated field values
 per-event instance:
 
 {
+    "common_fields": {
+        "reference_time": {
+            "clock_type": "system",
+            "epoch": "2019-03-29T22:55:53.572Z"
+        }
+    },
     "events": [{
             "group_id": "127ecc830d98f9d54a42c4f0842aa87e181a",
             "time_format": "relative_to_epoch",
-            "reference_time": {
-              "clock_type": "system",
-              "epoch": "2019-03-29T22:55:53.572Z"
-            },
 
             "time": 2,
             "name": "quic:packet_received",
@@ -1032,10 +1034,6 @@ per-event instance:
         },{
             "group_id": "127ecc830d98f9d54a42c4f0842aa87e181a",
             "time_format": "relative_to_epoch",
-            "reference_time": {
-              "clock_type": "system",
-              "epoch": "2019-03-29T22:55:53.572Z"
-            },
 
             "time": 7,
             "name": "http3:frame_parsed",
@@ -1092,7 +1090,8 @@ CommonFields = {
 {: #common-fields-def title="CommonFields definition"}
 
 Tools MUST be able to deal with these fields being defined either on each event
-individually or combined in common_fields. Note that if at least one event in a
+individually or combined in common_fields. The exception is `reference_time`,
+which is only defined in common_fields. Note that if at least one event in a
 trace has a different value for a given field, this field MUST NOT be added to
 common_fields but instead defined on each event individually. Good examples of such
 fields are `time` and `data`, which are divergent by nature.
