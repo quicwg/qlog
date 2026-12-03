@@ -1050,7 +1050,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Marx, et al.</td>
-<td class="center">Expires 5 June 2027</td>
+<td class="center">Expires 6 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1063,12 +1063,12 @@ svg {
 <dd class="internet-draft">draft-ietf-quic-qlog-quic-events-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-02" class="published">2 December 2026</time>
+<time datetime="2026-12-03" class="published">3 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-05">5 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-06">6 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1133,7 +1133,7 @@ of this document.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 5 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 6 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1617,8 +1617,8 @@ appear in all capitals, as shown here.<a href="#section-1.4-1" class="pilcrow">�
 in the Concise Data Definition Language <span>[<a href="#CDDL" class="cite xref">CDDL</a>]</span> and its
 extensions described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-1.2" class="relref">Section 1.2</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>.<a href="#section-1.4-2" class="pilcrow">¶</a></p>
 <p id="section-1.4-3">This document uses the following from <span>[<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>: the event namespace and
-event type concepts; the name, data, tuple, group_id, and time-related fields;
-and the RawInfo type.<a href="#section-1.4-3" class="pilcrow">¶</a></p>
+event type concepts; the name, data, group_id, and time-related fields; and the
+TupleID and RawInfo types.<a href="#section-1.4-3" class="pilcrow">¶</a></p>
 <p id="section-1.4-4">Events are defined with an importance level as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-8.3" class="relref">Section 8.3</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>.<a href="#section-1.4-4" class="pilcrow">¶</a></p>
 <p id="section-1.4-5">As is the case for <span>[<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>, the qlog schema definitions in this document
 are intentionally agnostic to serialization formats. The choice of format is an
@@ -2259,15 +2259,18 @@ in this document.<a href="#section-4.5-5" class="pilcrow">¶</a></p>
 <p id="section-4.6-1">The <code>tuple_assigned</code> event associates a TupleID with the details of a network
 tuple, such as its IP addresses, ports, and connection IDs. It has Base
 importance level.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
-<p id="section-4.6-2">As described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-7.2" class="relref">Section 7.2</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>, each qlog event can be linked to
-a single network tuple by its top-level <code>tuple</code> field, whose value is a
-TupleID. Encoding tuple details, such as IP addresses or connection IDs, into
-the TupleID itself can be cumbersome. This event records them separately, so
-TupleIDs can stay short, and their details can be updated as the connection
-evolves.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
+<p id="section-4.6-2">As described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-9.2.2" class="relref">Section 9.2.2</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>, an event can be linked to a
+single network tuple by a <code>tuple</code> field in its data, whose value is a TupleID.
+Encoding tuple details, such as IP addresses or connection IDs, into the TupleID
+itself can be cumbersome. This event records them separately, so TupleIDs can
+stay short, and their details can be updated as the connection evolves.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
+<p id="section-4.6-3">The <code>packet_sent</code>, <code>packet_received</code>, <code>packet_dropped</code>, <code>packet_buffered</code>, and
+<code>packet_lost</code> events define an optional <code>tuple</code> field, which identifies the tuple
+the packet was sent or received on. An event that omits the <code>tuple</code> field is
+associated with the TupleID "", as described below.<a href="#section-4.6-3" class="pilcrow">¶</a></p>
 <span id="name-quictupleassigned-definitio"></span><div id="quic-tupleassigned-def">
 <figure id="figure-7">
-          <div class="lang-cddl sourcecode" id="section-4.6-3.1">
+          <div class="lang-cddl sourcecode" id="section-4.6-4.1">
 <pre>
 QUICTupleAssigned = {
     tuple_id: TupleID
@@ -2286,21 +2289,25 @@ QUICTupleAssigned = {
 <a href="#name-quictupleassigned-definitio" class="selfRef">QUICTupleAssigned definition</a>
           </figcaption></figure>
 </div>
-<p id="section-4.6-4">Implementations choose their own <code>tuple_id</code> values. For example, a TupleID can
+<p id="section-4.6-5">Implementations choose their own <code>tuple_id</code> values. For example, a TupleID can
 be an incrementing integer, the first Destination Connection ID associated with
 the tuple (or its sequence number), or the two endpoint IP addresses or a hash
-of them.<a href="#section-4.6-4" class="pilcrow">¶</a></p>
-<p id="section-4.6-5">The empty string ("") is a valid TupleID, and it is the default for events that
+of them.<a href="#section-4.6-5" class="pilcrow">¶</a></p>
+<p id="section-4.6-6">The empty string ("") is a valid TupleID, and it is the default for events that
 do not set the <code>tuple</code> field. So the initial tuple of a QUIC connection, on
-which the handshake occurs (see <a href="#quic-connectionstarted" class="auto internal xref">Section 4.2</a>), is implicitly
+which the handshake occurs (see <a href="#quic-connectionstarted" class="auto internal xref">Section 4.2</a>), is initially
 associated with the TupleID "". Details for this default tuple can be logged
-with a <code>tuple_assigned</code> event whose <code>tuple_id</code> is "".<a href="#section-4.6-5" class="pilcrow">¶</a></p>
-<p id="section-4.6-6">Because a tuple's details can change during the connection, a TupleID can
+with a <code>tuple_assigned</code> event whose <code>tuple_id</code> is "". When migrating to a new
+tuple, an implementation can log a <code>tuple_assigned</code> event for the TupleID ""
+with the details of the new tuple, so that only events on other tuples need to
+set the <code>tuple</code> field. The previous tuple then needs a different TupleID, which
+can be assigned with another <code>tuple_assigned</code> event.<a href="#section-4.6-6" class="pilcrow">¶</a></p>
+<p id="section-4.6-7">Because a tuple's details can change during the connection, a TupleID can
 appear in several <code>tuple_assigned</code> events, and the latest one holds its current
 details. The first <code>tuple_assigned</code> event for a TupleID indicates that the
 TupleID was created, and later ones indicate updates. An event with both
 <code>tuple_local</code> and <code>tuple_remote</code> omitted indicates that the TupleID was
-abandoned.<a href="#section-4.6-6" class="pilcrow">¶</a></p>
+abandoned.<a href="#section-4.6-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="quic-mtuupdated">
@@ -2551,6 +2558,7 @@ QUICPacketSent = {
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
     ? is_mtu_probe_packet: bool
+    ? tuple: TupleID
 
     ? trigger:
       ; RFC 9002 Section 6.1.1
@@ -2601,6 +2609,7 @@ QUICPacketReceived = {
     ? supported_versions: [+ QuicVersion]
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
+    ? tuple: TupleID
 
     ? trigger:
         ; if packet was buffered because it couldn't be
@@ -2638,7 +2647,8 @@ QUICPacketDropped = {
     ? header: PacketHeader
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
-    ? details: {* text =&gt; any}
+    ? details: {* identifier =&gt; any}
+    ? tuple: TupleID
     ? trigger:
         "internal_error" /
         "rejected" /
@@ -2716,6 +2726,7 @@ QUICPacketBuffered = {
     ? header: PacketHeader
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
+    ? tuple: TupleID
     ? trigger:
         ; indicates the parser cannot keep up, temporarily buffers
         ; packet for later processing
@@ -3691,6 +3702,7 @@ QUICPacketLost = {
 
     ? frames: [* $QuicFrame]
     ? is_mtu_probe_packet: bool
+    ? tuple: TupleID
     ? trigger:
         "reordering_threshold" /
         "time_threshold" /
@@ -4059,7 +4071,7 @@ Token = {
     ; decoded fields included in the token
     ; (typically: peer's IP address, creation time)
     ? details: {
-      * text =&gt; any
+      * identifier =&gt; any
     }
     ? raw: RawInfo
 
@@ -4159,7 +4171,7 @@ point. It can be extended to support additional QUIC frame types.<a href="#secti
 <pre>
 ; The QuicFrame is any key-value map (e.g., JSON object)
 $QuicFrame /= {
-    * text =&gt; any
+    * identifier =&gt; any
 }
 </pre>
 </div>
