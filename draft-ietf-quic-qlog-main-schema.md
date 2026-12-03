@@ -1376,7 +1376,7 @@ where a trigger is useful, it is RECOMMENDED for the purpose of consistency that
 the event data definition contains an optional field named `trigger`, holding a
 string value.
 
-For example, the QUIC `packet_dropped` event ({{Section 5.7 of QLOG-QUIC}})
+For example, the QUIC `packet_dropped` event ({{Section 5.6 of QLOG-QUIC}})
 includes a trigger field that identifies the general reason category for
 dropping a QUIC packet. {{trigger-ex}} shows this field; the event's other
 fields are omitted for clarity.
@@ -1429,7 +1429,7 @@ that use the `tuple` field. Implementers are for example free to encode or
 serialize tuple information directly into the TupleID's contents or to log
 associated info in a separate event. For example, QUIC defines a `tuple` field
 for packet-level events and has the `tuple_assigned` event to couple the TupleID
-contents to a specific tuple configuration, see {{Section 4.7 of QLOG-QUIC}}.
+contents to a specific tuple configuration, see {{Section 4.6 of QLOG-QUIC}}.
 
 ## Event Importance Levels {#importance}
 

@@ -70,7 +70,7 @@ of this document.
 
 # Introduction
 
-This document defines a qlog event schema ({{Section 8 of QLOG-MAIN}})
+This document defines a qlog event schema ({{Section 9 of QLOG-MAIN}})
 containing concrete events for the core HTTP/3 protocol {{RFC9114}} and selected
 extensions: Extended CONNECT ({{!EXTENDED-CONNECT=RFC9220}}), PRIORITY_UPDATE
 ({{Section 7 of !PRIORITIZATION=RFC9218}}), ORIGIN ({{!ORIGIN=RFC9412}}), and
@@ -79,7 +79,7 @@ a schema for the HTTP Capsule Protocol ({{Section 3 of DGRAM-AND-CAPSULE}}).
 
 This document defines two event namespaces: `http3` ({{schema-def}}) and
 `http` ({{http-schema-def}}). In each namespace, multiple events derive from
-the qlog abstract Event class ({{Section 7 of QLOG-MAIN}}), each extending the
+the qlog abstract Event class ({{Section 8 of QLOG-MAIN}}), each extending the
 `data` field and defining their `name` field values and semantics.
 
 {{h3-events}} summarizes the name value of each event type in the `http3`
@@ -117,7 +117,7 @@ known connection applies.
 
 When they are logged without QUIC events, an implementation can assign a
 unique identifier to each HTTP/3 connection and use it as the value of the
-qlog `group_id` field; see {{Section 7.3 of QLOG-MAIN}}. The identifier can
+qlog `group_id` field; see {{Section 8.2 of QLOG-MAIN}}. The identifier can
 also be used as part of the qlog filename or file identifier, optionally
 suffixed by the vantage point type. For example, abcd1234_server_e5f30a7c.qlog
 could contain the server-side trace of the connection with identifier abcd1234.
@@ -137,7 +137,7 @@ This document uses the following from {{QLOG-MAIN}}: the event namespace and
 event type concepts; the name, data, group_id, and time-related fields; and the
 RawInfo type.
 
-Events are defined with an importance level as described in {{Section 8.3 of
+Events are defined with an importance level as described in {{Section 9.3 of
 QLOG-MAIN}}.
 
 As is the case for {{QLOG-MAIN}}, the qlog schema definitions in this document
@@ -148,7 +148,7 @@ implementation decision.
 
 This document describes how the core HTTP/3 protocol and selected extensions can
 be expressed in qlog using a newly defined event schema. Per the requirements in
-{{Section 8 of QLOG-MAIN}}, this document registers the `http3` namespace. The
+{{Section 9 of QLOG-MAIN}}, this document registers the `http3` namespace. The
 event schema URI is `urn:ietf:params:qlog:events:http3`.
 
 ## Draft Event Schema Identification
@@ -167,9 +167,9 @@ The namespace identifier itself is not affected by this requirement.
 # HTTP/3 Events {#h3-ev}
 
 HTTP/3 events extend the `$ProtocolEventData` extension point defined in
-{{Section 8.2 of QLOG-MAIN}}. Additionally, they allow for direct extensibility by their use of
+{{Section 9.2 of QLOG-MAIN}}. Additionally, they allow for direct extensibility by their use of
 per-event extension points via the `$$` CDDL "group socket" syntax, as also
-described in {{Section 8.2 of QLOG-MAIN}}.
+described in {{Section 9.2 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTP3EventData = HTTP3ParametersSet /
@@ -792,7 +792,7 @@ $ApplicationError /= HTTP3ApplicationError
 # HTTP Event Schema Definition {#http-schema-def}
 
 This document describes how the Capsule Protocol can be expressed in qlog using
-a newly defined event schema. Per the requirements in {{Section 8 of
+a newly defined event schema. Per the requirements in {{Section 9 of
 QLOG-MAIN}}, this document registers the `http` namespace. The event schema URI
 is `urn:ietf:params:qlog:events:http`.
 
@@ -812,9 +812,9 @@ The namespace identifier itself is not affected by this requirement.
 # HTTP Events {#http-ev}
 
 HTTP events extend the `$ProtocolEventData` extension point defined in
-{{Section 8.2 of QLOG-MAIN}}. Additionally, they allow for direct extensibility by their use of
+{{Section 9.2 of QLOG-MAIN}}. Additionally, they allow for direct extensibility by their use of
 per-event extension points via the `$$` CDDL "group socket" syntax, as also
-described in {{Section 8.2 of QLOG-MAIN}}.
+described in {{Section 9.2 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTPEventData = HTTPCapsuleCreated /
@@ -921,13 +921,13 @@ HTTPCapsuleUnknown = {
 
 # Security and Privacy Considerations
 
-The security and privacy considerations discussed in {{Section 14 of QLOG-MAIN}} apply to this
+The security and privacy considerations discussed in {{Section 15 of QLOG-MAIN}} apply to this
 document as well.
 
 # IANA Considerations
 
 This document registers two new entries in the "qlog event schema URIs"
-registry, which was created in {{Section 15 of QLOG-MAIN}}:
+registry, which was created in {{Section 16 of QLOG-MAIN}}:
 
 Event schema URI:
 : urn:ietf:params:qlog:events:http3
