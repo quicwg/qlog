@@ -95,7 +95,8 @@ Protected QUIC packets (Initial, 0-RTT, Handshake, and 1-RTT) end with an AEAD
 authentication tag. Every cipher suite that QUIC version 1 can use has a
 16-byte tag; see {{Section 5.3 of QUIC-TLS}}. When calculating the lengths in
 RawInfo fields ({{Section 11 of QLOG-MAIN}}) for these packets, the tag is
-treated as a 16-byte trailer.
+treated as a 16-byte trailer. Retry packets end with a 16-byte Retry Integrity
+Tag ({{Section 5.8 of QUIC-TLS}}), which is also treated as a trailer.
 
 ## Events without a Known Connection {#handling-unknown-connections}
 
@@ -1098,10 +1099,14 @@ STREAM frames received over two packets can be serialized as:
 
 ~~~
 "frames":[
-  {"frame_type":"stream","stream_id":0,"offset":0,"raw":{"length":5}},
-  {"frame_type":"stream","stream_id":0,"offset":5,"raw":{"length":5}},
-  {"frame_type":"stream","stream_id":1,"offset":0,"raw":{"length":9}},
-  {"frame_type":"stream","stream_id":1,"offset":9,"raw":{"length":9}}
+  {"frame_type":"stream","stream_id":0,"offset":0,
+   "raw":{"payload_length":5}},
+  {"frame_type":"stream","stream_id":0,"offset":5,
+   "raw":{"payload_length":5}},
+  {"frame_type":"stream","stream_id":1,"offset":0,
+   "raw":{"payload_length":9}},
+  {"frame_type":"stream","stream_id":1,"offset":9,
+   "raw":{"payload_length":9}}
 ],
 "packet_numbers":[
   1,
@@ -1868,9 +1873,10 @@ QUIC extensions that use these bits, such as the QUIC Bit greasing extension
 `spin_bit_updated`, or with fields added to PacketHeader through
 `$$quic-packetheader-extension`.
 
-For long header packets of type initial, handshake, and 0RTT, the length field
-of the packet header is logged in the qlog `raw.length` field, and the value
-signifies the length of the packet number plus the payload.
+For Initial, 0-RTT, and Handshake packets, the Length field in the packet header
+is not logged. Its value is the sum of the packet number length
+(`packet_number_length`), the payload length (`raw.payload_length`), and the
+16-byte AEAD tag; see {{Section 17.2 of QUIC-TRANSPORT}}.
 
 ~~~ cddl
 PacketHeader = {
@@ -2018,7 +2024,7 @@ own frame; see {{Section 19.1 of QUIC-TRANSPORT}}. Logging each one as a
 separate PaddingFrame could add hundreds of entries to a single packet-level
 event, for example when a client pads an Initial packet to 1200 bytes.
 Implementations SHOULD instead log a single PaddingFrame for the packet, and set
-its `raw.payload_length` field to the number of PADDING frames in the packet.
+its `raw.length` field to the number of PADDING frames in the packet.
 
 ~~~ cddl
 PaddingFrame = {
@@ -2147,8 +2153,8 @@ StopSendingFrame = {
 
 ### CryptoFrame
 
-The length field of the CRYPTO frame MUST be logged in the qlog `raw.length`
-field. The other sub-fields of the `raw` field are optional.
+The `raw.payload_length` field holds the length of the crypto data, and MUST be
+logged. The other sub-fields of the `raw` field are optional.
 
 ~~~ cddl
 CryptoFrame = {
@@ -2172,9 +2178,10 @@ NewTokenFrame = {
 
 ### StreamFrame
 
-If the STREAM frame contains a length field, it MUST be logged in the qlog
-`raw.length` field. If it does not, the implementation MAY calculate the actual
-frame byte length itself and log that in `raw.length` if necessary.
+The `raw.payload_length` field holds the length of the stream data. If the
+STREAM frame has a Length field, `raw.payload_length` MUST be logged. If the
+frame has no Length field, the stream data extends to the end of the packet
+({{Section 19.8 of QUIC-TRANSPORT}}), and `raw.payload_length` MAY be logged.
 
 The `offset` field defaults to 0, and the `fin` field defaults to false.
 
@@ -2384,9 +2391,10 @@ UnknownFrame = {
 
 The QUIC DATAGRAM frame is defined in {{Section 4 of QUIC-DATAGRAM}}.
 
-If the DATAGRAM frame contains a length field, it MUST be logged in the qlog
-`raw.length` field. If it does not, the implementation MAY calculate the actual
-datagram byte length itself and log that in `raw.length` if necessary.
+The `raw.payload_length` field holds the length of the datagram data. If the
+DATAGRAM frame has a Length field, `raw.payload_length` MUST be logged. If the
+frame has no Length field, the datagram data extends to the end of the packet,
+and `raw.payload_length` MAY be logged.
 
 ~~~ cddl
 DatagramFrame = {

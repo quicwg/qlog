@@ -487,6 +487,10 @@ The generic `$HTTP3Frame` is defined as a CDDL "type socket" extension point.
 Event schemas add HTTP/3 frame types to it with the `/=` operator; see
 {{Section 9.2 of QLOG-MAIN}}.
 
+On the wire, the Length field of an HTTP/3 frame counts only the Frame Payload
+({{Section 7.1 of RFC9114}}). This value is logged in the `raw.payload_length`
+field, and `raw.length` holds the size of the whole frame.
+
 The HTTP/3 frame types defined in this document are as follows:
 
 ~~~ cddl
@@ -866,6 +870,11 @@ The following data type definitions can be used in HTTP events.
 The generic `$HTTPCapsule` is defined as a CDDL "type socket" extension
 point. Event schemas add capsule types to it with the `/=` operator; see
 {{Section 9.2 of QLOG-MAIN}}.
+
+On the wire, the Capsule Length field of a capsule counts only the Capsule
+Value ({{Section 3.2 of DGRAM-AND-CAPSULE}}). This value is logged in the
+`raw.payload_length` field, and `raw.length` holds the size of the whole
+capsule.
 
 The capsule types defined in this document are as follows:
 
