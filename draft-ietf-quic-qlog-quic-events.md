@@ -62,7 +62,7 @@ of this document.
 
 # Introduction
 
-This document defines a qlog event schema ({{Section 8 of QLOG-MAIN}})
+This document defines a qlog event schema ({{Section 9 of QLOG-MAIN}})
 containing concrete events for the core QUIC protocol (see
 {{!QUIC-TRANSPORT=RFC9000}}, {{!QUIC-RECOVERY=RFC9002}}, and
 {{!QUIC-TLS=RFC9001}}) and some of its extensions (see
@@ -72,7 +72,7 @@ containing concrete events for the core QUIC protocol (see
 
 The event namespace with identifier `quic` is defined; see {{schema-def}}. In
 this namespace multiple events derive from the qlog abstract Event class
-({{Section 7 of QLOG-MAIN}}), each extending the `data` field and defining their
+({{Section 8 of QLOG-MAIN}}), each extending the `data` field and defining their
 `name` field values and semantics. The data types that the events use are
 defined in {{quic-data-types}}.
 
@@ -97,7 +97,7 @@ collisions between connections that share one. See
 Protected QUIC packets (Initial, 0-RTT, Handshake, and 1-RTT) end with an AEAD
 authentication tag. Every cipher suite that QUIC version 1 can use has a
 16-byte tag; see {{Section 5.3 of QUIC-TLS}}. When calculating the lengths in
-RawInfo fields ({{Section 10 of QLOG-MAIN}}) for these packets, the tag is
+RawInfo fields ({{Section 11 of QLOG-MAIN}}) for these packets, the tag is
 treated as a 16-byte trailer.
 
 ## Events without a Known Connection {#handling-unknown-connections}
@@ -132,7 +132,7 @@ This document uses the following from {{QLOG-MAIN}}: the event namespace and
 event type concepts; the name, data, group_id, and time-related fields; and the
 TupleID and RawInfo types.
 
-Events are defined with an importance level as described in {{Section 8.3 of
+Events are defined with an importance level as described in {{Section 9.3 of
 QLOG-MAIN}}.
 
 As is the case for {{QLOG-MAIN}}, the qlog schema definitions in this document
@@ -143,7 +143,7 @@ implementation decision.
 
 This document describes how the core QUIC protocol and selected extensions can
 be expressed in qlog using a newly defined event schema. Per the requirements in
-{{Section 8 of QLOG-MAIN}}, this document registers the `quic` namespace. The
+{{Section 9 of QLOG-MAIN}}, this document registers the `quic` namespace. The
 event schema URI is `urn:ietf:params:qlog:events:quic`.
 
 ## Draft Event Schema Identification
@@ -206,9 +206,9 @@ this specification.
 {: #quic-events title="QUIC Events"}
 
 QUIC events extend the `$ProtocolEventData` extension point defined in
-{{Section 8.2 of QLOG-MAIN}}. Additionally, they allow for direct extensibility by their use of
+{{Section 9.2 of QLOG-MAIN}}. Additionally, they allow for direct extensibility by their use of
 per-event extension points via the `$$` CDDL "group socket" syntax, as also
-described in {{Section 8.2 of QLOG-MAIN}}.
+described in {{Section 9.2 of QLOG-MAIN}}.
 
 ~~~ cddl
 QuicEventData = QUICServerListening /
@@ -601,7 +601,7 @@ come from, so it MUST be correct for every setting in that event. Local and
 remote settings MUST be logged in separate events. If the local endpoint
 changes its behavior based on the peer's settings, the outcome can be logged
 with a new event type, or with fields added through
-`$$quic-parametersset-extension`; see {{Section 8.2 of QLOG-MAIN}}.
+`$$quic-parametersset-extension`; see {{Section 9.2 of QLOG-MAIN}}.
 
 The `initiator` field is required.
 
@@ -2434,7 +2434,7 @@ $ApplicationError /= "unknown"
 {: #applicationerror-def title="ApplicationError definition"}
 
 Event schemas for application protocols MUST add their error strings by
-extending the `$ApplicationError` socket; see {{Section 8.2 of QLOG-MAIN}}.
+extending the `$ApplicationError` socket; see {{Section 9.2 of QLOG-MAIN}}.
 
 ## CryptoError
 
@@ -2467,13 +2467,13 @@ field.
 
 # Security and Privacy Considerations
 
-The security and privacy considerations discussed in {{Section 14 of
+The security and privacy considerations discussed in {{Section 15 of
 QLOG-MAIN}} apply to this document as well.
 
 # IANA Considerations
 
 This document registers a new entry in the "qlog event schema URIs" registry,
-which was created in {{Section 15 of QLOG-MAIN}}:
+which was created in {{Section 16 of QLOG-MAIN}}:
 
 Event schema URI:
 : urn:ietf:params:qlog:events:quic
