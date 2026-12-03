@@ -2,15 +2,15 @@
 
 
 
-QUIC                                                        R. Marx, Ed.
+QUIC                                                             R. Marx
 Internet-Draft                                                    Akamai
-Intended status: Standards Track                       L. Niccolini, Ed.
-Expires: 18 May 2027                                                Meta
-                                                         M. Seemann, Ed.
+Intended status: Standards Track                            L. Niccolini
+Expires: 6 June 2027                                                Meta
+                                                              M. Seemann
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                        14 November 2026
+                                                         3 December 2026
 
 
              qlog: Structured Logging for Network Protocols
@@ -52,7 +52,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 18 May 2027.
+   This Internet-Draft will expire on 6 June 2027.
 
 Copyright Notice
 
@@ -73,6 +73,7 @@ Table of Contents
    1.  Introduction
      1.1.  Conventions and Terminology
      1.2.  Use of CDDL
+     1.3.  Identifiers
    2.  Design Overview
      2.1.  Default Values
    3.  Abstract LogFile Class
@@ -87,14 +88,14 @@ Table of Contents
    7.  Implementation
    8.  Abstract Event Class
      8.1.  Timestamps
-     8.2.  Tuple
-     8.3.  Grouping
-     8.4.  SystemInformation
-     8.5.  CommonFields
+     8.2.  Grouping
+     8.3.  SystemInformation
+     8.4.  CommonFields
    9.  Concrete Event Types and Event Schemas
      9.1.  Event Schema URIs
      9.2.  Extending the Data Field
        9.2.1.  Triggers
+       9.2.2.  Tuples
      9.3.  Event Importance Levels
      9.4.  Relationship to On-the-Wire Data
      9.5.  Tooling Expectations
@@ -123,7 +124,8 @@ Table of Contents
    15. Security and Privacy Considerations
      15.1.  Data at Risk
      15.2.  Operational Implications and Recommendations
-     15.3.  Data Minimization or Anonymization
+     15.3.  File Naming and Creation
+     15.4.  Data Minimization or Anonymization
    16. IANA Considerations
      16.1.  Media Type Registrations
        16.1.1.  application/qlog+json Media Type
@@ -227,6 +229,11 @@ Table of Contents
    ; is only CBOR and not JSON compatible
    hexstring = text .regexp "([0-9a-f]{2})*"
 
+   ; a field name, namespace identifier, or event type identifier;
+   ; see the Identifiers section
+   ; examples: packet_sent, quic, http3
+   identifier = text .regexp "[a-z][a-z0-9]*(_[a-z0-9]+)*"
+
                  Figure 1: Additional CDDL type definitions
 
    All timestamps and time-related values (e.g., offsets) in qlog are
@@ -271,13 +278,26 @@ Table of Contents
 
    *  ; : single-line comment
 
-   *  * text => any : special syntax to indicate 0 or more fields that
-      have a string key that maps to any value.  Used to indicate a
-      generic JSON object.
+   *  * identifier => any : special syntax to indicate 0 or more fields
+      that have an identifier key that maps to any value.  Used to
+      indicate a generic JSON object.
+
+1.3.  Identifiers
+
+   Field names, namespace identifiers, and event type identifiers
+   (Section 9) MUST use the identifier syntax.  An identifier consists
+   of lowercase letters, digits, and "_".  It starts with a letter, and
+   each "_" sits between two letters or digits.  The identifier type in
+   Figure 1 defines this syntax.
+
+   This requirement applies to every key in a serialized log, including
+   custom fields, keys in free-form maps such as details, and keys
+   nested inside a value of type any.  CDDL cannot check keys inside a
+   value of type any, so for those keys only this text applies.
 
 2.  Design Overview
 
-   The main tenets for the qlog design are:
+   The qlog design has these main tenets:
 
    *  Streamable, event-based logging
 
@@ -293,7 +313,7 @@ Table of Contents
 
    *  Metadata is stored together with event data
 
-   This is achieved by a logical logging hierarchy of:
+   The design uses a logical hierarchy:
 
    *  Log file
 
@@ -301,49 +321,46 @@ Table of Contents
 
          o  Event(s)
 
-   An abstract LogFile class is declared (Section 3), from which all
-   concrete log file formats derive using log file schemas.  This
-   document defines the QlogFile (Section 4) and QlogFileSeq (Section 5)
-   log file schemas.
+   This document declares an abstract LogFile class (Section 3), from
+   which all concrete log file schemas derive.  It defines two log file
+   schemas: QlogFile (Section 4) and QlogFileSeq (Section 5).
 
-   A trace is conceptually fluid but the conventional use case is to
-   group events related to a single data flow, such as a single logical
-   QUIC connection, at a single vantage point (Section 6).  Concrete
-   trace definitions relate to the log file schemas they are contained
-   in; see (Section 4.1, Section 4.2, and Section 5.1).
+   A trace groups related events logged at a single vantage point
+   (Section 6).  Typically, a trace contains the events of a single data
+   flow, such as one logical QUIC connection.  Each log file schema
+   defines its own trace type; see Section 4.1, Section 4.2, and
+   Section 5.1.
 
-   Events are logged at a time instant and convey specific details of
-   the logging use case.  For example, a network packet being sent or
-   received.  This document declares an abstract Event class (Section 8)
-   containing fields common to all events, which all concrete events
-   derive from.  Concrete events are defined by event schemas that
-   declare or extend a namespace, which contains one or more related
-   event types or their extensions.  For example, this document defines
-   two event schemas for two generic event namespaces loglevel and
-   simulation (see Section 10).
+   An event records something that happened at a point in time, such as
+   a network packet being sent or received.  This document declares an
+   abstract Event class (Section 8) containing fields common to all
+   events, which all concrete events derive from.  Concrete events are
+   defined by event schemas that declare or extend a namespace, which
+   contains one or more related event types or their extensions.  For
+   example, this document defines two event schemas for two generic
+   event namespaces loglevel and simulation (see Section 10).
 
 2.1.  Default Values
 
    Log files, traces, and events can have optional fields.  The
    definition of an optional field can give it a default value.  If the
    field is omitted in a logged event, it has that default value, unless
-   common_fields (Section 8.5) sets it.  Logging the default value
+   common_fields (Section 8.4) sets it.  Logging the default value
    explicitly means the same as omitting the field.
 
    If an optional field has no default value, omitting it implies
    nothing about its value.
 
-   The rules for default values can be overridden by definitions, for
-   example by saying that an omitted field keeps its value from an
-   earlier event.
+   A definition can override these rules, for example by stating that an
+   omitted field keeps its value from an earlier event.
 
 3.  Abstract LogFile Class
 
-   A Log file is intended to contain a collection of events that are in
-   some way related.  An abstract LogFile class containing fields common
-   to all log files is defined in Figure 2.  Each concrete log file
-   schema derives from this using the CDDL unwrap operator (~) and can
-   extend it by defining semantics and any custom fields.
+   A log file contains a collection of related events.  The abstract
+   LogFile class (Figure 2) contains the fields common to all log files.
+   Each concrete log file schema derives from it using the CDDL unwrap
+   operator (~) and can extend it with its own semantics and custom
+   fields.
 
    LogFile = {
        file_schema: text
@@ -361,10 +378,9 @@ Table of Contents
    The required serialization_format field indicates the serialization
    format using a media type [RFC2046].  It is case-insensitive.
 
-   In order to make it easier to parse and identify qlog files and their
-   serialization format, the file_schema and serialization_format fields
-   and their values SHOULD be in the first 256 characters/bytes of the
-   resulting log file.
+   To make qlog files and their serialization format easier to identify,
+   the file_schema and serialization_format fields and their values
+   SHOULD be in the first 256 bytes of the log file.
 
    The optional title and description fields provide additional free-
    text information about the file.
@@ -407,10 +423,9 @@ Table of Contents
 
 4.  QlogFile Schema
 
-   A qlog file using the QlogFile schema can contain several individual
-   traces and logs from multiple vantage points that are in some way
-   related.  The top-level element in this schema defines only a small
-   set of "header" fields and an array of component traces.  This is
+   A qlog file using the QlogFile schema can contain several related
+   traces, from one or more vantage points.  Its top-level element
+   contains a small set of "header" fields and an array of traces,
    defined in Figure 3 as:
 
    QlogFile = {
@@ -431,14 +446,11 @@ Table of Contents
 
    This document defines a JSON serialization for QlogFile; see
    Section 12.1 for guidance on populating the serialization_format
-   field and other considerations.  Where a qlog file is serialized to a
-   JSON format, one of the downsides is that it is inherently a non-
-   streamable format.  Put differently, it is not possible to simply
-   append new qlog events to a log file without "closing" this file at
-   the end by appending "]}]}".  Without these closing brackets, most
-   JSON parsers will be unable to parse the file entirely.  The
-   alternative QlogFileSeq (Section 5) is better suited to streaming use
-   cases.
+   field and other considerations.  JSON is not a streamable format.  A
+   logger cannot append events to a JSON QlogFile without closing the
+   file by appending "]}]}", and most JSON parsers cannot parse a file
+   that lacks these closing brackets.  QlogFileSeq (Section 5) suits
+   streaming use cases.
 
    JSON serialization example:
 
@@ -454,33 +466,29 @@ Table of Contents
 
 4.1.  Traces
 
-   It can be useful to group several related qlog traces in a single
-   file.  For example, logging can happen simultaneously on the client,
-   on the server, and at a point on their common network path.
-   Combining these three traces in one file makes them easier to
-   analyze, store, transfer, and annotate as a set.
+   A single file can group several related qlog traces.  For example,
+   logging can happen simultaneously on the client, on the server, and
+   at a point on their common network path.  Combining these three
+   traces in one file makes them easier to analyze, store, transfer, and
+   annotate as a set.
 
-   The QlogFile traces field is an array that contains a list of
-   individual qlog traces.  When capturing a qlog at a vantage point, it
-   is expected that the traces field contains a single entry.  Files can
-   be aggregated, for example as part of a post-processing operation, by
-   copying the traces from the component files into the combined traces
-   array of a new, aggregated qlog file.
+   The QlogFile traces field is an array of individual qlog traces.  For
+   a capture at a single vantage point, the traces field is expected to
+   contain a single entry.  Files can be aggregated, for example as part
+   of a post-processing operation, by copying the traces from the
+   component files into the combined traces array of a new, aggregated
+   qlog file.
 
-   Note that another way to combine events of different traces in a
-   single qlog file is through the use of the group_id field, discussed
-   in Section 8.3.
+   The group_id field (Section 8.2) is another way to combine the events
+   of different traces in a single qlog file.
 
 4.2.  Trace
 
-   The exact conceptual definition of a Trace can be fluid.  For
-   example, a trace could contain all events for a single connection,
-   for a single endpoint, for a single measurement interval, for a
-   single protocol, etc.  In the normal use case however, a trace is a
-   log of a single data flow collected at a single location or vantage
-   point.  For example, for QUIC, a single trace typically contains
-   events for a single logical QUIC connection for either the client or
-   the server.
+   A trace can contain, for example, all events for a single connection,
+   endpoint, measurement interval, or protocol.  Typically, a trace logs
+   a single data flow.  For QUIC, a trace typically contains the events
+   of one logical QUIC connection, logged at either the client or the
+   server.
 
    A Trace contains some metadata in addition to qlog events, defined in
    Figure 5 as:
@@ -493,6 +501,9 @@ Table of Contents
        ? implementation: Implementation
        event_schemas: [+text]
        events: [* Event]
+
+       ; traces can contain any amount of custom fields
+       * identifier => any
    }
 
                          Figure 5: Trace definition
@@ -500,9 +511,11 @@ Table of Contents
    The optional title and description fields provide additional free-
    text information about the trace.
 
-   The optional common_fields field is described in Section 8.5.
+   The optional common_fields field is described in Section 8.4.
 
-   The optional vantage_point field is described in Section 6.
+   The optional vantage_point field is described in Section 6.  All
+   events in a trace MUST be logged from a single vantage point, whether
+   or not the trace includes this field.
 
    The optional implementation field is described in Section 7.
 
@@ -511,8 +524,11 @@ Table of Contents
    recorded in the events field.  Requirements and guidelines are
    defined in Section 9.
 
-   The semantics and context of the trace can mainly be deduced from the
-   entries in the common_fields list and vantage_point field.
+   A Trace can contain custom fields.  Tools that do not recognize a
+   custom field can ignore it; see Section 14.
+
+   The common_fields and vantage_point fields provide most of the
+   trace's context.
 
    JSON serialization example:
 
@@ -543,11 +559,10 @@ Table of Contents
 
 4.3.  TraceError
 
-   A TraceError indicates that an attempt to find/convert a file for
-   inclusion in the aggregated qlog was made, but there was an error
-   during the process.  Rather than silently dropping the erroneous
-   file, it can be explicitly included in the qlog file as an entry in
-   the traces array, defined in Figure 7 as:
+   A TraceError records a failure to find or convert a file for
+   inclusion in an aggregated qlog file.  Instead of silently dropping
+   the file, an aggregator can add a TraceError to the traces array.
+   TraceError is defined in Figure 7 as:
 
    TraceError = {
        error_description: text
@@ -573,9 +588,8 @@ Table of Contents
 
    A qlog file using the QlogFileSeq schema can be serialized to a
    streamable JSON format called JSON Text Sequences (JSON-SEQ)
-   ([RFC7464]).  The top-level element in this schema defines only a
-   small set of "header" fields and a single component trace.  This is
-   defined in Figure 9 as:
+   ([RFC7464]).  Its top-level element contains a small set of "header"
+   fields and a single trace, defined in Figure 9 as:
 
    QlogFileSeq = {
        ~LogFile
@@ -588,8 +602,8 @@ Table of Contents
 
    QlogFileSeq extends LogFile using the CDDL unwrap operator (~), which
    copies the fields presented in Section 3.  Additionally, the required
-   trace field contains a single TraceSeq (Section 5.1), which all qlog
-   events in the file are related to.
+   trace field contains a single TraceSeq (Section 5.1), to which all
+   qlog events in the file relate.
 
    See Section 12.2 for guidance on populating the serialization_format
    field and other serialization considerations.
@@ -629,9 +643,8 @@ Table of Contents
 
 5.1.  TraceSeq
 
-   TraceSeq is used with QlogFileSeq.  It is conceptually similar to a
-   Trace, with the exception that qlog events are not contained within
-   it, but rather appended after it in a QlogFileSeq.
+   TraceSeq holds the trace metadata of a QlogFileSeq.  Unlike Trace, it
+   has no events field; events are logged after it in the QlogFileSeq.
 
    TraceSeq = {
        ? title: text
@@ -640,9 +653,14 @@ Table of Contents
        ? vantage_point: VantagePoint
        ? implementation: Implementation
        event_schemas: [+text]
+
+       ; traces can contain any amount of custom fields
+       * identifier => any
    }
 
                        Figure 11: TraceSeq definition
+
+   Like a Trace, a TraceSeq can contain custom fields.
 
 6.  VantagePoint
 
@@ -722,7 +740,7 @@ Table of Contents
    Implementation = {
        ? name: text
        ? version: text
-       * text => any
+       * identifier => any
    }
 
                     Figure 14: Implementation definition
@@ -752,15 +770,15 @@ Table of Contents
 
    Event = {
        time: float64
-       name: text
+       ; namespace identifier ":" event type identifier
+       name: text .regexp "[a-z][a-z0-9]*(_[a-z0-9]+)*:[a-z][a-z0-9]*(_[a-z0-9]+)*"
        data: $ProtocolEventData
-       ? tuple: TupleID
        ? time_format: TimeFormat
        ? group_id: GroupID
        ? system_info: SystemInformation
 
        ; events can contain any amount of custom fields
-       * text => any
+       * identifier => any
    }
 
                         Figure 16: Event definition
@@ -775,12 +793,11 @@ Table of Contents
    they can optionally add custom fields.
 
    Each qlog event MAY contain the optional fields: time_format
-   (Section 8.1), tuple (Section 8.2), group_id (Section 8.3), and
-   system_info (Section 8.4).
+   (Section 8.1), group_id (Section 8.2), and system_info (Section 8.3).
 
    Multiple events can appear in a Trace or TraceSeq and they might
    contain fields with identical values.  It is possible to optimize out
-   this duplication using common_fields (Section 8.5).
+   this duplication using common_fields (Section 8.4).
 
    Example qlog event:
 
@@ -810,7 +827,7 @@ Table of Contents
    There are several options for generating and logging timestamps,
    these are governed by the ReferenceTime type (optionally included in
    the reference_time field contained in a trace's common_fields
-   (Section 8.5)) and TimeFormat type (optionally included in the
+   (Section 8.4)) and TimeFormat type (optionally included in the
    time_format field contained in the event itself, or a trace's
    common_fields).
 
@@ -1000,50 +1017,7 @@ Table of Contents
 
                       Figure 22: Monotonic timestamps
 
-8.2.  Tuple
-
-   A qlog event is typically associated with a single network "path",
-   which is usually aligned with a four-tuple of IP addresses and ports.
-   The optional tuple field (of type TupleID) identifies a single
-   network four-tuple and can be used to associate individual events
-   with a specific "path".
-
-   Definition:
-
-   TupleID = text
-
-                       Figure 23: TupleID definition
-
-   The tuple field defaults to "".
-
-   Because tuple definitions can depend and vary based on the underlying
-   protocols and mechanisms used, this document intentionally does not
-   define further how to choose this identifier's value per tuple or how
-   to log other parameters that can be associated with such a tuple.
-   This is expected to be defined by extension schemas that want to use
-   the tuple field.  Implementers are for example free to encode or
-   serialize tuple information directly into the TupleID's contents or
-   to log associated info in a separate event.  For example, QUIC has
-   the tuple_assigned event to couple the TupleID contents to a specific
-   tuple configuration, see Section 4.7 of [QLOG-QUIC].
-
-   The tuple field is intentionally marked as optional, as there can be
-   many practical or logical reasons why implementations might not want
-   to log it for every event.  For example, the TupleID contents will
-   usually be the same for all events in a single connection and bears
-   no repeating.  Similarly, application level protocols will typically
-   not care which tuple a specific frame is sent/received on.
-
-   However, in some situations, such as during QUIC's Connection
-   Migration or when a transport protocol can use multiple paths, it is
-   useful to be able to split events across multiple (concurrent) tuples
-   and/or paths, especially for packet-level events.  Even in those
-   cases however, it is allowed to log the tuple field only for some
-   events in the trace when salient (for example only when QUIC
-   PATH_CHALLENGE and PATH_RESPONSE frames are involved, or when the
-   first packet on a new path is sent/received) and omit it when not.
-
-8.3.  Grouping
+8.2.  Grouping
 
    As discussed in Section 4.1, a single qlog file can contain several
    traces taken from different vantage points.  However, a single trace
@@ -1070,11 +1044,11 @@ Table of Contents
    field, which contains a string value.  Implementations are free to
    use their preferred string serialization for this field, so long as
    it contains a unique value per logical group.  Some examples can be
-   seen in Figure 25.
+   seen in Figure 24.
 
    GroupID = text
 
-                       Figure 24: GroupID definition
+                       Figure 23: GroupID definition
 
    JSON serialization example for events grouped either by QUIC
    Connection IDs, or according to an endpoint-specific Quality of
@@ -1095,20 +1069,20 @@ Table of Contents
        }
    ]
 
-                         Figure 25: GroupID example
+                         Figure 24: GroupID example
 
    Note that in some contexts (for example a transport protocol that can
    use multiple paths) it might make sense to add additional contextual
-   per-event fields (for example TupleID, see Section 8.2), rather than
-   use the group_id field for that purpose.
+   per-event fields (for example a tuple field, see Section 9.2.2),
+   rather than use the group_id field for that purpose.
 
    Note also that, typically, a single trace only contains events
    belonging to a single logical group (for example, an individual QUIC
    connection).  As such, instead of logging the group_id field with an
    identical value for each event instance, this field is typically
-   logged once in common_fields, see Section 8.5.
+   logged once in common_fields, see Section 8.4.
 
-8.4.  SystemInformation
+8.3.  SystemInformation
 
    The system_info field can be used to record system-specific details
    related to an event.  This is useful, for instance, where an
@@ -1122,9 +1096,9 @@ Table of Contents
        ? thread_id: uint32
    }
 
-                  Figure 26: SystemInformation definition
+                  Figure 25: SystemInformation definition
 
-8.5.  CommonFields
+8.4.  CommonFields
 
    As discussed in the previous sections, information for a typical qlog
    event varies in three main fields: time, name and associated data.
@@ -1139,7 +1113,7 @@ Table of Contents
    common_fields list to indicate those fields and their values that are
    shared by all events in this component trace.  This prevents these
    fields from being logged for each individual event.  An example of
-   this is shown in Figure 27.
+   this is shown in Figure 26.
 
    JSON serialization with repeated field values
    per-event instance:
@@ -1196,7 +1170,7 @@ Table of Contents
        ]
    }
 
-                      Figure 27: CommonFields example
+                      Figure 26: CommonFields example
 
    The common_fields field is a generic dictionary of key-value pairs,
    where the key is always a string and the value can be of any type,
@@ -1209,14 +1183,13 @@ Table of Contents
    are shown in the listing below:
 
    CommonFields = {
-       ? tuple: TupleID
        ? time_format: TimeFormat
        ? reference_time: ReferenceTime
        ? group_id: GroupID
-       * text => any
+       * identifier => any
    }
 
-                     Figure 28: CommonFields definition
+                     Figure 27: CommonFields definition
 
    Tools MUST be able to deal with these fields being defined either on
    each event individually or combined in common_fields.  Note that if
@@ -1243,22 +1216,22 @@ Table of Contents
    urn:ietf:params:qlog:events:ipoac.
 
    Concrete event types MUST belong to a single event namespace and MUST
-   have a non-empty identifier of type text.
+   have an event type identifier that uses the identifier syntax; see
+   Section 1.3.
 
-   New namespaces MUST have a non-empty globally-unique text identifier
-   using only characters in the URI unreserved range; see Section 2.3 of
-   [RFC3986].  Namespaces are mutable and MAY be extended with new
-   events.
+   New namespaces MUST have a globally-unique namespace identifier that
+   uses the identifier syntax; see Section 1.3.  Namespaces are mutable
+   and MAY be extended with new events.
 
    The value of a qlog event name field MUST be the concatenation of
    namespace identifier, colon (':'), and event type identifier (for
-   example: quic:packet_sent).  The resulting concatenation MUST be
-   globally unique, so log files can contain events from multiple event
-   schemas without the risk of name collisions.  The designated expert
-   checks this for the event types listed in the registry; see
-   Section 9.1.  A (private or non-standard) event schema that does not
-   list its event types there cannot rely on its event names being
-   unique.
+   example: quic:packet_sent).  A name without this form is malformed;
+   see Section 14.  The resulting concatenation MUST be globally unique,
+   so log files can contain events from multiple event schemas without
+   the risk of name collisions.  The designated expert checks this for
+   the event types listed in the registry; see Section 9.1.  A (private
+   or non-standard) event schema that does not list its event types
+   there cannot rely on its event names being unique.
 
    A single event schema contains exactly one of the following:
 
@@ -1279,8 +1252,9 @@ Table of Contents
    The extension identifier is a URI fragment (characters after a "#" in
    the URI) using only characters in the URI unreserved range; see
    Section 2.3 of [RFC3986].  Registration guidance and requirements for
-   event schema URIs are provided in Section 9.1.  Event schemas by
-   themselves are immutable once defined and MUST NOT be extended.
+   event schema URIs are provided in Section 9.1.  Event schemas are
+   immutable once defined: new event types or fields MUST be defined in
+   a new event schema with its own URI.
 
    Implementations that record concrete event types SHOULD list all
    event schemas in use in a specific trace.  This is achieved by
@@ -1322,7 +1296,7 @@ Table of Contents
      "https://example.com/032025/cucumber.html"
    ]
 
-               Figure 29: Example event_schemas serialization
+               Figure 28: Example event_schemas serialization
 
 9.1.  Event Schema URIs
 
@@ -1359,9 +1333,11 @@ Table of Contents
    Review policy, per Section 4.5 of [RFC8126].  When reviewing
    requests, the expert MUST check that the URI is appropriate to the
    event schema and satisfies the requirements in Section 9 and this
-   section.  A request to register a private or non-standard schema URI
-   using a URN of the forms reserved for schemas defined by an RFC above
-   MUST be rejected.
+   section.  The expert MUST also check that the namespace identifier,
+   each listed event type, and the field names in the referenced
+   specification use the identifier syntax; see Section 1.3.  A request
+   to register a private or non-standard schema URI using a URN of the
+   forms reserved for schemas defined by an RFC above MUST be rejected.
 
    Registration requests should use the template defined in Section 16.
 
@@ -1382,7 +1358,17 @@ Table of Contents
    feature.  An event data definition includes the socket as an entry of
    the form * $$NAMESPACE-EVENTTYPE-extension.  Other event schemas add
    fields to it with plugs that use the //= operator, and several plugs
-   can extend the same socket.  An example is shown in Figure 30.
+   can extend the same socket.  An example is shown in Figure 29.
+
+   By convention, the socket name is the namespace identifier, a hyphen,
+   the event type identifier with each "_" removed, and the suffix
+   -extension.  For example, the quic:packet_sent event uses $$quic-
+   packetsent-extension.  A data type that is not event data uses its
+   CDDL type name in lowercase in place of the event type identifier.
+   For example, PacketHeader uses $$quic-packetheader-extension.  A plug
+   uses the socket name that the original definition declares, so a
+   definition can use a different name.  For example, a different name
+   avoids two definitions that share a socket.
 
    ; original definition in event schema A
    MyNSEventX = {
@@ -1410,7 +1396,7 @@ Table of Contents
        ? additional_field_c: text
    }
 
-     Figure 30: Example of using a generic CDDL group socket to extend
+     Figure 29: Example of using a generic CDDL group socket to extend
                      an existing event data definition
 
    Secondly, a "type socket" allows documents to define entirely new
@@ -1420,7 +1406,7 @@ Table of Contents
    new event data definition is its own CDDL type, added to
    $ProtocolEventData with a plug that uses the /= operator.  Any
    generic key-value map type can be added this way.  The example in
-   Figure 31 shows $ProtocolEventData extended with two types.
+   Figure 30 shows $ProtocolEventData extended with two types.
 
    ; We define two new concrete events in a new event schema
    MyNSEvent1 = {
@@ -1442,7 +1428,7 @@ Table of Contents
    ; the "data" field of a qlog event can now also be of type
    ; MyNSEvent1 and MyNSEvent2
 
-                   Figure 31: ProtocolEventData extension
+                   Figure 30: ProtocolEventData extension
 
    Event schemas defining new qlog events MUST properly extend
    $ProtocolEventData when defining data fields to enable automated
@@ -1453,7 +1439,7 @@ Table of Contents
 
    A combined but purely illustrative example of the use of both
    extension points for a conceptual QUIC packet_sent event is shown in
-   Figure 32:
+   Figure 31:
 
    ; defined in the main QUIC event schema
    QUICPacketSent = {
@@ -1502,7 +1488,7 @@ Table of Contents
      }
    }
 
-      Figure 32: Example of an extended 'data' field for a conceptual
+      Figure 31: Example of an extended 'data' field for a conceptual
                            QUIC packet_sent event
 
 9.2.1.  Triggers
@@ -1521,9 +1507,9 @@ Table of Contents
    purpose of consistency that the event data definition contains an
    optional field named trigger, holding a string value.
 
-   For example, the QUIC packet_dropped event (Section 5.7 of
+   For example, the QUIC packet_dropped event (Section 5.6 of
    [QLOG-QUIC]) includes a trigger field that identifies the general
-   reason category for dropping a QUIC packet.  Figure 33 shows this
+   reason category for dropping a QUIC packet.  Figure 32 shows this
    field; the event's other fields are omitted for clarity.
 
    QUICPacketDropped = {
@@ -1541,20 +1527,47 @@ Table of Contents
        ...
    }
 
-                         Figure 33: Trigger example
+                         Figure 32: Trigger example
+
+9.2.2.  Tuples
+
+   Some events relate to a single network "path", which is usually
+   aligned with a four-tuple of IP addresses and ports.  In some
+   situations, such as during QUIC's Connection Migration or when a
+   transport protocol can use multiple paths, it is useful to associate
+   such events with a specific tuple.  A tuple is identified by a
+   TupleID.
+
+   Definition:
+
+   TupleID = text
+
+                       Figure 33: TupleID definition
+
+   In circumstances where associating an event with a tuple is useful,
+   it is RECOMMENDED for the purpose of consistency that the event data
+   definition contains an optional field named tuple, holding a TupleID
+   value.  Many event types do not relate to a specific tuple and
+   therefore do not define this field.  For example, application level
+   protocols will typically not care which tuple a specific frame is
+   sent or received on.
+
+   Because tuple definitions can depend and vary based on the underlying
+   protocols and mechanisms used, this document intentionally does not
+   define further how to choose this identifier's value per tuple or how
+   to log other parameters that can be associated with such a tuple.
+   This is expected to be defined by event schemas that use the tuple
+   field.  Implementers are for example free to encode or serialize
+   tuple information directly into the TupleID's contents or to log
+   associated info in a separate event.  For example, QUIC defines a
+   tuple field for packet-level events and has the tuple_assigned event
+   to couple the TupleID contents to a specific tuple configuration, see
+   Section 4.6 of [QLOG-QUIC].
 
 9.3.  Event Importance Levels
 
-   Depending on how events are designed, it may be that several events
-   allow the logging of similar or overlapping data.  For example the
-   separate QUIC connection_started event overlaps with the more generic
-   connection_state_updated.  In these cases, it is not always clear
-   which event should be logged or used, and which event should take
-   precedence if, for example, both are present and provide conflicting
-   information.
-
-   To aid in this decision making, qlog defines three event importance
-   levels, in decreasing order of importance and expected usage:
+   qlog defines three event importance levels, in decreasing order of
+   importance and expected usage:
 
    *  Core
 
@@ -1564,40 +1577,33 @@ Table of Contents
 
    Concrete event types SHOULD define an importance level.
 
-   Core-level events SHOULD be present in all qlog files for a given
-   protocol.  These are typically tied to basic packet and frame parsing
-   and creation, as well as listing basic internal metrics.  Tool
-   implementers SHOULD expect and add support for these events, though
-   SHOULD NOT expect all Core events to be present in each qlog trace.
+   Core-level events are the most useful for understanding how the
+   protocol behaves.  They typically cover packet and frame parsing and
+   creation, and basic internal metrics.
 
-   Base-level events add additional debugging options and MAY be present
-   in qlog files.  Most of these can be implicitly inferred from data in
-   Core events (if those contain all their properties), but for many it
-   is better to log the events explicitly as well, making it clearer how
-   the implementation behaves.  These events are for example tied to
-   passing data around in buffers, to how internal state machines
-   change, and used to help show when decisions are actually made based
-   on received data.  Tool implementers SHOULD at least add support for
-   showing the contents of these events, if they do not handle them
-   explicitly.
+   Base-level events add detail for debugging.  They typically cover
+   passing data around in buffers, changes to internal state machines,
+   and when decisions are made based on received data.  Most can be
+   inferred from Core-level events that include all their properties,
+   but explicit logging often makes it clearer how the implementation
+   behaves.
 
-   Extra-level events are considered mostly useful for low-level
-   debugging of the implementation, rather than the protocol.  They
-   allow more fine-grained tracking of internal behavior.  As such, they
-   MAY be present in qlog files and tool implementers MAY add support
-   for these, but they are not required to.
+   Extra-level events are mostly useful for low-level debugging of the
+   implementation, rather than the protocol.  They allow fine-grained
+   tracking of internal behavior.
 
-   Implementers might choose not to log some details in Core-level
-   events, such as data content, for performance or privacy reasons (see
-   Section 15).  In that case, they SHOULD log relevant Base-level
-   events instead, so that the qlog output remains usable.  For example,
-   a QUIC implementation can omit the details of STREAM frames from its
-   packet_received events and log stream_state_updated events instead.
+   Implementations might omit some details from events, such as frame
+   contents, for performance or privacy reasons (see Section 15).  In
+   that case, logging other events can recover some of the missing
+   information.  For example, a QUIC implementation can omit the details
+   of STREAM frames from its packet_received events and log
+   stream_state_updated events instead.
 
-   Finally, for event types whose data (partially) overlap with other
-   event types' definitions, where necessary the document defining them
-   should include explicit guidance on which to use in specific
-   situations.
+   Several event types can log similar or overlapping data.  For
+   example, the QUIC connection_started event overlaps with the more
+   generic connection_state_updated.  The document that defines
+   overlapping event types can say which to use in which situations, and
+   which takes precedence if both are present and conflict.
 
 9.4.  Relationship to On-the-Wire Data
 
@@ -1636,7 +1642,7 @@ Table of Contents
    Event schemas also avoid duplicate data as much as possible.  For
    example, QUIC packet header values that stay the same across many
    packets have their own events, logged only when a value changes
-   (e.g., spin_bit_updated or connection_id_updated).
+   (e.g., spin_bit_updated).
 
    Finally, many state changes can be inferred from data on the wire
    (e.g., flow control limit changes).  Event schemas typically do not
@@ -1777,7 +1783,7 @@ Table of Contents
 
    SimulationScenario = {
        ? name: text
-       ? details: {* text => any }
+       ? details: {* identifier => any }
 
        * $$simulation-scenario-extension
    }
@@ -1899,8 +1905,7 @@ Table of Contents
 
    In accordance with Section 8.1 of [RFC8259], JSON files are required
    to use UTF-8 both for the file itself and the string values it
-   contains.  In addition, all qlog field names MUST be lowercase when
-   serialized to JSON.
+   contains.
 
    In order to serialize CDDL-based qlog event and data structure
    definitions to JSON, the official CDDL-to-JSON mapping defined in
@@ -1949,9 +1954,6 @@ Table of Contents
    qlog+json-seq" per [RFC8091].  The file extension/suffix SHOULD be
    ".sqlog" (for "streaming" qlog).
 
-   While not specifically required by the JSON-SEQ specification, all
-   qlog field names MUST be lowercase when serialized to JSON-SEQ.
-
    In order to serialize CDDL-based qlog event and data structure
    definitions to JSON-SEQ, the official CDDL-to-JSON mapping defined in
    Appendix E of [CDDL] SHOULD be employed, except that uint64 values
@@ -1999,12 +2001,11 @@ Table of Contents
    file it actually contained.  In these cases, the original byte-size
    length cannot be obtained from the serialized value directly.
 
-   As such, all qlog schema definitions SHOULD include a separate,
-   length-indicating field for all fields of type hexstring they
-   specify, see for example Section 11.  This not only ensures the
-   original length can always be retrieved, but also allows the omission
-   of any raw value bytes of the field completely (e.g., out of privacy
-   or security considerations).
+   A schema definition can pair a field of type hexstring with a
+   separate, length-indicating field, as RawInfo does (Section 11).  The
+   length field preserves the original length when the value is
+   truncated, and also allows the value to be omitted completely (e.g.,
+   out of privacy or security considerations).
 
    To reduce overhead however and in the case the full raw value is
    logged, the extra length-indicating field can be left out.  As such,
@@ -2092,7 +2093,7 @@ Table of Contents
    the case for a QUIC server implementation that logs each QUIC
    connection in a separate qlog file.  An alternative that uses
    QLOGFILE would be a QUIC server that logs all connections in a single
-   file and uses the group_id field (Section 8.3) to allow post-hoc
+   file and uses the group_id field (Section 8.2) to allow post-hoc
    separation of events.
 
    Implementations SHOULD provide support for QLOGDIR and MAY provide
@@ -2151,7 +2152,8 @@ Table of Contents
    values in the qlog format that they do not recognize.  Tools SHOULD
    indicate even unknown event occurrences within their context (e.g.,
    marking unknown events on a timeline for manual interpretation by the
-   user).
+   user).  Tools MUST treat an event with a malformed name (Section 9)
+   as an unknown event.
 
    Tool authors should be aware that, depending on the logging
    implementation, some events will not always be present in all traces.
@@ -2248,7 +2250,48 @@ Table of Contents
 
    *  Encrypt qlog files in transit and at rest.
 
-15.3.  Data Minimization or Anonymization
+15.3.  File Naming and Creation
+
+   Implementations that write qlog files might derive file names using
+   properties of the network protocol.  This can help link an observed
+   interaction with its corresponding qlog.  For example, a qlog for a
+   QUIC connection could use one of its Connection ID values in the
+   filename.
+
+   However, using property values this way carries risks because they
+   might not have sufficient uniqueness to avoid naming collisions, and
+   they might be controlled by the peer.  Risks include:
+
+   *  Two connections with the same identifier write to the same file,
+      which can overwrite or interleave their traces.
+
+   *  A malicious peer can choose an identifier that collides with
+      another connection's trace, causing that trace to be lost or
+      corrupted.
+
+   *  If a file name includes peer-supplied bytes that are not
+      restricted to a safe character set, a peer might influence the
+      path of the file.
+
+   Implementers can mitigate such risks by:
+
+   *  Including a random value, generated locally and not derived from
+      peer input, in file names.  At least 64 bits of randomness reduces
+      the chance of accidental collision to a negligible level.
+
+   *  Encoding any identifier in a file name using a restricted
+      character set such as hexadecimal.
+
+   A file name does not identify a trace.  Tools that correlate traces,
+   for example from both ends of one connection, are advised to use the
+   group_id and vantage_point fields in the qlog data and not the file
+   name.
+
+   Connection IDs and other identifiers in file names are visible to
+   anyone who can list the directory.  Access control for stored qlog
+   files (Section 15.2) applies to file names as well as file contents.
+
+15.4.  Data Minimization or Anonymization
 
    Applying data minimization or anonymization techniques to qlog might
    help address some security and privacy risks.  However, removing or
@@ -2760,17 +2803,17 @@ Since draft-marx-qlog-main-schema-00:
 
 Authors' Addresses
 
-   Robin Marx (editor)
+   Robin Marx
    Akamai
    Email: rmarx@akamai.com
 
 
-   Luca Niccolini (editor)
+   Luca Niccolini
    Meta
    Email: lniccolini@meta.com
 
 
-   Marten Seemann (editor)
+   Marten Seemann
    Email: martenseemann@gmail.com
 
 

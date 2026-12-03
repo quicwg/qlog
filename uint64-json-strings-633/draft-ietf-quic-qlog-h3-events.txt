@@ -2,15 +2,15 @@
 
 
 
-QUIC                                                        R. Marx, Ed.
+QUIC                                                             R. Marx
 Internet-Draft                                                    Akamai
-Intended status: Standards Track                       L. Niccolini, Ed.
-Expires: 18 May 2027                                                Meta
-                                                         M. Seemann, Ed.
+Intended status: Standards Track                            L. Niccolini
+Expires: 6 June 2027                                                Meta
+                                                              M. Seemann
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                        14 November 2026
+                                                         3 December 2026
 
 
                      HTTP/3 qlog event definitions
@@ -46,7 +46,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 18 May 2027.
+   This Internet-Draft will expire on 6 June 2027.
 
 Copyright Notice
 
@@ -127,7 +127,7 @@ Table of Contents
 
 1.  Introduction
 
-   This document defines a qlog event schema (Section 8 of [QLOG-MAIN])
+   This document defines a qlog event schema (Section 9 of [QLOG-MAIN])
    containing concrete events for the core HTTP/3 protocol [HTTP/3] and
    selected extensions: Extended CONNECT ([EXTENDED-CONNECT]),
    PRIORITY_UPDATE (Section 7 of [PRIORITIZATION]), ORIGIN ([ORIGIN]),
@@ -137,7 +137,7 @@ Table of Contents
 
    This document defines two event namespaces: http3 (Section 2) and
    http (Section 5).  In each namespace, multiple events derive from the
-   qlog abstract Event class (Section 7 of [QLOG-MAIN]), each extending
+   qlog abstract Event class (Section 8 of [QLOG-MAIN]), each extending
    the data field and defining their name field values and semantics.
 
    Table 1 summarizes the name value of each event type in the http3
@@ -190,11 +190,14 @@ Table of Contents
 
    When they are logged without QUIC events, an implementation can
    assign a unique identifier to each HTTP/3 connection and use it as
-   the value of the qlog group_id field; see Section 7.3 of [QLOG-MAIN].
-   The identifier can also be used as the qlog filename or file
+   the value of the qlog group_id field; see Section 8.2 of [QLOG-MAIN].
+   The identifier can also be used as part of the qlog filename or file
    identifier, optionally suffixed by the vantage point type.  For
-   example, abcd1234_server.qlog would contain the server-side trace of
-   the connection with identifier abcd1234.
+   example, abcd1234_server_e5f30a7c.qlog could contain the server-side
+   trace of the connection with identifier abcd1234.  A locally
+   generated random value in the filename, such as e5f30a7c in the
+   example, avoids collisions between connections that share an
+   identifier.  See Section 15.3 of [QLOG-MAIN].
 
 1.2.  Notational Conventions
 
@@ -213,7 +216,7 @@ Table of Contents
    time-related fields; and the RawInfo type.
 
    Events are defined with an importance level as described in
-   Section 8.3 of [QLOG-MAIN].
+   Section 9.3 of [QLOG-MAIN].
 
    As is the case for [QLOG-MAIN], the qlog schema definitions in this
    document are intentionally agnostic to serialization formats.  The
@@ -223,7 +226,7 @@ Table of Contents
 
    This document describes how the core HTTP/3 protocol and selected
    extensions can be expressed in qlog using a newly defined event
-   schema.  Per the requirements in Section 8 of [QLOG-MAIN], this
+   schema.  Per the requirements in Section 9 of [QLOG-MAIN], this
    document registers the http3 namespace.  The event schema URI is
    urn:ietf:params:qlog:events:http3.
 
@@ -246,9 +249,9 @@ Table of Contents
 3.  HTTP/3 Events
 
    HTTP/3 events extend the $ProtocolEventData extension point defined
-   in Section 8.2 of [QLOG-MAIN].  Additionally, they allow for direct
+   in Section 9.2 of [QLOG-MAIN].  Additionally, they allow for direct
    extensibility by their use of per-event extension points via the $$
-   CDDL "group socket" syntax, as also described in Section 8.2 of
+   CDDL "group socket" syntax, as also described in Section 9.2 of
    [QLOG-MAIN].
 
    HTTP3EventData = HTTP3ParametersSet /
@@ -564,16 +567,9 @@ Table of Contents
 
 4.2.  HTTP3Frame
 
-   The generic $HTTP3Frame is defined here as a CDDL "type socket"
-   extension point.  It can be extended to support additional HTTP/3
-   frame types.
-
-   ; The HTTP3Frame is any key-value map (e.g., JSON object)
-   $HTTP3Frame /= {
-       * text => any
-   }
-
-                Figure 12: HTTP3Frame type socket definition
+   The generic $HTTP3Frame is defined as a CDDL "type socket" extension
+   point.  Event schemas add HTTP/3 frame types to it with the /=
+   operator; see Section 9.2 of [QLOG-MAIN].
 
    The HTTP/3 frame types defined in this document are as follows:
 
@@ -592,7 +588,7 @@ Table of Contents
 
    $HTTP3Frame /= HTTP3BaseFrames / HTTP3ExtensionFrames
 
-       Figure 13: HTTP3BaseFrames and HTTP3ExtensionFrames definition
+       Figure 12: HTTP3BaseFrames and HTTP3ExtensionFrames definition
 
 4.2.1.  HTTP3DataFrame
 
@@ -601,7 +597,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                    Figure 14: HTTP3DataFrame definition
+                    Figure 13: HTTP3DataFrame definition
 
 4.2.2.  HTTP3HeadersFrame
 
@@ -617,7 +613,7 @@ Table of Contents
        ? value_bytes: hexstring
    }
 
-                    Figure 15: HTTP3HTTPField definition
+                    Figure 14: HTTP3HTTPField definition
 
    HTTP3HeadersFrame = {
        frame_type: "headers"
@@ -625,7 +621,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                  Figure 16: HTTP3HeadersFrame definition
+                  Figure 15: HTTP3HeadersFrame definition
 
    For example, the HTTP field section
 
@@ -655,7 +651,7 @@ Table of Contents
      }
    ]
 
-                    Figure 17: HTTP3HeadersFrame example
+                    Figure 16: HTTP3HeadersFrame example
 
    Section 4.2 of [HTTP/3] and Section 5.1 of [HTTP] define rules for
    the characters used in HTTP field section names and values.
@@ -677,7 +673,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                 Figure 18: HTTP3CancelPushFrame definition
+                 Figure 17: HTTP3CancelPushFrame definition
 
 4.2.4.  HTTP3SettingsFrame
 
@@ -713,7 +709,7 @@ Table of Contents
                       "reserved" /
                       "unknown"
 
-                  Figure 19: HTTP3SettingsFrame definition
+                  Figure 18: HTTP3SettingsFrame definition
 
 4.2.5.  HTTP3PushPromiseFrame
 
@@ -724,7 +720,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                Figure 20: HTTP3PushPromiseFrame definition
+                Figure 19: HTTP3PushPromiseFrame definition
 
 4.2.6.  HTTP3GoawayFrame
 
@@ -737,7 +733,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                   Figure 21: HTTP3GoawayFrame definition
+                   Figure 20: HTTP3GoawayFrame definition
 
 4.2.7.  HTTP3MaxPushIDFrame
 
@@ -747,7 +743,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                 Figure 22: HTTP3MaxPushIDFrame definition
+                 Figure 21: HTTP3MaxPushIDFrame definition
 
 4.2.8.  HTTP3ReservedFrame
 
@@ -760,7 +756,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                  Figure 23: HTTP3ReservedFrame definition
+                  Figure 22: HTTP3ReservedFrame definition
 
 4.2.9.  HTTP3UnknownFrame
 
@@ -773,7 +769,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                  Figure 24: HTTP3UnknownFrame definition
+                  Figure 23: HTTP3UnknownFrame definition
 
 4.2.10.  HTTP3PriorityUpdateFrame
 
@@ -797,7 +793,7 @@ Table of Contents
    ; Example: u=5, i
    HTTP3Priority = text
 
-               Figure 25: HTTP3PriorityUpdateFrame definition
+               Figure 24: HTTP3PriorityUpdateFrame definition
 
 4.2.11.  HTTP3OriginFrame
 
@@ -815,7 +811,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                   Figure 26: HTTP3OriginFrame definition
+                   Figure 25: HTTP3OriginFrame definition
 
 4.3.  HTTP3ApplicationError
 
@@ -843,7 +839,7 @@ Table of Contents
                           ; RFC9297
                           "http_datagram_error"
 
-                Figure 27: HTTP3ApplicationError definition
+                Figure 26: HTTP3ApplicationError definition
 
    HTTP3ApplicationError extends the $ApplicationError type socket
    defined in [QLOG-QUIC].
@@ -856,7 +852,7 @@ Table of Contents
 
    This document describes how the Capsule Protocol can be expressed in
    qlog using a newly defined event schema.  Per the requirements in
-   Section 8 of [QLOG-MAIN], this document registers the http namespace.
+   Section 9 of [QLOG-MAIN], this document registers the http namespace.
    The event schema URI is urn:ietf:params:qlog:events:http.
 
 5.1.  Draft Event Schema Identification
@@ -878,9 +874,9 @@ Table of Contents
 6.  HTTP Events
 
    HTTP events extend the $ProtocolEventData extension point defined in
-   Section 8.2 of [QLOG-MAIN].  Additionally, they allow for direct
+   Section 9.2 of [QLOG-MAIN].  Additionally, they allow for direct
    extensibility by their use of per-event extension points via the $$
-   CDDL "group socket" syntax, as also described in Section 8.2 of
+   CDDL "group socket" syntax, as also described in Section 9.2 of
    [QLOG-MAIN].
 
    HTTPEventData = HTTPCapsuleCreated /
@@ -888,7 +884,7 @@ Table of Contents
 
    $ProtocolEventData /= HTTPEventData
 
-    Figure 28: HTTPEventData definition and ProtocolEventData extension
+    Figure 27: HTTPEventData definition and ProtocolEventData extension
 
    The concrete HTTP event types are further defined below, their type
    identifier is the heading name.
@@ -910,7 +906,7 @@ Table of Contents
        * $$http-capsulecreated-extension
    }
 
-                  Figure 29: HTTPCapsuleCreated definition
+                  Figure 28: HTTPCapsuleCreated definition
 
 6.2.  capsule_parsed
 
@@ -929,7 +925,7 @@ Table of Contents
        * $$http-capsuleparsed-extension
    }
 
-                  Figure 30: HTTPCapsuleParsed definition
+                  Figure 29: HTTPCapsuleParsed definition
 
 7.  HTTP Data Type Definitions
 
@@ -937,16 +933,9 @@ Table of Contents
 
 7.1.  HTTPCapsule
 
-   The generic $HTTPCapsule is defined here as a CDDL "type socket"
-   extension point.  It can be extended to support additional capsule
-   types.
-
-   ; The HTTPCapsule is any key-value map (e.g., JSON object)
-   $HTTPCapsule /= {
-       * text => any
-   }
-
-               Figure 31: HTTPCapsule type socket definition
+   The generic $HTTPCapsule is defined as a CDDL "type socket" extension
+   point.  Event schemas add capsule types to it with the /= operator;
+   see Section 9.2 of [QLOG-MAIN].
 
    The capsule types defined in this document are as follows:
 
@@ -955,7 +944,7 @@ Table of Contents
 
    $HTTPCapsule /= HTTPBaseCapsules
 
-                   Figure 32: HTTPBaseCapsules definition
+                   Figure 30: HTTPBaseCapsules definition
 
 7.1.1.  HTTPCapsuleDatagram
 
@@ -964,7 +953,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                 Figure 33: HTTPCapsuleDatagram definition
+                 Figure 31: HTTPCapsuleDatagram definition
 
 7.1.2.  HTTPCapsuleUnknown
 
@@ -978,17 +967,17 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                  Figure 34: HTTPCapsuleUnknown definition
+                  Figure 32: HTTPCapsuleUnknown definition
 
 8.  Security and Privacy Considerations
 
-   The security and privacy considerations discussed in Section 14 of
+   The security and privacy considerations discussed in Section 15 of
    [QLOG-MAIN] apply to this document as well.
 
 9.  IANA Considerations
 
    This document registers two new entries in the "qlog event schema
-   URIs" registry, which was created in Section 15 of [QLOG-MAIN]:
+   URIs" registry, which was created in Section 16 of [QLOG-MAIN]:
 
    Event schema URI:  urn:ietf:params:qlog:events:http3
 
@@ -1282,17 +1271,17 @@ Since draft-marx-qlog-event-definitions-quic-h3-00:
 
 Authors' Addresses
 
-   Robin Marx (editor)
+   Robin Marx
    Akamai
    Email: rmarx@akamai.com
 
 
-   Luca Niccolini (editor)
+   Luca Niccolini
    Meta
    Email: lniccolini@meta.com
 
 
-   Marten Seemann (editor)
+   Marten Seemann
    Email: martenseemann@gmail.com
 
 
