@@ -3523,7 +3523,8 @@ extension/suffix <span class="bcp14">SHOULD</span> be ".qlog".<a href="#section-
 UTF-8 both for the file itself and the string values it contains.<a href="#section-12.1-2" class="pilcrow">¶</a></p>
 <p id="section-12.1-3">In order to serialize CDDL-based qlog event and data structure
 definitions to JSON, the official CDDL-to-JSON mapping defined in
-<span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be employed.<a href="#section-12.1-3" class="pilcrow">¶</a></p>
+<span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be employed, except that uint64 values can be
+encoded as JSON strings; see <a href="#json-interop" class="auto internal xref">Section 12.3</a>.<a href="#section-12.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="format-json-seq">
@@ -3560,9 +3561,10 @@ different sources in a single JSON-SEQ qlog file.<a href="#section-12.2-5" class
 <p id="section-12.2-6">When mapping qlog to JSON-SEQ, the Media Type is "application/qlog+json-seq" per
 <span>[<a href="#RFC8091" class="cite xref">RFC8091</a>]</span>. The file extension/suffix <span class="bcp14">SHOULD</span> be ".sqlog" (for "streaming"
 qlog).<a href="#section-12.2-6" class="pilcrow">¶</a></p>
-<p id="section-12.2-7">In order to serialize all other CDDL-based qlog event and data structure
+<p id="section-12.2-7">In order to serialize CDDL-based qlog event and data structure
 definitions to JSON-SEQ, the official CDDL-to-JSON mapping defined in
-<span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be employed.<a href="#section-12.2-7" class="pilcrow">¶</a></p>
+<span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be employed, except that uint64 values can be
+encoded as JSON strings; see <a href="#json-interop" class="auto internal xref">Section 12.3</a>.<a href="#section-12.2-7" class="pilcrow">¶</a></p>
 <div id="supporting-json-text-sequences-in-tooling">
 <section id="section-12.2.1">
           <h4 id="name-supporting-json-text-sequen">
@@ -3583,26 +3585,22 @@ individually, as each record by itself is a valid JSON object).<a href="#section
         <h3 id="name-json-interoperability">
 <a href="#section-12.3" class="section-number selfRef">12.3. </a><a href="#name-json-interoperability" class="section-name selfRef">JSON Interoperability</a>
         </h3>
-<p id="section-12.3-1">Some JSON implementations have issues with the full JSON format, especially those
-integrated within a JavaScript environment (e.g., Web browsers, NodeJS). I-JSON
-(Internet-JSON) is a subset of JSON for such environments; see
-<span>[<a href="#RFC7493" class="cite xref">RFC7493</a>]</span>. One of the key limitations of JavaScript, and thus I-JSON,
-is that it cannot represent full 64-bit integers in standard operating mode
-(i.e., without using BigInt extensions), instead being limited to the range
--(2<sup>53</sup>)+1 to (2<sup>53</sup>)-1.<a href="#section-12.3-1" class="pilcrow">¶</a></p>
-<p id="section-12.3-2">To accommodate such constraints in CDDL, <span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> suggests
-defining integer types that restrict 64-bit values to the range in which I-JSON
-can represent integers exactly. However, some of the protocols that qlog is
-intended to support (e.g., QUIC, HTTP/3), can use the full range of uint64
-values.<a href="#section-12.3-2" class="pilcrow">¶</a></p>
-<p id="section-12.3-3">As such, to support situations where I-JSON is in use, serializers <span class="bcp14">MAY</span> encode
-uint64 values using JSON strings. qlog parsers, therefore, <span class="bcp14">SHOULD</span> support
-parsing of uint64 values from JSON strings or JSON numbers unless there is out-of-band
-information indicating that neither the serializer nor parser are constrained by
-I-JSON.<a href="#section-12.3-3" class="pilcrow">¶</a></p>
-<p id="section-12.3-4">The CDDL definitions describe uint64 values as numbers. A log that encodes them
-as JSON strings needs those values converted to numbers before it can be
-validated against the CDDL.<a href="#section-12.3-4" class="pilcrow">¶</a></p>
+<p id="section-12.3-1">Many JSON parsers, including those in JavaScript environments such as Web
+browsers and NodeJS, map numbers to IEEE 754 binary64 values. Such parsers
+cannot represent every integer outside the range -(2<sup>53</sup>)+1 to
+(2<sup>53</sup>)-1 exactly. <span><a href="https://rfc-editor.org/rfc/rfc7493#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC7493" class="cite xref">RFC7493</a>]</span> states that an I-JSON
+sender cannot expect integers outside this range to be treated as exact values.<a href="#section-12.3-1" class="pilcrow">¶</a></p>
+<p id="section-12.3-2">For applications that stay compatible with I-JSON, <span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span>
+suggests defining integer types restricted to that range. However, some of the
+protocols that qlog is intended to support (e.g., QUIC, HTTP/3) use values up
+to (2<sup>62</sup>)-1.<a href="#section-12.3-2" class="pilcrow">¶</a></p>
+<p id="section-12.3-3">For exact interchange of such values, <span><a href="https://rfc-editor.org/rfc/rfc7493#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC7493" class="cite xref">RFC7493</a>]</span> recommends
+JSON strings, which requires that the receiver know the intended type of the
+value. In qlog, the CDDL definitions provide this. Therefore, serializers <span class="bcp14">MAY</span>
+encode a uint64 value as a JSON string that contains its decimal
+representation. qlog parsers <span class="bcp14">SHOULD</span> support parsing uint64 values from both
+JSON strings and JSON numbers. String-encoded values need converting to numbers
+before a log can be validated against the CDDL.<a href="#section-12.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="truncated-values">
