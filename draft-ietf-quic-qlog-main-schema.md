@@ -18,18 +18,15 @@ author:
     name: Robin Marx
     org: Akamai
     email: rmarx@akamai.com
-    role: editor
   -
     ins: L. Niccolini
     name: Luca Niccolini
     org: Meta
     email: lniccolini@meta.com
-    role: editor
   -
     ins: M. Seemann
     name: Marten Seemann
     email: martenseemann@gmail.com
-    role: editor
   -
     ins: L. Pardue
     name: Lucas Pardue
