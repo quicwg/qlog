@@ -135,6 +135,20 @@ TupleID and RawInfo types.
 Events are defined with an importance level as described in {{Section 9.3 of
 QLOG-MAIN}}.
 
+This document uses the following terms for groups of events:
+
+Packet-level events:
+: The `packet_sent`, `packet_received`, `packet_dropped`, `packet_buffered`,
+  `packets_acked`, and `packet_lost` events, each of which describes one or more
+  QUIC packets.
+
+UDP datagram events:
+: The `udp_datagrams_sent`, `udp_datagrams_received`, and
+  `udp_datagram_dropped` events.
+
+Frame-related events:
+: The `frames_created` and `frames_parsed` events; see {{frame-related-events}}.
+
 As is the case for {{QLOG-MAIN}}, the qlog schema definitions in this document
 are intentionally agnostic to serialization formats. The choice of format is an
 implementation decision.
@@ -1060,7 +1074,7 @@ The `trigger` field can show which endpoint initiated a state change, for
 example when a stream is closed because of a RESET_STREAM or STOP_SENDING
 frame.
 
-## Frame-Related Events
+## Frame-Related Events {#frame-related-events}
 
 While the `packet_sent` ({{quic-packetsent}}) and `packet_received`
 ({{quic-packetreceived}}) events can convey all frames contained in a single
@@ -1105,8 +1119,8 @@ Frame-related events omit information that is available in the
 level. Use cases that need such information are better served by those events.
 
 Extensions can use frame-related events to log information that is not
-available when a packet event is logged, for example because frame processing
-was deferred.
+available when a packet-level event is logged, for example because frame
+processing was deferred.
 
 ### frames_created {#quic-framescreated}
 
@@ -2011,10 +2025,10 @@ $QuicFrame /= QuicBaseFrames
 
 A PADDING frame is a single byte with the value 0, so each padding byte is its
 own frame; see {{Section 19.1 of QUIC-TRANSPORT}}. Logging each one as a
-separate PaddingFrame could add hundreds of entries to a single packet event,
-for example when a client pads an Initial packet to 1200 bytes. Implementations
-SHOULD instead log a single PaddingFrame for the packet, and set its
-`raw.payload_length` field to the number of PADDING frames in the packet.
+separate PaddingFrame could add hundreds of entries to a single packet-level
+event, for example when a client pads an Initial packet to 1200 bytes.
+Implementations SHOULD instead log a single PaddingFrame for the packet, and set
+its `raw.payload_length` field to the number of PADDING frames in the packet.
 
 ~~~ cddl
 PaddingFrame = {
@@ -2459,7 +2473,7 @@ Multiple QUIC packets can be coalesced into a single UDP datagram, especially
 during the handshake; see {{Section 12.2 of QUIC-TRANSPORT}}. Neither QUIC nor
 UDP provides a way to tell which packets shared a datagram.
 
-To let tools match QUIC packet events to UDP datagram events, the optional
+To let tools match packet-level events to UDP datagram events, the optional
 `datagram_payload_checksum` field carries a 32-bit CRC32c of the UDP payload,
 calculated as described in {{Section 11.3 of !RFC9868}}. The UDP datagram
 events carry one checksum per datagram, in their `datagram_payload_checksums`
