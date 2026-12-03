@@ -358,7 +358,6 @@ QUICConnectionClosed = {
                         CryptoError
     ? application_error: $ApplicationError
 
-    ; if connection_error or application_error === "unknown"
     ? error_code: uint64
 
     ? internal_code: uint64
@@ -737,11 +736,7 @@ importance level.
 QUICPacketSent = {
     header: PacketHeader
     ? frames: [* $QuicFrame]
-
-    ; only if header.packet_type === "stateless_reset"
     ? stateless_reset_token: StatelessResetToken
-
-    ; only if header.packet_type === "version_negotiation"
     ? supported_versions: [+ QuicVersion]
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
@@ -769,6 +764,9 @@ QUICPacketSent = {
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
 
+The `stateless_reset_token` field is logged only for a Stateless Reset, and the
+`supported_versions` field only for a Version Negotiation packet.
+
 The `datagram_payload_checksum` field is described in {{packet-coalescing}}.
 
 The `is_mtu_probe_packet` field defaults to false.
@@ -782,11 +780,7 @@ Core importance level.
 QUICPacketReceived = {
     header: PacketHeader
     ? frames: [* $QuicFrame]
-
-    ; only if header.packet_type === "stateless_reset"
     ? stateless_reset_token: StatelessResetToken
-
-    ; only if header.packet_type === "version_negotiation"
     ? supported_versions: [+ QuicVersion]
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
@@ -804,6 +798,9 @@ QUICPacketReceived = {
 
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
+
+The `stateless_reset_token` field is logged only for a Stateless Reset, and the
+`supported_versions` field only for a Version Negotiation packet.
 
 The `datagram_payload_checksum` field is described in {{packet-coalescing}}.
 
@@ -1439,14 +1436,15 @@ QUICTimerUpdated = {
                 "expired" /
                 "cancelled"
 
-    ; if event_type === "set": delta time is in ms from
-    ; this event's timestamp until when the timer should trigger
     ? delta: float32
 
     * $$quic-timerupdated-extension
 }
 ~~~
 {: #quic-timerupdated-def title="QUICTimerUpdated definition"}
+
+If `event_type` is "set", the `delta` field holds the time in milliseconds from
+this event's timestamp until the timer expires.
 
 # Security Events {#sec-ev}
 
@@ -1463,8 +1461,6 @@ QUICKeyUpdated = {
     key_type: $KeyType
     ? old: hexstring
     ? new: hexstring
-
-    ; needed for 1RTT key updates
     ? key_phase: uint64
     ? trigger:
         ; (e.g., initial, handshake and 0-RTT keys
@@ -1481,7 +1477,7 @@ QUICKeyUpdated = {
 The `key_phase` field holds the full key phase, which identifies the
 generation of keys; it corresponds to @M and @N in Figure 9 of {{Section 6 of
 QUIC-TLS}}. The Key Phase bit in the packet header is the least significant
-bit of this value.
+bit of this value. The field is needed for 1-RTT key updates.
 
 ## key_discarded {#quic-keydiscarded}
 
@@ -1496,8 +1492,6 @@ QUIC-TLS}}.
 QUICKeyDiscarded = {
     key_type: $KeyType
     ? key: hexstring
-
-    ; needed for 1RTT key updates
     ? key_phase: uint64
     ? trigger:
         ; (e.g., initial, handshake and 0-RTT keys
@@ -1510,6 +1504,9 @@ QUICKeyDiscarded = {
 }
 ~~~
 {: #quic-keydiscarded-def title="QUICKeyDiscarded definition"}
+
+The `key_phase` field holds the full key phase, as in `key_updated`
+({{quic-keyupdated}}). It is needed for 1-RTT key updates.
 
 # Recovery Events {#rec-ev}
 
@@ -1875,32 +1872,13 @@ signifies the length of the packet number plus the payload.
 ~~~ cddl
 PacketHeader = {
     packet_type: $PacketType
-
-    ; only if packet_type === "unknown"
     ? packet_type_bytes: uint64
-
-    ; only if packet_type === "1RTT"
     ? spin_bit: bool
-
-    ; only if packet_type === "1RTT", and if the key phase was
-    ; determined from the key_phase_bit
     ? key_phase: uint64
-
-    ; only if packet_type === "1RTT", and if key_phase is not set
     ? key_phase_bit: bool
-
-    ; only if packet_type === "initial" || "handshake" || "0RTT" ||
-    ;                         "1RTT"
     ? packet_number_length: uint8
-
-    ; only if packet_type === "initial" || "handshake" || "0RTT" ||
-    ;                         "1RTT"
     ? packet_number: uint64
-
-    ; only if packet_type === "initial" || "retry"
     ? token: Token
-
-    ; only if present in the header.
     ? version: QuicVersion
     ? scil: uint8
     ? dcil: uint8
@@ -1911,6 +1889,19 @@ PacketHeader = {
 }
 ~~~
 {: #packetheader-def title="PacketHeader definition"}
+
+The `spin_bit`, `key_phase`, and `key_phase_bit` fields are logged only for
+1-RTT packets.
+
+If the full key phase was determined from the Key Phase bit, it is logged in
+`key_phase`. Otherwise, the bit itself can be logged in `key_phase_bit`.
+
+The `packet_number_length` and `packet_number` fields are logged only for
+Initial, 0-RTT, Handshake, and 1-RTT packets, and the `token` field only for
+Initial and Retry packets.
+
+The `version`, `scil`, `dcil`, `scid`, and `dcid` fields are logged only when
+the packet header contains the corresponding field.
 
 ## Token
 
@@ -2086,7 +2077,6 @@ ResetStreamFrame = {
     stream_id: uint64
     error: $ApplicationError
 
-    ; if error === "unknown"
     ? error_code: uint64
 
     ; in bytes
@@ -2110,7 +2100,6 @@ ResetStreamAtFrame = {
     stream_id: uint64
     error: $ApplicationError
 
-    ; if error === "unknown"
     ? error_code: uint64
 
     ; in bytes
@@ -2137,7 +2126,6 @@ StopSendingFrame = {
     stream_id: uint64
     error: $ApplicationError
 
-    ; if error === "unknown"
     ? error_code: uint64
 
     ? raw: RawInfo
@@ -2342,13 +2330,11 @@ ConnectionCloseFrame = {
     ? error: $TransportError / CryptoError /
              $ApplicationError
 
-    ; if error === "unknown"
     ? error_code: uint64
 
     ? reason: text
     ? reason_bytes: hexstring
 
-    ; when error_space === "transport"
     ? trigger_frame_type: uint64 /
                           text
     ? raw: RawInfo

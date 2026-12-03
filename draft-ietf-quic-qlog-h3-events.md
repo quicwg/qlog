@@ -304,11 +304,7 @@ HTTP3StreamTypeSet = {
     ? initiator: Initiator
     stream_id: uint64
     stream_type: $HTTP3StreamType
-
-    ; only when stream_type === "unknown" or "reserved"
     ? stream_type_bytes: uint64
-
-    ; only when stream_type === "push"
     ? associated_push_id: uint64
 
     * $$http3-streamtypeset-extension
@@ -324,6 +320,9 @@ $HTTP3StreamType /=   "request" /
 ~~~
 {: #h3-streamtypeset-def title="HTTP3StreamTypeSet definition"}
 
+The `associated_push_id` field is logged only for push streams. It holds the
+Push ID that follows the stream type; see {{Section 6.2.2 of RFC9114}}.
+
 ## priority_updated {#h3-priorityupdated}
 
 The `priority_updated` event is emitted when the priority of a request stream or
@@ -337,10 +336,7 @@ override it. The `trigger` and `reason` fields can capture these details.
 
 ~~~ cddl
 HTTP3PriorityUpdated = {
-    ; if the prioritized element is a request stream
     ? stream_id: uint64
-
-    ; if the prioritized element is a push stream
     ? push_id: uint64
 
     ? old: HTTP3Priority
@@ -359,6 +355,9 @@ HTTP3PriorityUpdated = {
 }
 ~~~
 {: #h3-priorityupdated-def title="HTTP3PriorityUpdated definition"}
+
+The `stream_id` field is logged if the prioritized element is a request stream,
+and the `push_id` field if it is a push stream.
 
 ## frame_created {#h3-framecreated}
 
@@ -619,7 +618,6 @@ HTTP3SettingsFrame = {
 
 HTTP3Setting = {
     ? name: $HTTP3SettingsName
-    ; only when name === "unknown" or "reserved"
     ? name_bytes: uint64
 
     value: uint64
@@ -708,10 +706,7 @@ The PRIORITY_UPDATE frame is defined in {{Section 7 of PRIORITIZATION}}.
 HTTP3PriorityUpdateFrame = {
     frame_type: "priority_update"
 
-    ; if the prioritized element is a request stream
     ? stream_id: uint64
-
-    ; if the prioritized element is a push stream
     ? push_id: uint64
 
     priority_field_value: HTTP3Priority
@@ -723,6 +718,9 @@ HTTP3PriorityUpdateFrame = {
 HTTP3Priority = text
 ~~~
 {: #h3priorityupdateframe-def title="HTTP3PriorityUpdateFrame definition"}
+
+The `stream_id` field is logged if the prioritized element is a request stream,
+and the `push_id` field if it is a push stream.
 
 ### HTTP3OriginFrame
 
