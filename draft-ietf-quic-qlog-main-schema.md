@@ -1709,13 +1709,16 @@ without the others. Logging length related fields and omitting the `data` field
 permits protocol debugging without the risk of logging potentially sensitive
 data. The `data` field, if logged, is not required to contain the contents of a
 full entity and can be truncated, see {{truncated-values}}. The length fields,
-if logged, should indicate the actual lengths as defined above, even if the
+if logged, SHOULD indicate the actual lengths as defined above, even if the
 data field is omitted or truncated.
 
-Protocol entities containing an on-the-wire length field (for example a packet
-header or QUIC's stream frame) are strongly recommended to re-use the
-`raw.length` field instead of defining a separate length field, to maintain
-consistency and prevent data duplication.
+If an entity has an on-the-wire field that gives its length or the length of
+its payload, documents that define event schemas SHOULD log that value in
+RawInfo instead of defining a separate length field, to maintain consistency
+and prevent data duplication. The RawInfo field to use depends on what the
+on-the-wire length counts. For example, on the wire, the Length field of a QUIC
+STREAM frame counts only the stream data, so it is logged in
+`raw.payload_length`.
 
 This document does not specify explicit header_length or trailer_length fields.
 In protocols without trailers, header_length can be calculated by subtracting
