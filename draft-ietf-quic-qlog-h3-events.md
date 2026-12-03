@@ -118,9 +118,12 @@ known connection applies.
 When they are logged without QUIC events, an implementation can assign a
 unique identifier to each HTTP/3 connection and use it as the value of the
 qlog `group_id` field; see {{Section 7.3 of QLOG-MAIN}}. The identifier can
-also be used as the qlog filename or file identifier, optionally suffixed by
-the vantage point type. For example, abcd1234_server.qlog would contain the
-server-side trace of the connection with identifier abcd1234.
+also be used as part of the qlog filename or file identifier, optionally
+suffixed by the vantage point type. For example, abcd1234_server_e5f30a7c.qlog
+could contain the server-side trace of the connection with identifier abcd1234.
+A locally generated random value in the filename, such as e5f30a7c in the
+example, avoids collisions between connections that share an identifier. See
+{{Section 15.3 of QLOG-MAIN}}.
 
 ## Notational Conventions
 
@@ -213,10 +216,11 @@ multiple instances of `parameters_set` with different fields set.
 
 The `initiator` field is "local" for settings that this endpoint sent, and
 "remote" for settings that it received.
+The `initiator` field is required.
 
 ~~~ cddl
 HTTP3ParametersSet = {
-    ? initiator: Initiator
+    initiator: Initiator
 
     ; RFC9114
     ? max_field_section_size: uint64
@@ -226,24 +230,30 @@ HTTP3ParametersSet = {
     ? blocked_streams_count: uint64
 
     ; RFC9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
-    ? extended_connect: uint16
+    ? extended_connect: uint64
 
     ; RFC9297 (SETTINGS_H3_DATAGRAM)
-    ? h3_datagram: uint16
+    ? h3_datagram: uint64
 
     ; qlog-specific
     ; indicates whether this implementation waits for a SETTINGS
     ; frame before processing requests
     ? waits_for_settings: bool
 
+    ; settings that this implementation does not recognize, including
+    ; reserved (GREASE) settings
+    ? unknown_settings: [* HTTP3Setting]
+
     * $$http3-parametersset-extension
 }
 ~~~
 {: #h3-parametersset-def title="HTTP3ParametersSet definition"}
 
-The `parameters_set` event can contain any number of unspecified fields. This
-allows for representation of reserved settings (aka GREASE) or ad-hoc support
-for extension settings that do not have a related qlog schema definition.
+The `unknown_settings` field can log settings that the implementation does not
+recognize, including reserved settings ({{Section 7.2.4.1 of RFC9114}}). Each
+entry's `name` is "unknown" or "reserved", and `name_bytes` holds the setting
+identifier. Settings defined by extensions can instead be added through
+`$$http3-parametersset-extension`.
 
 ## parameters_restored {#h3-parametersrestored}
 
@@ -264,10 +274,10 @@ HTTP3ParametersRestored = {
     ? blocked_streams_count: uint64
 
     ; RFC9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
-    ? extended_connect: uint16
+    ? extended_connect: uint64
 
     ; RFC9297 (SETTINGS_H3_DATAGRAM)
-    ? h3_datagram: uint16
+    ? h3_datagram: uint64
 
     * $$http3-parametersrestored-extension
 }
@@ -284,9 +294,10 @@ Server bidirectional streams have no defined use, although extensions could
 change that.
 
 Unidirectional streams in either direction begin with a variable-length
-integer type. If the type has no known string, `stream_type` can be "unknown",
-and `stream_type_bytes` then holds the numerical value without variable-length
-integer encoding.
+integer type. If the type has no known string, `stream_type` can be "unknown";
+for a reserved type ({{Section 6.2.3 of RFC9114}}), it can be "reserved". In
+both cases, `stream_type_bytes` then holds the numerical value without
+variable-length integer encoding.
 
 The generic `$HTTP3StreamType` is defined here as a CDDL "type socket" extension
 point. It can be extended to support additional HTTP/3 stream types.
@@ -297,7 +308,7 @@ HTTP3StreamTypeSet = {
     stream_id: uint64
     stream_type: $HTTP3StreamType
 
-    ; only when stream_type === "unknown"
+    ; only when stream_type === "unknown" or "reserved"
     ? stream_type_bytes: uint64
 
     ; only when stream_type === "push"
@@ -481,7 +492,7 @@ It can be extended to support additional HTTP/3 frame types.
 ~~~~~~
 ; The HTTP3Frame is any key-value map (e.g., JSON object)
 $HTTP3Frame /= {
-    * text => any
+    * identifier => any
 }
 ~~~~~~
 {: #h3-frame-def title="HTTP3Frame type socket definition"}
@@ -603,8 +614,9 @@ field, which corresponds to Setting Name as defined (or as would be defined if
 registered) in the "HTTP/3 Settings" registry maintained at
 <https://www.iana.org/assignments/http3-parameters>.
 
-If a setting has no known name, `name` can be "unknown", and `name_bytes` then
-holds the numerical value without variable-length integer encoding.
+If a setting has no known name, `name` can be "unknown"; for a reserved
+setting, it can be "reserved". In both cases, `name_bytes` then holds the
+numerical value without variable-length integer encoding.
 
 ~~~ cddl
 HTTP3SettingsFrame = {
@@ -615,7 +627,7 @@ HTTP3SettingsFrame = {
 
 HTTP3Setting = {
     ? name: $HTTP3SettingsName
-    ; only when name === "unknown"
+    ; only when name === "unknown" or "reserved"
     ? name_bytes: uint64
 
     value: uint64
@@ -756,9 +768,15 @@ HTTP3ApplicationError = "http_no_error" /
                        "http_request_rejected" /
                        "http_request_cancelled" /
                        "http_request_incomplete" /
-                       "http_early_response" /
+                       "http_message_error" /
                        "http_connect_error" /
-                       "http_version_fallback"
+                       "http_version_fallback" /
+                       ; RFC9204
+                       "qpack_decompression_failed" /
+                       "qpack_encoder_stream_error" /
+                       "qpack_decoder_stream_error" /
+                       ; RFC9297
+                       "http_datagram_error"
 ~~~
 {: #h3-applicationerror-def title="HTTP3ApplicationError definition"}
 
@@ -861,7 +879,7 @@ point. It can be extended to support additional capsule types.
 ~~~~~~
 ; The HTTPCapsule is any key-value map (e.g., JSON object)
 $HTTPCapsule /= {
-    * text => any
+    * identifier => any
 }
 ~~~~~~
 {: #http-capsule-def title="HTTPCapsule type socket definition"}

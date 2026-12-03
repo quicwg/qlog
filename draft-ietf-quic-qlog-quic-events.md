@@ -84,9 +84,13 @@ chooses for its first Initial packet. It stays the same for the whole
 connection, unlike the connection IDs that endpoints use, which can change. It
 can also link packets such as Retry and Version Negotiation to the connection.
 
-The ODCID can also be used as the qlog filename or file identifier, optionally
-suffixed by the vantage point type. For example, abcd1234_server.qlog would
-contain the server-side trace of the connection with ODCID abcd1234.
+The ODCID can also be used as part of the qlog filename or file identifier,
+optionally suffixed by the vantage point type. For example,
+abcd1234_server_e5f30a7c.qlog could contain the server-side trace of the
+connection with ODCID abcd1234. The client chooses the ODCID. A locally
+generated random value in the filename, such as e5f30a7c in the example, avoids
+collisions between connections that share one. See
+{{Section 15.3 of QLOG-MAIN}}.
 
 ## Raw Packet and Frame Information
 
@@ -165,13 +169,11 @@ this specification.
 | quic:server_listening         | Extra      | {{quic-serverlistening}} |
 | quic:connection_started       | Base       | {{quic-connectionstarted}} |
 | quic:connection_closed        | Base       | {{quic-connectionclosed}} |
-| quic:connection_id_updated    | Base       | {{quic-connectionidupdated}} |
 | quic:spin_bit_updated         | Base       | {{quic-spinbitupdated}} |
 | quic:connection_state_updated | Base       | {{quic-connectionstateupdated}} |
 | quic:tuple_assigned            | Base      | {{quic-tupleassigned}} |
 | quic:mtu_updated              | Extra      | {{quic-mtuupdated}} |
 | quic:version_information      | Core       | {{quic-versioninformation}} |
-| quic:alpn_information         | Core       | {{quic-alpninformation}} |
 | quic:parameters_set           | Core       | {{quic-parametersset}} |
 | quic:parameters_restored         | Base       | {{quic-parametersrestored}} |
 | quic:packet_sent                 | Core       | {{quic-packetsent}} |
@@ -187,6 +189,7 @@ this specification.
 | quic:frames_parsed            | Extra      | {{quic-framesparsed}} |
 | quic:stream_data_moved                | Base       | {{quic-streamdatamoved}} |
 | quic:datagram_data_moved              | Base       | {{quic-datagramdatamoved}} |
+| quic:datagram_dropped            | Base       | {{quic-datagramdropped}} |
 | quic:connection_data_blocked_updated              | Extra       | {{quic-connectiondatablockedupdated}} |
 | quic:stream_data_blocked_updated              | Extra       | {{quic-streamdatablockedupdated}} |
 | quic:datagram_data_blocked_updated              | Extra       | {{quic-datagramdatablockedupdated}} |
@@ -211,13 +214,11 @@ described in {{Section 8.2 of QLOG-MAIN}}.
 QuicEventData = QUICServerListening /
                 QUICConnectionStarted /
                 QUICConnectionClosed /
-                QUICConnectionIDUpdated /
                 QUICSpinBitUpdated /
                 QUICConnectionStateUpdated /
                 QUICTupleAssigned /
                 QUICMTUUpdated /
                 QUICVersionInformation /
-                QUICALPNInformation /
                 QUICParametersSet /
                 QUICParametersRestored /
                 QUICPacketSent /
@@ -233,6 +234,7 @@ QuicEventData = QUICServerListening /
                 QUICFramesParsed /
                 QUICStreamDataMoved /
                 QUICDatagramDataMoved /
+                QUICDatagramDropped /
                 QUICConnectionDataBlockedUpdated /
                 QUICStreamDataBlockedUpdated /
                 QUICDatagramDataBlockedUpdated /
@@ -265,10 +267,8 @@ connections. It has Extra importance level.
 
 ~~~ cddl
 QUICServerListening = {
-    ? ip_v4: IPAddress
-    ? port_v4: uint16
-    ? ip_v6: IPAddress
-    ? port_v6: uint16
+    ? address_v4: IPAddressPort
+    ? address_v6: IPAddressPort
 
     ; the server will always answer client Initial packets with a Retry
     ; packet (no 1-RTT connection setups by choice)
@@ -373,29 +373,6 @@ determine. This is often clear at the endpoint that closes the connection, but
 can be less clear at the endpoint that receives the CONNECTION_CLOSE frame.
 
 
-## connection_id_updated {#quic-connectionidupdated}
-
-The `connection_id_updated` event is emitted when either endpoint updates its
-current connection ID. This typically happens rarely during a connection, so
-logging this event is more efficient than logging the connection ID in every
-`packet_sent` or `packet_received` event. It has Base importance level.
-
-The `connection_id_updated` event is viewed from the perspective of the
-endpoint applying the new ID. When the endpoint receives a new connection ID
-from the peer, the `initiator` field is "remote". When the endpoint updates its
-own connection ID, the `initiator` field is "local".
-
-~~~ cddl
-QUICConnectionIDUpdated = {
-    initiator: Initiator
-    ? old: ConnectionID
-    ? new: ConnectionID
-
-    * $$quic-connectionidupdated-extension
-}
-~~~
-{: #quic-connectionidupdated-def title="QUICConnectionIDUpdated definition"}
-
 ## spin_bit_updated {#quic-spinbitupdated}
 
 The `spin_bit_updated` event is emitted when the value of the QUIC latency spin
@@ -495,7 +472,7 @@ The `tuple_assigned` event associates a TupleID with the details of a network
 tuple, such as its IP addresses, ports, and connection IDs. It has Base
 importance level.
 
-As described in {{Section 8.2.2 of QLOG-MAIN}}, an event can be linked to a
+As described in {{Section 9.2.2 of QLOG-MAIN}}, an event can be linked to a
 single network tuple by a `tuple` field in its data, whose value is a TupleID.
 Encoding tuple details, such as IP addresses or connection IDs, into the TupleID
 itself can be cumbersome. This event records them separately, so TupleIDs can
@@ -556,12 +533,14 @@ QUICMTUUpdated = {
 
     ; at some point, MTU discovery stops, as a "good enough"
     ; packet size has been found
-    ? done: bool .default false
+    ? done: bool
 
     * $$quic-mtuupdated-extension
 }
 ~~~
 {: #quic-mtuupdated-def title="QUICMTUUpdated definition"}
+
+The `done` field defaults to false.
 
 # Transport Events {#quic-ev}
 
@@ -570,13 +549,11 @@ QUICMTUUpdated = {
 The `version_information` event supports QUIC version negotiation; see {{Section
 6 of QUIC-TRANSPORT}}. It has Core importance level.
 
-QUIC endpoints each have their own list of QUIC versions they support. The
-client uses the most likely version in their first initial. If the server does
-not support that version, it replies with a Version Negotiation packet, which
-contains its supported versions. From this, the client selects a version. The
-`version_information` event aggregates all this information in a single event
-type. It also allows logging of supported versions at an endpoint without actual
-version negotiation needing to happen.
+Each QUIC endpoint supports one or more versions. The client sends its first
+Initial packet using one of them. A server that does not support that version
+can reply with a Version Negotiation packet, which lists the versions the
+server supports. This event records the versions that each endpoint supports,
+and the chosen version if there is one.
 
 ~~~ cddl
 QUICVersionInformation = {
@@ -589,70 +566,30 @@ QUICVersionInformation = {
 ~~~
 {: #quic-versioninformation-def title="QUICVersionInformation definition"}
 
-Intended use:
+A client logs this event when it sends its first Initial packet. The event
+includes `client_versions`, and `chosen_version` holds the version used in that
+packet.
 
-- When sending an initial, the client logs this event with `client_versions` and
-  `chosen_version` set
-- Upon receiving a client initial with a supported version, the server logs this
-  event with `server_versions` and `chosen_version` set
-- Upon receiving a client initial with an unsupported version, the server logs
-  this event with `server_versions` set and `client_versions` to the
-  single-element array containing the client's attempted version. The absence of
-  chosen_version implies no overlap was found
-- Upon receiving a version negotiation packet from the server, the client logs
-  this event with `client_versions` set and `server_versions` to the versions in
-  the version negotiation packet and chosen_version to the version it will use
-  for the next initial packet. If the client receives a set of `server_versions`
-  with no viable overlap with its own supported versions, this event should be
-  logged without the `chosen_version` set
+If the client then processes a Version Negotiation packet, it logs this event
+again with `client_versions`. The event also includes `server_versions`, which
+holds the versions from that packet. If the client selects one of them,
+`chosen_version` holds it; otherwise, `chosen_version` is absent.
 
-## alpn_information {#quic-alpninformation}
+A Version Negotiation packet can also list reserved versions, which an endpoint
+adds to check that its peer ignores unknown versions; see {{Section 6.3 of
+QUIC-TRANSPORT}}. Because `server_versions` holds the versions from the packet,
+it can include reserved versions.
 
-The `alpn_information` event supports Application-Layer Protocol Negotiation
-(ALPN) over the QUIC transport; see {{?RFC7301}} and {{Section 8.1 of
-QUIC-TLS}}. It has Core importance level.
-
-QUIC endpoints are configured with a list of supported ALPN identifiers. Clients send the list in a TLS ClientHello, and servers match against their list. On success, a single ALPN identifier is chosen and sent back in a TLS ServerHello. If no match is found, the connection is closed.
-
-ALPN identifiers are byte sequences that may be presentable as UTF-8.
-The `ALPNIdentifier` type supports either format. Implementations SHOULD log at
-least one format, but MAY log both or none.
-
-~~~ cddl
-QUICALPNInformation = {
-    ? server_alpns: [* ALPNIdentifier]
-    ? client_alpns: [* ALPNIdentifier]
-    ? chosen_alpn: ALPNIdentifier
-
-    * $$quic-alpninformation-extension
-}
-
-ALPNIdentifier = {
-  ? byte_value: hexstring
-  ? string_value: text
-}
-~~~
-{: #quic-alpninformation-def title="QUICALPNInformation definition"}
-
-Intended use:
-
-- When sending an initial, the client logs this event with `client_alpns` set
-- When receiving an initial with a supported alpn, the server logs this event
-  with `server_alpns` set, `client_alpns` equalling the client-provided list,
-  and chosen_alpn to the value it will send back to the client.
-- When receiving an initial with an alpn, the client logs this event with
-  `chosen_alpn` to the received value.
-- Alternatively, a client can choose to not log the first event, but wait for
-  the receipt of the server initial to log this event with both `client_alpns`
-  and `chosen_alpn` set.
+A server logs this event when it receives a client's first Initial packet. The
+event includes `server_versions`. If the server supports the client's version,
+`chosen_version` holds the version that the server uses for the connection.
+Otherwise, `chosen_version` is absent, and `client_versions` holds the version
+the client used.
 
 ## parameters_set {#quic-parametersset}
 
-The `parameters_set` event groups settings from several sources, such as
-transport parameters and the TLS cipher suite, into a single event. This keeps
-the number of events low, and lets a reader reason about what the settings do
-without needing to know which mechanism set each one. It has Core importance
-level.
+The `parameters_set` event logs connection settings, such as transport
+parameters. It has Core importance level.
 
 Most of these settings are set once and never change. However, they are often
 set at different times during the connection, so a trace can contain several
@@ -666,9 +603,14 @@ changes its behavior based on the peer's settings, the outcome can be logged
 with a new event type, or with fields added through
 `$$quic-parametersset-extension`; see {{Section 8.2 of QLOG-MAIN}}.
 
+The `initiator` field is required.
+
 Each setting starts the connection with its default value, or with no value if
 it has no default. A `parameters_set` event that includes a setting replaces
 its previous value; settings that the event omits keep their values.
+
+The `grease_quic_bit` and `reset_stream_at` settings are true if the transport
+parameter is present, and default to false.
 
 Implementations are not required to recognize, process, or support every
 parameter that they receive. For example, QUIC implementations ignore
@@ -685,16 +627,7 @@ event to indicate the updated values, as normal.
 
 ~~~ cddl
 QUICParametersSet = {
-    ? initiator: Initiator
-
-    ; true if valid session ticket was received
-    ? resumption_allowed: bool
-
-    ; true if early data extension was enabled on the TLS layer
-    ? early_data_enabled: bool
-
-    ; e.g., "AES_128_GCM_SHA256"
-    ? tls_cipher: text
+    initiator: Initiator
 
     ; RFC9000
     ? original_destination_connection_id: ConnectionID
@@ -720,21 +653,17 @@ QUICParametersSet = {
     ? max_datagram_frame_size: uint64
 
     ; RFC9287
-    ; true if present, absent or false if extension not negotiated
     ? grease_quic_bit: bool
 
     ; draft-ietf-quic-reliable-stream-reset
-    ; true if present, absent or false if extension not negotiated
     ? reset_stream_at: bool
 
     * $$quic-parametersset-extension
 }
 
 PreferredAddress = {
-    ? ip_v4: IPAddress
-    ? port_v4: uint16
-    ? ip_v6: IPAddress
-    ? port_v6: uint16
+    ? address_v4: IPAddressPort
+    ? address_v6: IPAddressPort
     connection_id: ConnectionID
     stateless_reset_token: StatelessResetToken
 }
@@ -780,6 +709,9 @@ QUICParametersRestored = {
     ; servers MUST NOT restore this parameter!
     ? grease_quic_bit: bool
 
+    ; draft-ietf-quic-reliable-stream-reset
+    ? reset_stream_at: bool
+
     * $$quic-parametersrestored-extension
 }
 ~~~
@@ -796,14 +728,13 @@ QUICPacketSent = {
     ? frames: [* $QuicFrame]
 
     ; only if header.packet_type === "stateless_reset"
-    ; is always 128 bits in length.
     ? stateless_reset_token: StatelessResetToken
 
     ; only if header.packet_type === "version_negotiation"
     ? supported_versions: [+ QuicVersion]
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
-    ? is_mtu_probe_packet: bool .default false
+    ? is_mtu_probe_packet: bool
     ? tuple: TupleID
 
     ? trigger:
@@ -829,6 +760,8 @@ because `header.packet_type` implies them for the packet types that have them.
 
 The `datagram_payload_checksum` field is described in {{packet-coalescing}}.
 
+The `is_mtu_probe_packet` field defaults to false.
+
 ## packet_received {#quic-packetreceived}
 
 The `packet_received` event indicates that a QUIC packet was received. It has
@@ -840,7 +773,6 @@ QUICPacketReceived = {
     ? frames: [* $QuicFrame]
 
     ; only if header.packet_type === "stateless_reset"
-    ; Is always 128 bits in length.
     ? stateless_reset_token: StatelessResetToken
 
     ; only if header.packet_type === "version_negotiation"
@@ -877,7 +809,7 @@ QUICPacketDropped = {
     ? header: PacketHeader
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
-    ? details: {* text => any}
+    ? details: {* identifier => any}
     ? tuple: TupleID
     ? trigger:
         "internal_error" /
@@ -887,7 +819,7 @@ QUICPacketDropped = {
         "duplicate" /
         "connection_unknown" /
         "decryption_failure" /
-        "key_unavailable" /
+        "keys_unavailable" /
         "general"
 
     * $$quic-packetdropped-extension
@@ -907,7 +839,7 @@ example situations for each trigger value include:
 - "connection_unknown": packet does not relate to a known connection or
   connection ID
 - "decryption_failure": decryption failed
-- "key_unavailable": decryption key was unavailable
+- "keys_unavailable": decryption keys were unavailable
 - "general": situations not clearly covered in the other categories
 
 Packets dropped as "unsupported" or "connection_unknown" often cannot be tied to
@@ -967,7 +899,7 @@ QUICPacketsAcked = {
 ~~~
 {: #quic-packetsacked-def title="QUICPacketsAcked definition"}
 
-If `packet_number_space` is omitted, its value is "application_data", the
+The `packet_number_space` field defaults to "application_data", the
 packet number space that most packets in a typical QUIC connection use.
 
 ## udp_datagrams_sent {#quic-udpdatagramssent}
@@ -987,8 +919,6 @@ QUICUDPDatagramsSent = {
     ? raw: [+ RawInfo]
 
     ; ECN bits in the IP header
-    ; if not set, defaults to the value used on the last
-    ; QUICUDPDatagramsSent event
     ? ecn: [+ ECN]
 
     ? datagram_payload_checksums: [+ uint32]
@@ -1000,6 +930,9 @@ QUICUDPDatagramsSent = {
 
 The RawInfo fields exclude UDP headers, because QUIC implementations do not
 always handle UDP directly.
+
+If an event omits the `ecn` field, the ECN bits are the same as on the last
+`udp_datagrams_sent` event.
 
 The `datagram_payload_checksums` field is described in {{packet-coalescing}}.
 
@@ -1020,8 +953,6 @@ QUICUDPDatagramsReceived = {
     ? raw: [+ RawInfo]
 
     ; ECN bits in the IP header
-    ; if not set, defaults to the value on the last
-    ; QUICUDPDatagramsReceived event
     ? ecn: [+ ECN]
 
     ? datagram_payload_checksums: [+ uint32]
@@ -1030,6 +961,9 @@ QUICUDPDatagramsReceived = {
 }
 ~~~
 {: #quic-udpdatagramsreceived-def title="QUICUDPDatagramsReceived definition"}
+
+If an event omits the `ecn` field, the ECN bits are the same as on the last
+`udp_datagrams_received` event.
 
 The `datagram_payload_checksums` field is described in {{packet-coalescing}}.
 
@@ -1290,6 +1224,36 @@ QUICDatagramDataMoved = {
 ~~~
 {: #quic-datagramdatamoved-def title="QUICDatagramDataMoved definition"}
 
+## datagram_dropped {#quic-datagramdropped}
+
+The `datagram_dropped` event indicates that QUIC DATAGRAM data (see
+{{!RFC9221}}) was discarded locally, before sending or after reception. It has
+Base importance level.
+
+The `direction` field identifies the sending or receiving side, and `trigger`
+indicates the reason for discarding the data. The `raw.length` field MUST count
+discarded payload bytes, excluding packet and frame headers.
+
+Received DATAGRAM data can be discarded while its packet is still acknowledged.
+For drops of entire QUIC packets, use `packet_dropped` ({{quic-packetdropped}}).
+
+~~~ cddl
+QUICDatagramDropped = {
+    ? direction: "sending" /
+                 "receiving"
+    ? raw: RawInfo
+    ? trigger:
+        ; insufficient space in a send or receive buffer
+        "buffer_full" /
+        ; datagram data exceeds the maximum payload size
+        "too_large" /
+        text
+
+    * $$quic-datagramdropped-extension
+}
+~~~
+{: #quic-datagramdropped-def title="QUICDatagramDropped definition"}
+
 ## connection_data_blocked_updated {#quic-connectiondatablockedupdated}
 
 The `connection_data_blocked_updated` event indicates that the QUIC connection
@@ -1306,6 +1270,8 @@ QUICConnectionDataBlockedUpdated = {
     new: $BlockedState
 
     ? reason: $BlockedReason
+
+    * $$quic-connectiondatablockedupdated-extension
 }
 
 $BlockedState /= "blocked" /
@@ -1335,6 +1301,8 @@ QUICStreamDataBlockedUpdated = {
     stream_id: uint64
 
     ? reason: $BlockedReason
+
+    * $$quic-streamdatablockedupdated-extension
 }
 ~~~
 {: #quic-streamdatablockedupdated-def title="QUICStreamDataBlockedUpdated definition"}
@@ -1350,6 +1318,8 @@ QUICDatagramDataBlockedUpdated = {
     new: $BlockedState
 
     ? reason: $BlockedReason
+
+    * $$quic-datagramdatablockedupdated-extension
 }
 ~~~
 {: #quic-datagramdatablockedupdated-def title="QUICDatagramDataBlockedUpdated definition"}
@@ -1648,17 +1618,13 @@ detection and recovery algorithms, can be added through
 ## congestion_state_updated {#quic-congestionstateupdated}
 
 The `congestion_state_updated` event indicates when the congestion controller
-enters a significant new state and changes its behaviour. It has Base importance
-level.
+enters a new state that changes its behavior. It has Base importance level.
 
-The values of the event's fields are intentionally unspecified here in order to
-support different Congestion Control algorithms, as these typically have
-different states and even different implementations of these states across
-stacks. For example, for the algorithm defined in the QUIC Recovery RFC
-("enhanced" New Reno), the following states are used: Slow Start, Congestion
-Avoidance, Application Limited and Recovery. Similarly, states can be triggered
-by a variety of events, including detection of Persistent Congestion or receipt
-of ECN markings.
+This document does not define values for the event's fields. Congestion
+control algorithms have different states and different causes for moving
+between them, and stacks can implement the same algorithm differently. For
+example, the NewReno controller in {{Section 7.3 of QUIC-RECOVERY}} has three
+states: slow start, recovery, and congestion avoidance.
 
 ~~~ cddl
 QUICCongestionStateUpdated = {
@@ -1671,18 +1637,15 @@ QUICCongestionStateUpdated = {
 ~~~
 {: #quic-congestionstateupdated-def title="QUICCongestionStateUpdated definition"}
 
-The `trigger` field SHOULD be logged if there are multiple ways in which a state
-change can occur but MAY be omitted if a given state can only be due to a single
-event occurring (for example Slow Start is often exited only when ssthresh is
-exceeded).
+The `trigger` field SHOULD be logged if a state change can have more than one
+cause. For example, NewReno enters recovery when it detects packet loss or
+when the ECN-CE count increases, so the `trigger` field shows which of the two
+caused the change.
 
 ## packet_lost {#quic-packetlost}
 
-The `packet_lost` event is emitted when a packet is deemed lost by loss
-detection. It has Core importance level.
-
-It is RECOMMENDED to populate the optional `trigger` field in order to help
-disambiguate among the various possible causes of a loss declaration.
+The `packet_lost` event is emitted when loss detection declares a packet lost.
+It has Core importance level.
 
 ~~~ cddl
 QUICPacketLost = {
@@ -1690,15 +1653,12 @@ QUICPacketLost = {
     ; should include at least the packet_type and packet_number
     ? header: PacketHeader
 
-    ; not all implementations will keep track of full
-    ; packets, so these are optional
     ? frames: [* $QuicFrame]
-    ? is_mtu_probe_packet: bool .default false
+    ? is_mtu_probe_packet: bool
     ? tuple: TupleID
     ? trigger:
         "reordering_threshold" /
         "time_threshold" /
-        ; RFC 9002 Section 6.2.4 paragraph 6, MAY
         "pto_expired"
 
     * $$quic-packetlost-extension
@@ -1706,28 +1666,51 @@ QUICPacketLost = {
 ~~~
 {: #quic-packetlost-def title="QUICPacketLost definition"}
 
+The `frames` field lists the frames that the lost packet carried. It is
+optional, because not all implementations keep sent packets in full. The data
+that is then marked for retransmission can be logged with the
+`marked_for_retransmit` event ({{quic-markedforretransmit}}).
+
+The `is_mtu_probe_packet` field marks a packet that was sent as a Path MTU
+probe. The loss of such a packet is not a reliable sign of congestion; see
+{{Section 14.4 of QUIC-TRANSPORT}}. It defaults to false.
+
+The `trigger` field SHOULD be logged. Its value shows how loss detection
+declared the packet lost:
+
+- `reordering_threshold`: the packet threshold was exceeded; see {{Section
+  6.1.1 of QUIC-RECOVERY}}.
+- `time_threshold`: the time threshold was exceeded; see {{Section 6.1.2 of
+  QUIC-RECOVERY}}.
+- `pto_expired`: the probe timeout expired, and the sender declared the packet
+  lost instead of sending a probe; see {{Section 6.2.4 of QUIC-RECOVERY}}.
+
 ## marked_for_retransmit {#quic-markedforretransmit}
 
 The `marked_for_retransmit` event indicates which data was marked for
-retransmission upon detection of packet loss (see `packet_lost`). It has Extra
-importance level.
+retransmission after packet loss was detected. It has Extra importance level.
 
-Similar to the reasoning for the `frames_sent` and `frames_parsed` events,
-in order to keep the amount of different events low, this signal is grouped into
-in a single event based on existing QUIC frame definitions for all types of
-retransmittable data.
+This single event covers all types of retransmittable data, which it logs using
+the existing QUIC frame definitions.
 
-Implementations retransmitting full packets or frames directly can just log the
-constituent frames of the lost packet here (or do away with this event and use the
-contents of the `packet_lost` event instead). Conversely, implementations that have
-more complex logic (e.g., marking ranges in a stream's data buffer as in-flight),
-or that do not track sent frames in full (e.g., only stream offset + length), can
-translate their internal behaviour into the appropriate frame instance here even
-if that frame was never or will never be put on the wire.
+A `packet_lost` event ({{quic-packetlost}}) records that a packet was declared
+lost, and can list the frames it carried. A `marked_for_retransmit` event
+records what the implementation then marks for retransmission. The two can
+differ, because not every frame is retransmitted (ACK and PADDING frames never
+are), and retransmitted data need not be sent in the same frames; see
+{{Section 13.3 of QUIC-TRANSPORT}}.
 
-Much of this data can be inferred if implementations log `packet_sent` events
-(e.g., looking at overlapping stream data offsets and length, one can determine
-when data was retransmitted).
+An implementation that retransmits the frames of a lost packet unchanged can
+log them here, or skip this event and use the frames in the `packet_lost` event
+instead. An implementation with more complex logic, such as one that marks
+ranges of a stream's send buffer as in flight, or one that does not keep sent
+frames in full, can log frames that describe the data it marked for
+retransmission. These frames need not match any frame that was sent or will be
+sent.
+
+If an implementation logs `packet_sent` events, tools can infer much of this
+data from them. For example, overlapping stream offsets and lengths show when
+data was retransmitted.
 
 ~~~ cddl
 QUICMarkedForRetransmit = {
@@ -1748,6 +1731,7 @@ level.
 QUICECNStateUpdated = {
    ? old: ECNState
     new: ECNState
+    ? trigger: text
 
     * $$quic-ecnstateupdated-extension
 }
@@ -1764,6 +1748,9 @@ ECNState =
   "capable"
 ~~~
 {: #quic-ecnstateupdated-def title="QUICECNStateUpdated definition"}
+
+The `trigger` field can be used to log why the state changed, for example which
+ECN validation check in {{Section 13.4.2 of QUIC-TRANSPORT}} failed.
 
 
 # QUIC Data Type Definitions {#quic-data-types}
@@ -1790,19 +1777,21 @@ Initiator = "local" /
 ~~~
 {: #initiator-def title="Initiator definition"}
 
-## IPAddress
+## IPAddressPort
 
 ~~~ cddl
-; an IPAddress can either be a "human readable" form
+; an IP address can either be a "human readable" form
 ; (e.g., "127.0.0.1" for v4 or
 ; "2001:0db8:85a3:0000:0000:8a2e:0370:7334" for v6) or
 ; use a raw byte-form (as the string forms can be ambiguous).
-; Additionally, a hash-based or redacted representation
-; can be used if needed for privacy or security reasons.
-IPAddress = text /
-            hexstring
+; Additionally, the IP address and port pair can be logged as an
+; application-defined redacted string for privacy or security reasons.
+IPAddressPort = {
+    ip: text / hexstring
+    port: uint16
+} / text
 ~~~
-{: #ipaddress-def title="IPAddress definition"}
+{: #ipaddressport-def title="IPAddressPort definition"}
 
 ## TupleEndpointInfo
 
@@ -1816,10 +1805,8 @@ TupleEndpointInfo instances, one for each half of the tuple.
 
 ~~~ cddl
 TupleEndpointInfo = {
-    ? ip_v4: IPAddress
-    ? port_v4: uint16
-    ? ip_v6: IPAddress
-    ? port_v6: uint16
+    ? address_v4: IPAddressPort
+    ? address_v6: IPAddressPort
 
     ; Even though usually only a single ConnectionID
     ; is associated with a given tuple/path at a time,
@@ -1903,8 +1890,6 @@ PacketHeader = {
     ? token: Token
 
     ; only if present in the header.
-    ; if correctly using connection_id_updated events,
-    ; dcid can be skipped for 1RTT packets
     ? version: QuicVersion
     ? scil: uint8
     ? dcil: uint8
@@ -1925,7 +1910,7 @@ Token = {
     ; decoded fields included in the token
     ; (typically: peer's IP address, creation time)
     ? details: {
-      * text => any
+      * identifier => any
     }
     ? raw: RawInfo
 
@@ -1947,7 +1932,8 @@ field can log that metadata.
 ## StatelessResetToken
 
 ~~~ cddl
-StatelessResetToken = hexstring .size 16
+; always 16 bytes
+StatelessResetToken = hexstring
 ~~~
 {: #stateless-reset-token-def title="StatelessResetToken definition"}
 
@@ -1985,7 +1971,7 @@ point. It can be extended to support additional QUIC frame types.
 ~~~~~~
 ; The QuicFrame is any key-value map (e.g., JSON object)
 $QuicFrame /= {
-    * text => any
+    * identifier => any
 }
 ~~~~~~
 {: #quicframe-def title="QuicFrame type socket definition"}
@@ -2186,12 +2172,14 @@ If the STREAM frame contains a length field, it MUST be logged in the qlog
 `raw.length` field. If it does not, the implementation MAY calculate the actual
 frame byte length itself and log that in `raw.length` if necessary.
 
+The `offset` field defaults to 0, and the `fin` field defaults to false.
+
 ~~~ cddl
 StreamFrame = {
     frame_type: "stream"
     stream_id: uint64
-    ? offset: uint64 .default 0
-    ? fin: bool .default false
+    ? offset: uint64
+    ? fin: bool
     ? raw: RawInfo
 }
 ~~~
@@ -2302,7 +2290,7 @@ RetireConnectionIDFrame = {
 PathChallengeFrame = {
   frame_type: "path_challenge"
 
-  ; always 64 bits
+  ; always 8 bytes
   ? data: hexstring
   ? raw: RawInfo
 }
@@ -2315,7 +2303,7 @@ PathChallengeFrame = {
 PathResponseFrame = {
   frame_type: "path_response"
 
-  ; always 64 bits
+  ; always 8 bytes
   ? data: hexstring
   ? raw: RawInfo
 }
@@ -2497,13 +2485,11 @@ Event Types:
 : server_listening,
   connection_started,
   connection_closed,
-  connection_id_updated,
   spin_bit_updated,
   connection_state_updated,
   tuple_assigned,
   mtu_updated,
   version_information,
-  alpn_information,
   parameters_set,
   parameters_restored,
   packet_sent,
@@ -2519,6 +2505,7 @@ Event Types:
   frames_parsed,
   stream_data_moved,
   datagram_data_moved,
+  datagram_dropped,
   connection_data_blocked_updated,
   stream_data_blocked_updated,
   datagram_data_blocked_updated,
@@ -2554,6 +2541,11 @@ Oku, and Jonathan Lennox for their feedback and suggestions.
 
 # Change Log
 {:numbered="false" removeinrfc="true"}
+
+## Since draft-ietf-qlog-quic-events-13:
+{:numbered="false"}
+
+* Added datagram_dropped (#550)
 
 ## Since draft-ietf-qlog-quic-events-12:
 {:numbered="false"}
