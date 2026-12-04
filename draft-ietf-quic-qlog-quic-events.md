@@ -1765,10 +1765,46 @@ ECN validation check in {{Section 13.4.2 of QUIC-TRANSPORT}} failed.
 
 ## QuicVersion
 
+A QuicVersion holds the 32-bit version number from the wire in `value`, and a
+label for that version in `name`.
+
 ~~~ cddl
-QuicVersion = hexstring
+QuicVersion = {
+    ? value: hexstring
+    ? name: QuicVersionName
+}
+
+QuicVersionName = $QuicVersionName / text
+
+; 0x00000000, see RFC 8999
+$QuicVersionName /= "version_negotiation" /
+                    ; 0x00000001, see RFC 9000
+                    "v1" /
+                    ; 0x6b3343cf, see RFC 9369
+                    "v2" /
+                    ; 0x?a?a?a?a, see RFC 9000
+                    "reserved"
 ~~~
 {: #quicversion-def title="QuicVersion definition"}
+
+The value 0x00000000 is reserved for Version Negotiation; see {{Section 6 of
+?QUIC-INVARIANTS=RFC8999}}. The value 0x6b3343cf is QUIC version 2; see
+{{Section 3.1 of ?QUIC-V2=RFC9369}}. Versions that follow the pattern
+0x?a?a?a?a are reserved to exercise version negotiation; see {{Section 15 of
+QUIC-TRANSPORT}}.
+
+For example, a QUIC version 2 packet header logs its version as follows:
+
+~~~
+"version": {
+  "value": "6b3343cf",
+  "name": "v2"
+}
+~~~
+{: #quicversion-ex title="QuicVersion example"}
+
+Event schemas can add version labels by extending the `$QuicVersionName`
+socket; see {{Section 9.2 of QLOG-MAIN}}.
 
 ## ConnectionID
 
