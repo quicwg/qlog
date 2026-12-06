@@ -1563,14 +1563,25 @@ QUICRecoveryParametersSet = {
     ; as PTO multiplier
     ? persistent_congestion_threshold: uint16
 
+    ; qlog defined
+    ? congestion_controller: text
+    ? congestion_controller_parameters: {* identifier => any}
+
     * $$quic-recoveryparametersset-extension
 }
 ~~~
 {: #quic-recoveryparametersset-def title="QUICRecoveryParametersSet definition"}
 
+The `congestion_controller` field contains the name of the congestion control
+algorithm, for example "newreno" for the algorithm in {{Section 7 of
+QUIC-RECOVERY}}. This document does not define values for this field.
+
 Parameters that this document does not define, such as those of other loss
 detection and recovery algorithms, can be added through
-`$$quic-recoveryparametersset-extension`.
+`$$quic-recoveryparametersset-extension`. Parameters of the congestion
+controller that have no field of their own can be logged in
+`congestion_controller_parameters`. Tools can display them together with
+`congestion_controller` without knowing what they mean.
 
 ## recovery_metrics_updated {#quic-recoverymetricsupdated}
 
