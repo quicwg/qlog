@@ -5,12 +5,12 @@
 QUIC                                                             R. Marx
 Internet-Draft                                                    Akamai
 Intended status: Standards Track                            L. Niccolini
-Expires: 6 June 2027                                                Meta
+Expires: 9 June 2027                                                Meta
                                                               M. Seemann
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                         3 December 2026
+                                                         6 December 2026
 
 
                     QUIC event definitions for qlog
@@ -46,7 +46,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 June 2027.
+   This Internet-Draft will expire on 9 June 2027.
 
 Copyright Notice
 
@@ -157,7 +157,9 @@ Table of Contents
    9.  Handling Packet Coalescing
    10. Security and Privacy Considerations
    11. IANA Considerations
-   12. Normative References
+   12. References
+     12.1.  Normative References
+     12.2.  Informative References
    Acknowledgements
    Change Log
      Since draft-ietf-qlog-quic-events-13:
@@ -480,7 +482,7 @@ Table of Contents
                  Figure 3: QUICConnectionStarted definition
 
    Some QUIC stacks do not handle sockets directly, so they cannot log
-   IP addresses or ports.  All fields of TupleEndpointInfo (Figure 43)
+   IP addresses or ports.  All fields of TupleEndpointInfo (Figure 44)
    are optional, so such a stack can log local and remote with only the
    fields it knows, such as connection_ids.
 
@@ -1962,22 +1964,58 @@ Table of Contents
 
 8.1.  QuicVersion
 
-   QuicVersion = hexstring
+   A QuicVersion holds the 32-bit version number from the wire in value,
+   and a label for that version in name.
+
+   QuicVersion = {
+       ? value: hexstring
+       ? name: QuicVersionName
+   }
+
+   QuicVersionName = $QuicVersionName / text
+
+   ; 0x00000000, see RFC 8999
+   $QuicVersionName /= "version_negotiation" /
+                       ; 0x00000001, see RFC 9000
+                       "v1" /
+                       ; 0x6b3343cf, see RFC 9369
+                       "v2" /
+                       ; 0x?a?a?a?a, see RFC 9000
+                       "reserved"
 
                      Figure 39: QuicVersion definition
+
+   The value 0x00000000 is reserved for Version Negotiation; see
+   Section 6 of [QUIC-INVARIANTS].  The value 0x6b3343cf is QUIC version
+   2; see Section 3.1 of [QUIC-V2].  Versions that follow the pattern
+   0x?a?a?a?a are reserved to exercise version negotiation; see
+   Section 15 of [QUIC-TRANSPORT].
+
+   For example, a QUIC version 2 packet header logs its version as
+   follows:
+
+   "version": {
+     "value": "6b3343cf",
+     "name": "v2"
+   }
+
+                       Figure 40: QuicVersion example
+
+   Event schemas can add version labels by extending the
+   $QuicVersionName socket; see Section 9.2 of [QLOG-MAIN].
 
 8.2.  ConnectionID
 
    ConnectionID = hexstring
 
-                     Figure 40: ConnectionID definition
+                     Figure 41: ConnectionID definition
 
 8.3.  Initiator
 
    Initiator = "local" /
                "remote"
 
-                      Figure 41: Initiator definition
+                      Figure 42: Initiator definition
 
 8.4.  IPAddressPort
 
@@ -1992,7 +2030,7 @@ Table of Contents
        port: uint16
    } / text
 
-                    Figure 42: IPAddressPort definition
+                    Figure 43: IPAddressPort definition
 
 8.5.  TupleEndpointInfo
 
@@ -2017,7 +2055,7 @@ Table of Contents
        * $$quic-tupleendpointinfo-extension
    }
 
-                  Figure 43: TupleEndpointInfo definition
+                  Figure 44: TupleEndpointInfo definition
 
 8.6.  PacketType
 
@@ -2030,7 +2068,7 @@ Table of Contents
                    "stateless_reset" /
                    "unknown"
 
-                      Figure 44: PacketType definition
+                      Figure 45: PacketType definition
 
 8.7.  PacketNumberSpace
 
@@ -2038,7 +2076,7 @@ Table of Contents
                          "handshake" /
                          "application_data"
 
-                  Figure 45: PacketNumberSpace definition
+                  Figure 46: PacketNumberSpace definition
 
 8.8.  PacketHeader
 
@@ -2079,7 +2117,7 @@ Table of Contents
        * $$quic-packetheader-extension
    }
 
-                     Figure 46: PacketHeader definition
+                     Figure 47: PacketHeader definition
 
    The spin_bit, key_phase, and key_phase_bit fields are logged only for
    1-RTT packets.
@@ -2113,7 +2151,7 @@ Table of Contents
    $TokenType /= "retry" /
                  "resumption"
 
-                        Figure 47: Token definition
+                        Figure 48: Token definition
 
    The token carried in an Initial packet is either a token from a Retry
    packet, or one that the server provided earlier in a NEW_TOKEN frame,
@@ -2127,7 +2165,7 @@ Table of Contents
    ; always 16 bytes
    StatelessResetToken = hexstring
 
-                 Figure 48: StatelessResetToken definition
+                 Figure 49: StatelessResetToken definition
 
    The stateless reset token is defined in Section 10.3 of
    [QUIC-TRANSPORT].
@@ -2143,7 +2181,7 @@ Table of Contents
                "server_1rtt_secret" /
                "client_1rtt_secret"
 
-                       Figure 49: KeyType definition
+                       Figure 50: KeyType definition
 
 8.12.  ECN
 
@@ -2152,7 +2190,7 @@ Table of Contents
 
    ECN = "Not-ECT" / "ECT(1)" / "ECT(0)" / "CE"
 
-                         Figure 50: ECN definition
+                         Figure 51: ECN definition
 
 8.13.  QUIC Frames
 
@@ -2188,7 +2226,7 @@ Table of Contents
 
    $QuicFrame /= QuicBaseFrames
 
-                    Figure 51: QuicBaseFrames definition
+                    Figure 52: QuicBaseFrames definition
 
 8.13.1.  PaddingFrame
 
@@ -2205,7 +2243,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                     Figure 52: PaddingFrame definition
+                     Figure 53: PaddingFrame definition
 
 8.13.2.  PingFrame
 
@@ -2214,7 +2252,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                      Figure 53: PingFrame definition
+                      Figure 54: PingFrame definition
 
 8.13.3.  AckFrame
 
@@ -2242,7 +2280,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                       Figure 54: AckFrame definition
+                       Figure 55: AckFrame definition
 
    The ranges in acked_ranges do not have to be in order; for example,
    [[5,9],[1,4]] is valid.
@@ -2269,7 +2307,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                   Figure 55: ResetStreamFrame definition
+                   Figure 56: ResetStreamFrame definition
 
 8.13.5.  ResetStreamAtFrame
 
@@ -2296,7 +2334,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                  Figure 56: ResetStreamAtFrame definition
+                  Figure 57: ResetStreamAtFrame definition
 
 8.13.6.  StopSendingFrame
 
@@ -2314,7 +2352,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                   Figure 57: StopSendingFrame definition
+                   Figure 58: StopSendingFrame definition
 
 8.13.7.  CryptoFrame
 
@@ -2328,7 +2366,7 @@ Table of Contents
        raw: RawInfo
    }
 
-                     Figure 58: CryptoFrame definition
+                     Figure 59: CryptoFrame definition
 
 8.13.8.  NewTokenFrame
 
@@ -2338,7 +2376,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                    Figure 59: NewTokenFrame definition
+                    Figure 60: NewTokenFrame definition
 
 8.13.9.  StreamFrame
 
@@ -2357,7 +2395,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                     Figure 60: StreamFrame definition
+                     Figure 61: StreamFrame definition
 
 8.13.10.  MaxDataFrame
 
@@ -2367,7 +2405,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                     Figure 61: MaxDataFrame definition
+                     Figure 62: MaxDataFrame definition
 
 8.13.11.  MaxStreamDataFrame
 
@@ -2378,7 +2416,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 62: MaxStreamDataFrame definition
+                  Figure 63: MaxStreamDataFrame definition
 
 8.13.12.  MaxStreamsFrame
 
@@ -2389,7 +2427,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                   Figure 63: MaxStreamsFrame definition
+                   Figure 64: MaxStreamsFrame definition
 
 8.13.13.  DataBlockedFrame
 
@@ -2399,7 +2437,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                   Figure 64: DataBlockedFrame definition
+                   Figure 65: DataBlockedFrame definition
 
 8.13.14.  StreamDataBlockedFrame
 
@@ -2410,7 +2448,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                Figure 65: StreamDataBlockedFrame definition
+                Figure 66: StreamDataBlockedFrame definition
 
 8.13.15.  StreamsBlockedFrame
 
@@ -2421,7 +2459,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                 Figure 66: StreamsBlockedFrame definition
+                 Figure 67: StreamsBlockedFrame definition
 
 8.13.16.  NewConnectionIDFrame
 
@@ -2438,7 +2476,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                 Figure 67: NewConnectionIDFrame definition
+                 Figure 68: NewConnectionIDFrame definition
 
 8.13.17.  RetireConnectionIDFrame
 
@@ -2448,7 +2486,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-               Figure 68: RetireConnectionIDFrame definition
+               Figure 69: RetireConnectionIDFrame definition
 
 8.13.18.  PathChallengeFrame
 
@@ -2460,7 +2498,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 69: PathChallengeFrame definition
+                  Figure 70: PathChallengeFrame definition
 
 8.13.19.  PathResponseFrame
 
@@ -2472,7 +2510,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 70: PathResponseFrame definition
+                  Figure 71: PathResponseFrame definition
 
 8.13.20.  ConnectionCloseFrame
 
@@ -2513,7 +2551,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                 Figure 71: ConnectionCloseFrame definition
+                 Figure 72: ConnectionCloseFrame definition
 
 8.13.21.  HandshakeDoneFrame
 
@@ -2522,7 +2560,7 @@ Table of Contents
      ? raw: RawInfo
    }
 
-                  Figure 72: HandshakeDoneFrame definition
+                  Figure 73: HandshakeDoneFrame definition
 
 8.13.22.  UnknownFrame
 
@@ -2535,7 +2573,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                     Figure 73: UnknownFrame definition
+                     Figure 74: UnknownFrame definition
 
 8.13.23.  DatagramFrame
 
@@ -2551,7 +2589,7 @@ Table of Contents
        ? raw: RawInfo
    }
 
-                    Figure 74: DatagramFrame definition
+                    Figure 75: DatagramFrame definition
 
 8.14.  TransportError
 
@@ -2580,7 +2618,7 @@ Table of Contents
                     ; there is no value to reflect CRYPTO_ERROR
                     ; use the CryptoError type instead
 
-                    Figure 75: TransportError definition
+                    Figure 76: TransportError definition
 
 8.15.  ApplicationError
 
@@ -2591,7 +2629,7 @@ Table of Contents
 
    $ApplicationError /= "unknown"
 
-                   Figure 76: ApplicationError definition
+                   Figure 77: ApplicationError definition
 
    Event schemas for application protocols MUST add their error strings
    by extending the $ApplicationError socket; see Section 9.2 of
@@ -2612,7 +2650,7 @@ Table of Contents
    ; all strings from "crypto_error_0x100" to "crypto_error_0x1ff"
    CryptoError = text .regexp "crypto_error_0x1[0-9a-f][0-9a-f]"
 
-                     Figure 77: CryptoError definition
+                     Figure 78: CryptoError definition
 
 9.  Handling Packet Coalescing
 
@@ -2661,7 +2699,9 @@ Table of Contents
 
    Reference:  This document
 
-12.  Normative References
+12.  References
+
+12.1.  Normative References
 
    [CDDL]     Birkholz, H., Vigano, C., and C. Bormann, "Concise Data
               Definition Language (CDDL): A Notational Convention to
@@ -2727,6 +2767,17 @@ Table of Contents
    [RFC9868]  Touch, J. and C. Heard, Ed., "Transport Options for UDP",
               RFC 9868, DOI 10.17487/RFC9868, October 2025,
               <https://www.rfc-editor.org/rfc/rfc9868>.
+
+12.2.  Informative References
+
+   [QUIC-INVARIANTS]
+              Thomson, M., "Version-Independent Properties of QUIC",
+              RFC 8999, DOI 10.17487/RFC8999, May 2021,
+              <https://www.rfc-editor.org/rfc/rfc8999>.
+
+   [QUIC-V2]  Duke, M., "QUIC Version 2", RFC 9369,
+              DOI 10.17487/RFC9369, May 2023,
+              <https://www.rfc-editor.org/rfc/rfc9369>.
 
 Acknowledgements
 
