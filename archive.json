@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-03T23:16:55.276091+00:00",
+  "timestamp": "2026-12-06T05:22:36.510640+00:00",
   "repo": "quicwg/qlog",
   "labels": [
     {
@@ -11390,6 +11390,38 @@
       "body": "This issue was drafted with AI assistance; I reviewed and edited it.\n\nquic-events Section 1.2 says how RawInfo lengths work for \"Protected QUIC packets (Initial, 0-RTT, Handshake, and 1-RTT)\", and #669 adds that the Retry Integrity Tag is a trailer. Nothing says what the payload is for the three packet types without packet protection, so `raw.payload_length` is undefined for them. After the long header fields, a Retry packet carries a Retry Token and the tag (RFC 9000 Section 17.2.5), and a Version Negotiation packet carries a list of Supported Versions (RFC 9000 Section 17.2.1). A Stateless Reset is Unpredictable Bits followed by a 16-byte Stateless Reset Token (RFC 9000 Section 10.3).\n\nProposal: add one sentence per packet type to Section 1.2. A Retry packet has no payload: the Retry Token is part of its header, where PacketHeader already logs it in `token`, and the tag is a trailer. For Version Negotiation, the Supported Versions list is the payload, with no trailer. For Stateless Reset, the Unpredictable Bits, including the first byte, are the payload and the Stateless Reset Token is a trailer, so `raw.payload_length` is `raw.length` minus 16.",
       "createdAt": "2026-12-03T13:19:04Z",
       "updatedAt": "2026-12-03T13:19:04Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 673,
+      "id": "I_kwDOCrLn6M8AAAABlMlOlQ",
+      "title": "don't log version_information on a server that sends a Version Negotiation packet",
+      "url": "https://github.com/quicwg/qlog/issues/673",
+      "state": "OPEN",
+      "author": "marten-seemann",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "A server that doesn't support the client's version logs `version_information` with `server_versions` and `client_versions`, and then `packet_sent` for the Version Negotiation packet, whose `supported_versions` repeat `server_versions`. The server hasn't created a connection at that point, and since packet types are version-specific, it can't even tell that it received an Initial.\n\nI suggest limiting the server's `version_information` to connections it accepts, with `server_versions` and `chosen_version`. The version the client attempted is then not logged; a server that wants it could log the packet that triggered the Version Negotiation.\n",
+      "createdAt": "2026-12-04T11:36:10Z",
+      "updatedAt": "2026-12-04T11:36:10Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 675,
+      "id": "I_kwDOCrLn6M8AAAABlpInjA",
+      "title": "no standard way to log the congestion controller and its parameters",
+      "url": "https://github.com/quicwg/qlog/issues/675",
+      "state": "OPEN",
+      "author": "marten-seemann",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "`recovery_parameters_set` doesn't say which congestion controller a connection uses, or which parameters it runs with, for example a different initial congestion window. Implementations can only log this in custom fields, which every implementation defines differently, so tools can't use them.\n\n#377 proposed adding the name, and was closed in favor of custom fields.\n\nI'd suggest adding two fields to `recovery_parameters_set`:\n\n```cddl\n? congestion_controller: text\n? congestion_controller_parameters: {* identifier => any}\n```\n\nThe name would be free text, like the states in `congestion_state_updated`, so qlog doesn't need to define anything per algorithm. Tools can't interpret the parameters, but they can still display them.\n",
+      "createdAt": "2026-12-06T02:45:00Z",
+      "updatedAt": "2026-12-06T02:45:00Z",
       "closedAt": null,
       "comments": []
     }
@@ -35766,7 +35798,7 @@
       "labels": [],
       "body": "This PR was drafted with AI assistance; I reviewed and edited it.\n\nImplements the proposal in https://github.com/quicwg/qlog/issues/636#issuecomment-6859367707: QuicVersion becomes a map of the wire `value` and an optional `name` from a `$QuicVersionName` socket. Alternative to #637.",
       "createdAt": "2026-12-03T09:55:12Z",
-      "updatedAt": "2026-12-03T09:55:12Z",
+      "updatedAt": "2026-12-04T08:53:55Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "a0a2c626e4b15b44d57a13bd16b95037e03d55f2",
@@ -35778,7 +35810,21 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOCrLn6M8AAAABcLhp2w",
+          "commit": {
+            "abbreviatedOid": "ecd0e79"
+          },
+          "author": "marten-seemann",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-04T08:53:54Z",
+          "updatedAt": "2026-12-04T08:53:54Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 667,
@@ -35939,6 +35985,58 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 674,
+      "id": "PR_kwDOCrLn6M8AAAABUIRhQw",
+      "title": "Don't log version_information on a server that sends Version Negotiation",
+      "url": "https://github.com/quicwg/qlog/pull/674",
+      "state": "OPEN",
+      "author": "marten-seemann",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes #673.",
+      "createdAt": "2026-12-04T11:45:14Z",
+      "updatedAt": "2026-12-04T11:45:15Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "aa417636c663a3d6394157e0b27e6ba07c098245",
+      "headRepository": "marten-seemann/internet-drafts",
+      "headRefName": "server-version-negotiation-version-information",
+      "headRefOid": "99c98fe859b81b3d4ae2cfdcc54546354f598c84",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 676,
+      "id": "PR_kwDOCrLn6M8AAAABUgGQLg",
+      "title": "add congestion controller name and parameters to recovery_parameters_set",
+      "url": "https://github.com/quicwg/qlog/pull/676",
+      "state": "OPEN",
+      "author": "marten-seemann",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes #675.",
+      "createdAt": "2026-12-06T02:55:05Z",
+      "updatedAt": "2026-12-06T02:55:05Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "aa417636c663a3d6394157e0b27e6ba07c098245",
+      "headRepository": "marten-seemann/internet-drafts",
+      "headRefName": "congestion-controller",
+      "headRefOid": "82eb296a2586c9a19dde9d7c379305da944dafd5",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
