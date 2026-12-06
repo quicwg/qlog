@@ -134,6 +134,9 @@ This document uses the following from {{QLOG-MAIN}}: the event namespace and
 event type concepts; the name, data, group_id, and time-related fields; and the
 RawInfo type.
 
+Unless otherwise stated, a protocol codepoint value ({{Section 9.4 of
+QLOG-MAIN}}) is logged without variable-length integer encoding.
+
 Events are defined with an importance level as described in {{Section 9.3 of
 QLOG-MAIN}}.
 
@@ -291,10 +294,10 @@ Server bidirectional streams have no defined use, although extensions could
 change that.
 
 Unidirectional streams in either direction begin with a variable-length
-integer type. If the type has no known string, `stream_type` can be "unknown";
-for a reserved type ({{Section 6.2.3 of RFC9114}}), it can be "reserved". In
-both cases, `stream_type_bytes` then holds the numerical value without
-variable-length integer encoding.
+integer type. If the logger does not recognize the type, `stream_type` can be
+"unknown"; for a reserved type ({{Section 6.2.3 of RFC9114}}), it can be
+"reserved". In both cases, `stream_type_bytes` then holds the numerical value;
+see {{Section 9.4 of QLOG-MAIN}}.
 
 The generic `$HTTP3StreamType` is defined here as a CDDL "type socket" extension
 point. It can be extended to support additional HTTP/3 stream types.
@@ -609,9 +612,9 @@ field, which corresponds to Setting Name as defined (or as would be defined if
 registered) in the "HTTP/3 Settings" registry maintained at
 <https://www.iana.org/assignments/http3-parameters>.
 
-If a setting has no known name, `name` can be "unknown"; for a reserved
-setting, it can be "reserved". In both cases, `name_bytes` then holds the
-numerical value without variable-length integer encoding.
+If the logger does not recognize a setting, `name` can be "unknown"; for a
+reserved setting, it can be "reserved". In both cases, `name_bytes` then holds
+the numerical value; see {{Section 9.4 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTP3SettingsFrame = {
@@ -676,8 +679,7 @@ HTTP3MaxPushIDFrame = {
 
 ### HTTP3ReservedFrame
 
-The `frame_type_bytes` field holds the numerical value of the frame type
-without variable-length integer encoding.
+The `frame_type_bytes` field holds the numerical value of the frame type.
 
 ~~~ cddl
 HTTP3ReservedFrame = {
@@ -690,8 +692,7 @@ HTTP3ReservedFrame = {
 
 ### HTTP3UnknownFrame
 
-The `frame_type_bytes` field holds the numerical value of the frame type
-without variable-length integer encoding.
+The `frame_type_bytes` field holds the numerical value of the frame type.
 
 ~~~ cddl
 HTTP3UnknownFrame = {
@@ -898,8 +899,7 @@ HTTPCapsuleDatagram = {
 
 ### HTTPCapsuleUnknown
 
-The `capsule_type_value` field holds the numerical value of the capsule type
-without variable-length integer encoding.
+The `capsule_type_value` field holds the numerical value of the capsule type.
 
 ~~~ cddl
 HTTPCapsuleUnknown = {

@@ -130,6 +130,9 @@ This document uses the following from {{QLOG-MAIN}}: the event namespace and
 event type concepts; the name, data, group_id, and time-related fields; and the
 TupleID and RawInfo types.
 
+Unless otherwise stated, a protocol codepoint value ({{Section 9.4 of
+QLOG-MAIN}}) is logged without variable-length integer encoding.
+
 Events are defined with an importance level as described in {{Section 9.3 of
 QLOG-MAIN}}.
 
@@ -346,9 +349,9 @@ might or might not map to these codes. So this event can carry two levels of
 error: `connection_error` or `application_error` for the QUIC error, and
 `internal_code` for a more specific internal error.
 
-If an error code has no known string, `connection_error` or `application_error`
-can be "unknown", and `error_code` then holds the numerical value without
-variable-length integer encoding.
+If the logger does not recognize an error code, `connection_error` or
+`application_error` can be "unknown", and `error_code` then holds the numerical
+value; see {{Section 9.4 of QLOG-MAIN}}.
 
 ~~~ cddl
 QUICConnectionClosed = {
@@ -1893,9 +1896,9 @@ $PacketNumberSpace /= "initial" /
 
 ## PacketHeader
 
-If a packet type has no known `$PacketType` string, `packet_type` can be
-"unknown", and `packet_type_bytes` then holds the numerical value without
-variable-length integer encoding.
+If the logger does not recognize a packet type, `packet_type` can be
+"unknown", and `packet_type_bytes` then holds the numerical value; see
+{{Section 9.4 of QLOG-MAIN}}.
 
 PacketHeader omits the fixed bit and the reserved bits because QUIC version 1
 gives them fixed values; see {{Section 17 of QUIC-TRANSPORT}}. Their values can
@@ -2109,9 +2112,9 @@ instead, and tools MUST handle both forms.
 
 ### ResetStreamFrame
 
-If an error code has no known ApplicationError string, `error` can be
-"unknown", and `error_code` then holds the numerical value without
-variable-length integer encoding.
+If the logger does not recognize an application error code, `error` can be
+"unknown", and `error_code` then holds the numerical value; see {{Section 9.4
+of QLOG-MAIN}}.
 
 ~~~ cddl
 ResetStreamFrame = {
@@ -2132,9 +2135,9 @@ ResetStreamFrame = {
 
 The RESET_STREAM_AT frame is defined in {{Section 4 of RESET-STREAM-AT}}.
 
-If an error code has no known ApplicationError string, `error` can be
-"unknown", and `error_code` then holds the numerical value without
-variable-length integer encoding.
+If the logger does not recognize an application error code, `error` can be
+"unknown", and `error_code` then holds the numerical value; see {{Section 9.4
+of QLOG-MAIN}}.
 
 ~~~ cddl
 ResetStreamAtFrame = {
@@ -2158,9 +2161,9 @@ ResetStreamAtFrame = {
 
 ### StopSendingFrame
 
-If an error code has no known ApplicationError string, `error` can be
-"unknown", and `error_code` then holds the numerical value without
-variable-length integer encoding.
+If the logger does not recognize an application error code, `error` can be
+"unknown", and `error_code` then holds the numerical value; see {{Section 9.4
+of QLOG-MAIN}}.
 
 ~~~ cddl
 StopSendingFrame = {
@@ -2347,15 +2350,13 @@ PathResponseFrame = {
 
 ### ConnectionCloseFrame
 
-If an error code has no known string, `error` can be "unknown", and
-`error_code` then holds the numerical value without variable-length integer
-encoding.
+If the logger does not recognize an error code, `error` can be "unknown", and
+`error_code` then holds the numerical value; see {{Section 9.4 of QLOG-MAIN}}.
 
 The `trigger_frame_type` field logs the Frame Type field, which only the
 transport variant of CONNECTION_CLOSE (type 0x1c) carries; see {{Section 19.19
 of QUIC-TRANSPORT}}. A known frame type is logged as its frame type string,
-such as "stream". An unknown frame type is logged as the numerical value
-without variable-length integer encoding.
+such as "stream". An unknown frame type is logged as the numerical value.
 
 The reason phrase in a CONNECTION_CLOSE frame is a byte sequence, which RFC
 9000 recommends be UTF-8; see {{Section 19.19 of QUIC-TRANSPORT}}. The `reason`
@@ -2397,8 +2398,7 @@ HandshakeDoneFrame = {
 
 ### UnknownFrame
 
-The `frame_type_bytes` field holds the numerical value of the frame type
-without variable-length integer encoding.
+The `frame_type_bytes` field holds the numerical value of the frame type.
 
 ~~~ cddl
 UnknownFrame = {
