@@ -2606,8 +2606,10 @@ QUICPacketSent = {
 </div>
 <p id="section-5.4-3">The encryption level and packet number space are not logged explicitly,
 because <code>header.packet_type</code> implies them for the packet types that have them.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
-<p id="section-5.4-4">The <code>stateless_reset_token</code> field is logged only for a Stateless Reset, and the
-<code>supported_versions</code> field only for a Version Negotiation packet.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">The <code>stateless_reset_token</code> field holds the Stateless Reset Token from a
+Stateless Reset (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-10.3" class="relref">Section 10.3</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>), and the
+<code>supported_versions</code> field holds the Supported Version fields from a Version
+Negotiation packet (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-17.2.1" class="relref">Section 17.2.1</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>).<a href="#section-5.4-4" class="pilcrow">¶</a></p>
 <p id="section-5.4-5">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 <p id="section-5.4-6">The <code>is_mtu_probe_packet</code> field defaults to false.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
 </section>
@@ -2647,8 +2649,10 @@ QUICPacketReceived = {
 </div>
 <p id="section-5.5-3">The encryption level and packet number space are not logged explicitly,
 because <code>header.packet_type</code> implies them for the packet types that have them.<a href="#section-5.5-3" class="pilcrow">¶</a></p>
-<p id="section-5.5-4">The <code>stateless_reset_token</code> field is logged only for a Stateless Reset, and the
-<code>supported_versions</code> field only for a Version Negotiation packet.<a href="#section-5.5-4" class="pilcrow">¶</a></p>
+<p id="section-5.5-4">The <code>stateless_reset_token</code> field holds the Stateless Reset Token from a
+Stateless Reset (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-10.3" class="relref">Section 10.3</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>), and the
+<code>supported_versions</code> field holds the Supported Version fields from a Version
+Negotiation packet (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-17.2.1" class="relref">Section 17.2.1</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>).<a href="#section-5.5-4" class="pilcrow">¶</a></p>
 <p id="section-5.5-5">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.5-5" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -3501,9 +3505,9 @@ QUICKeyUpdated = {
 <a href="#name-quickeyupdated-definition" class="selfRef">QUICKeyUpdated definition</a>
           </figcaption></figure>
 </div>
-<p id="section-6.1-4">The <code>key_phase</code> field holds the full key phase, which identifies the
-generation of keys; it corresponds to @M and @N in Figure 9 of <span><a href="https://rfc-editor.org/rfc/rfc9001#section-6" class="relref">Section 6</a> of [<a href="#QUIC-TLS" class="cite xref">QUIC-TLS</a>]</span>. The Key Phase bit in the packet header is the least significant
-bit of this value. The field is needed for 1-RTT key updates.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
+<p id="section-6.1-4">The <code>key_phase</code> field holds the full key phase of 1-RTT keys, which identifies
+the generation of keys; it corresponds to @M and @N in Figure 9 of <span><a href="https://rfc-editor.org/rfc/rfc9001#section-6" class="relref">Section 6</a> of [<a href="#QUIC-TLS" class="cite xref">QUIC-TLS</a>]</span>. The Key Phase bit in the packet header is the least significant
+bit of this value.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="quic-keydiscarded">
@@ -3538,8 +3542,8 @@ QUICKeyDiscarded = {
 <a href="#name-quickeydiscarded-definition" class="selfRef">QUICKeyDiscarded definition</a>
           </figcaption></figure>
 </div>
-<p id="section-6.2-4">The <code>key_phase</code> field holds the full key phase, as in <code>key_updated</code>
-(<a href="#quic-keyupdated" class="auto internal xref">Section 6.1</a>). It is needed for 1-RTT key updates.<a href="#section-6.2-4" class="pilcrow">¶</a></p>
+<p id="section-6.2-4">The <code>key_phase</code> field holds the full key phase of 1-RTT keys, as in
+<code>key_updated</code> (<a href="#quic-keyupdated" class="auto internal xref">Section 6.1</a>).<a href="#section-6.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -4097,15 +4101,20 @@ PacketHeader = {
 <a href="#name-packetheader-definition" class="selfRef">PacketHeader definition</a>
           </figcaption></figure>
 </div>
-<p id="section-8.8-6">The <code>spin_bit</code>, <code>key_phase</code>, and <code>key_phase_bit</code> fields are logged only for
-1-RTT packets.<a href="#section-8.8-6" class="pilcrow">¶</a></p>
-<p id="section-8.8-7">If the full key phase was determined from the Key Phase bit, it is logged in
-<code>key_phase</code>. Otherwise, the bit itself can be logged in <code>key_phase_bit</code>.<a href="#section-8.8-7" class="pilcrow">¶</a></p>
-<p id="section-8.8-8">The <code>packet_number_length</code> and <code>packet_number</code> fields are logged only for
-Initial, 0-RTT, Handshake, and 1-RTT packets, and the <code>token</code> field only for
-Initial and Retry packets.<a href="#section-8.8-8" class="pilcrow">¶</a></p>
-<p id="section-8.8-9">The <code>version</code>, <code>scil</code>, <code>dcil</code>, <code>scid</code>, and <code>dcid</code> fields are logged only when
-the packet header contains the corresponding field.<a href="#section-8.8-9" class="pilcrow">¶</a></p>
+<p id="section-8.8-6">The <code>spin_bit</code> field holds the Spin Bit from the header of a 1-RTT packet
+(<span><a href="https://rfc-editor.org/rfc/rfc9000#section-17.3.1" class="relref">Section 17.3.1</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>).<a href="#section-8.8-6" class="pilcrow">¶</a></p>
+<p id="section-8.8-7">If the full key phase was determined from the Key Phase bit of a 1-RTT packet,
+it is logged in <code>key_phase</code>. Otherwise, the bit itself can be logged in
+<code>key_phase_bit</code>.<a href="#section-8.8-7" class="pilcrow">¶</a></p>
+<p id="section-8.8-8">The <code>packet_number_length</code> and <code>packet_number</code> fields hold the length in bytes
+and the full value of the packet number of an Initial, 0-RTT, Handshake, or
+1-RTT packet.<a href="#section-8.8-8" class="pilcrow">¶</a></p>
+<p id="section-8.8-9">The <code>token</code> field holds the Token field from an Initial packet (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-17.2.2" class="relref">Section 17.2.2</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>) or the Retry Token field from a Retry packet
+(<span><a href="https://rfc-editor.org/rfc/rfc9000#section-17.2.5" class="relref">Section 17.2.5</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>).<a href="#section-8.8-9" class="pilcrow">¶</a></p>
+<p id="section-8.8-10">The <code>version</code>, <code>dcil</code>, <code>dcid</code>, <code>scil</code>, and <code>scid</code> fields hold the Version,
+Destination Connection ID Length, Destination Connection ID, Source Connection
+ID Length, and Source Connection ID fields from the packet header, for the
+packet types that have them; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-17" class="relref">Section 17</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>.<a href="#section-8.8-10" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="token">
