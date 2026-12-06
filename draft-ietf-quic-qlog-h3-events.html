@@ -1529,10 +1529,11 @@ extensions described in <span><a href="https://datatracker.ietf.org/doc/html/dra
 <p id="section-1.2-3">This document uses the following from <span>[<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>: the event namespace and
 event type concepts; the name, data, group_id, and time-related fields; and the
 RawInfo type.<a href="#section-1.2-3" class="pilcrow">¶</a></p>
-<p id="section-1.2-4">Events are defined with an importance level as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-9.3" class="relref">Section 9.3</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>.<a href="#section-1.2-4" class="pilcrow">¶</a></p>
-<p id="section-1.2-5">As is the case for <span>[<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>, the qlog schema definitions in this document
+<p id="section-1.2-4">Unless otherwise stated, a protocol codepoint value (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-9.4" class="relref">Section 9.4</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>) is logged without variable-length integer encoding.<a href="#section-1.2-4" class="pilcrow">¶</a></p>
+<p id="section-1.2-5">Events are defined with an importance level as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-9.3" class="relref">Section 9.3</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>.<a href="#section-1.2-5" class="pilcrow">¶</a></p>
+<p id="section-1.2-6">As is the case for <span>[<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>, the qlog schema definitions in this document
 are intentionally agnostic to serialization formats. The choice of format is an
-implementation decision.<a href="#section-1.2-5" class="pilcrow">¶</a></p>
+implementation decision.<a href="#section-1.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1714,10 +1715,10 @@ known; see Sections <a href="https://rfc-editor.org/rfc/rfc9114#section-6.1" cla
 Server bidirectional streams have no defined use, although extensions could
 change that.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
 <p id="section-3.3-3">Unidirectional streams in either direction begin with a variable-length
-integer type. If the type has no known string, <code>stream_type</code> can be "unknown";
-for a reserved type (<span><a href="https://rfc-editor.org/rfc/rfc9114#section-6.2.3" class="relref">Section 6.2.3</a> of [<a href="#RFC9114" class="cite xref">HTTP/3</a>]</span>), it can be "reserved". In
-both cases, <code>stream_type_bytes</code> then holds the numerical value without
-variable-length integer encoding.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+integer type. If the logger does not recognize the type, <code>stream_type</code> can be
+"unknown"; for a reserved type (<span><a href="https://rfc-editor.org/rfc/rfc9114#section-6.2.3" class="relref">Section 6.2.3</a> of [<a href="#RFC9114" class="cite xref">HTTP/3</a>]</span>), it can be
+"reserved". In both cases, <code>stream_type_bytes</code> then holds the numerical value;
+see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-9.4" class="relref">Section 9.4</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
 <p id="section-3.3-4">The generic <code>$HTTP3StreamType</code> is defined here as a CDDL "type socket" extension
 point. It can be extended to support additional HTTP/3 stream types.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
 <span id="name-http3streamtypeset-definiti"></span><div id="h3-streamtypeset-def">
@@ -2151,9 +2152,9 @@ HTTP3CancelPushFrame = {
 field, which corresponds to Setting Name as defined (or as would be defined if
 registered) in the "HTTP/3 Settings" registry maintained at
 <a href="https://www.iana.org/assignments/http3-parameters">https://www.iana.org/assignments/http3-parameters</a>.<a href="#section-4.2.4-1" class="pilcrow">¶</a></p>
-<p id="section-4.2.4-2">If a setting has no known name, <code>name</code> can be "unknown"; for a reserved
-setting, it can be "reserved". In both cases, <code>name_bytes</code> then holds the
-numerical value without variable-length integer encoding.<a href="#section-4.2.4-2" class="pilcrow">¶</a></p>
+<p id="section-4.2.4-2">If the logger does not recognize a setting, <code>name</code> can be "unknown"; for a
+reserved setting, it can be "reserved". In both cases, <code>name_bytes</code> then holds
+the numerical value; see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-9.4" class="relref">Section 9.4</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>.<a href="#section-4.2.4-2" class="pilcrow">¶</a></p>
 <span id="name-http3settingsframe-definiti"></span><div id="h3settingsframe-def">
 <figure id="figure-18">
             <div class="lang-cddl sourcecode" id="section-4.2.4-3.1">
@@ -2261,8 +2262,7 @@ HTTP3MaxPushIDFrame = {
           <h4 id="name-http3reservedframe">
 <a href="#section-4.2.8" class="section-number selfRef">4.2.8. </a><a href="#name-http3reservedframe" class="section-name selfRef">HTTP3ReservedFrame</a>
           </h4>
-<p id="section-4.2.8-1">The <code>frame_type_bytes</code> field holds the numerical value of the frame type
-without variable-length integer encoding.<a href="#section-4.2.8-1" class="pilcrow">¶</a></p>
+<p id="section-4.2.8-1">The <code>frame_type_bytes</code> field holds the numerical value of the frame type.<a href="#section-4.2.8-1" class="pilcrow">¶</a></p>
 <span id="name-http3reservedframe-definiti"></span><div id="h3reservedframe-def">
 <figure id="figure-22">
             <div class="lang-cddl sourcecode" id="section-4.2.8-2.1">
@@ -2285,8 +2285,7 @@ HTTP3ReservedFrame = {
           <h4 id="name-http3unknownframe">
 <a href="#section-4.2.9" class="section-number selfRef">4.2.9. </a><a href="#name-http3unknownframe" class="section-name selfRef">HTTP3UnknownFrame</a>
           </h4>
-<p id="section-4.2.9-1">The <code>frame_type_bytes</code> field holds the numerical value of the frame type
-without variable-length integer encoding.<a href="#section-4.2.9-1" class="pilcrow">¶</a></p>
+<p id="section-4.2.9-1">The <code>frame_type_bytes</code> field holds the numerical value of the frame type.<a href="#section-4.2.9-1" class="pilcrow">¶</a></p>
 <span id="name-http3unknownframe-definitio"></span><div id="h3unknownframe-def">
 <figure id="figure-23">
             <div class="lang-cddl sourcecode" id="section-4.2.9-2.1">
@@ -2588,8 +2587,7 @@ HTTPCapsuleDatagram = {
           <h4 id="name-httpcapsuleunknown">
 <a href="#section-7.1.2" class="section-number selfRef">7.1.2. </a><a href="#name-httpcapsuleunknown" class="section-name selfRef">HTTPCapsuleUnknown</a>
           </h4>
-<p id="section-7.1.2-1">The <code>capsule_type_value</code> field holds the numerical value of the capsule type
-without variable-length integer encoding.<a href="#section-7.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-7.1.2-1">The <code>capsule_type_value</code> field holds the numerical value of the capsule type.<a href="#section-7.1.2-1" class="pilcrow">¶</a></p>
 <span id="name-httpcapsuleunknown-definiti"></span><div id="httpcapsuleunknown-def">
 <figure id="figure-32">
             <div class="lang-cddl sourcecode" id="section-7.1.2-2.1">
