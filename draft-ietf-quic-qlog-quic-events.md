@@ -768,8 +768,10 @@ QUICPacketSent = {
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
 
-The `stateless_reset_token` field is logged only for a Stateless Reset, and the
-`supported_versions` field only for a Version Negotiation packet.
+The `stateless_reset_token` field holds the Stateless Reset Token from a
+Stateless Reset ({{Section 10.3 of QUIC-TRANSPORT}}), and the
+`supported_versions` field holds the Supported Version fields from a Version
+Negotiation packet ({{Section 17.2.1 of QUIC-TRANSPORT}}).
 
 The `datagram_payload_checksum` field is described in {{packet-coalescing}}.
 
@@ -803,8 +805,10 @@ QUICPacketReceived = {
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
 
-The `stateless_reset_token` field is logged only for a Stateless Reset, and the
-`supported_versions` field only for a Version Negotiation packet.
+The `stateless_reset_token` field holds the Stateless Reset Token from a
+Stateless Reset ({{Section 10.3 of QUIC-TRANSPORT}}), and the
+`supported_versions` field holds the Supported Version fields from a Version
+Negotiation packet ({{Section 17.2.1 of QUIC-TRANSPORT}}).
 
 The `datagram_payload_checksum` field is described in {{packet-coalescing}}.
 
@@ -1482,10 +1486,10 @@ QUICKeyUpdated = {
 ~~~
 {: #quic-keyupdated-def title="QUICKeyUpdated definition"}
 
-The `key_phase` field holds the full key phase, which identifies the
-generation of keys; it corresponds to @M and @N in Figure 9 of {{Section 6 of
-QUIC-TLS}}. The Key Phase bit in the packet header is the least significant
-bit of this value. The field is needed for 1-RTT key updates.
+The `key_phase` field holds the full key phase of 1-RTT keys, which identifies
+the generation of keys; it corresponds to @M and @N in Figure 9 of {{Section 6
+of QUIC-TLS}}. The Key Phase bit in the packet header is the least significant
+bit of this value.
 
 ## key_discarded {#quic-keydiscarded}
 
@@ -1513,8 +1517,8 @@ QUICKeyDiscarded = {
 ~~~
 {: #quic-keydiscarded-def title="QUICKeyDiscarded definition"}
 
-The `key_phase` field holds the full key phase, as in `key_updated`
-({{quic-keyupdated}}). It is needed for 1-RTT key updates.
+The `key_phase` field holds the full key phase of 1-RTT keys, as in
+`key_updated` ({{quic-keyupdated}}).
 
 # Recovery Events {#rec-ev}
 
@@ -1935,18 +1939,25 @@ PacketHeader = {
 ~~~
 {: #packetheader-def title="PacketHeader definition"}
 
-The `spin_bit`, `key_phase`, and `key_phase_bit` fields are logged only for
-1-RTT packets.
+The `spin_bit` field holds the Spin Bit from the header of a 1-RTT packet
+({{Section 17.3.1 of QUIC-TRANSPORT}}).
 
-If the full key phase was determined from the Key Phase bit, it is logged in
-`key_phase`. Otherwise, the bit itself can be logged in `key_phase_bit`.
+If the full key phase was determined from the Key Phase bit of a 1-RTT packet,
+it is logged in `key_phase`. Otherwise, the bit itself can be logged in
+`key_phase_bit`.
 
-The `packet_number_length` and `packet_number` fields are logged only for
-Initial, 0-RTT, Handshake, and 1-RTT packets, and the `token` field only for
-Initial and Retry packets.
+The `packet_number_length` and `packet_number` fields hold the length in bytes
+and the full value of the packet number of an Initial, 0-RTT, Handshake, or
+1-RTT packet.
 
-The `version`, `scil`, `dcil`, `scid`, and `dcid` fields are logged only when
-the packet header contains the corresponding field.
+The `token` field holds the Token field from an Initial packet ({{Section
+17.2.2 of QUIC-TRANSPORT}}) or the Retry Token field from a Retry packet
+({{Section 17.2.5 of QUIC-TRANSPORT}}).
+
+The `version`, `dcil`, `dcid`, `scil`, and `scid` fields hold the Version,
+Destination Connection ID Length, Destination Connection ID, Source Connection
+ID Length, and Source Connection ID fields from the packet header, for the
+packet types that have them; see {{Section 17 of QUIC-TRANSPORT}}.
 
 ## Token
 

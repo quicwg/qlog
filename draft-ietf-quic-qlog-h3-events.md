@@ -323,8 +323,8 @@ $HTTP3StreamType /=   "request" /
 ~~~
 {: #h3-streamtypeset-def title="HTTP3StreamTypeSet definition"}
 
-The `associated_push_id` field is logged only for push streams. It holds the
-Push ID that follows the stream type; see {{Section 6.2.2 of RFC9114}}.
+For a push stream, the `associated_push_id` field holds the Push ID that
+follows the stream type; see {{Section 6.2.2 of RFC9114}}.
 
 ## priority_updated {#h3-priorityupdated}
 
