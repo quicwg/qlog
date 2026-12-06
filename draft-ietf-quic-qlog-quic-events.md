@@ -1408,7 +1408,7 @@ importance level.
 
 The `event_type` field takes one of three values:
 
-* "set": the timer is set, and `delta` gives the time until it triggers
+* "set": the timer is set
 * "expired": the timer expired
 * "cancelled": the timer was cancelled
 

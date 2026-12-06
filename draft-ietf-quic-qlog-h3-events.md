@@ -359,8 +359,8 @@ HTTP3PriorityUpdated = {
 ~~~
 {: #h3-priorityupdated-def title="HTTP3PriorityUpdated definition"}
 
-The `stream_id` field is logged if the prioritized element is a request stream,
-and the `push_id` field if it is a push stream.
+For a request stream, the `stream_id` field holds the stream ID; for a push
+stream, the `push_id` field holds the Push ID.
 
 ## frame_created {#h3-framecreated}
 
@@ -724,8 +724,9 @@ HTTP3Priority = text
 ~~~
 {: #h3priorityupdateframe-def title="HTTP3PriorityUpdateFrame definition"}
 
-The `stream_id` field is logged if the prioritized element is a request stream,
-and the `push_id` field if it is a push stream.
+For a request stream, the `stream_id` field holds the Prioritized Element ID;
+for a push stream, the `push_id` field holds the Prioritized Element ID. See
+{{Section 7 of PRIORITIZATION}}.
 
 ### HTTP3OriginFrame
 
