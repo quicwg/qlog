@@ -1345,6 +1345,9 @@ migration ({{quic-migrationstateupdated}}). The endpoint that sends the
 PATH_CHALLENGE frames logs this event. The `tuple` field identifies the tuple
 being validated.
 
+Packet events show the start and success of a validation, but not the
+endpoint's decision to stop it, which "failed" and "abandoned" record.
+
 The TupleValidationState values are:
 
 * "started": the endpoint sent the first PATH_CHALLENGE frame of the validation
@@ -1394,7 +1397,8 @@ The MigrationState values are:
 
 * "migration_started": the endpoint sent a non-probing packet on the new tuple
   ({{Section 9.2 of QUIC-TRANSPORT}}), or received one from a new peer address
-  ({{Section 9.3 of QUIC-TRANSPORT}}).
+  ({{Section 9.3 of QUIC-TRANSPORT}}). After a NAT rebinding, only the server
+  logs this value.
 * "migration_abandoned": the endpoint stopped the migration and returned to the
   previous tuple, for example because validation of the new tuple failed
   ({{Section 9.3.2 of QUIC-TRANSPORT}}).
