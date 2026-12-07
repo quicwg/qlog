@@ -251,7 +251,7 @@ HTTP3ParametersSet = {
 
 The `unknown_settings` field can log settings that the implementation does not
 recognize, including reserved settings ({{Section 7.2.4.1 of RFC9114}}). Each
-entry's `name` is "unknown" or "reserved", and `name_bytes` holds the setting
+entry's `name` is "unknown" or "reserved", and `identifier` holds the setting
 identifier. Settings defined by extensions can instead be added through
 `$$http3-parametersset-extension`.
 
@@ -296,7 +296,7 @@ change that.
 Unidirectional streams in either direction begin with a variable-length
 integer type. If the logger does not recognize the type, `stream_type` can be
 "unknown"; for a reserved type ({{Section 6.2.3 of RFC9114}}), it can be
-"reserved". In both cases, `stream_type_bytes` then holds the numerical value;
+"reserved". In both cases, `stream_type_value` then holds the numerical value;
 see {{Section 9.4 of QLOG-MAIN}}.
 
 The generic `$HTTP3StreamType` is defined here as a CDDL "type socket" extension
@@ -307,7 +307,7 @@ HTTP3StreamTypeSet = {
     ? initiator: Initiator
     stream_id: uint64
     stream_type: $HTTP3StreamType
-    ? stream_type_bytes: uint64
+    ? stream_type_value: uint64
     ? associated_push_id: uint64
 
     * $$http3-streamtypeset-extension
@@ -613,8 +613,8 @@ registered) in the "HTTP/3 Settings" registry maintained at
 <https://www.iana.org/assignments/http3-parameters>.
 
 If the logger does not recognize a setting, `name` can be "unknown"; for a
-reserved setting, it can be "reserved". In both cases, `name_bytes` then holds
-the numerical value; see {{Section 9.4 of QLOG-MAIN}}.
+reserved setting, it can be "reserved". In both cases, `identifier` then holds
+the setting identifier; see {{Section 9.4 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTP3SettingsFrame = {
@@ -625,7 +625,7 @@ HTTP3SettingsFrame = {
 
 HTTP3Setting = {
     ? name: $HTTP3SettingsName
-    ? name_bytes: uint64
+    ? identifier: uint64
 
     value: uint64
 }
@@ -679,12 +679,12 @@ HTTP3MaxPushIDFrame = {
 
 ### HTTP3ReservedFrame
 
-The `frame_type_bytes` field holds the numerical value of the frame type.
+The `frame_type_value` field holds the numerical value of the frame type.
 
 ~~~ cddl
 HTTP3ReservedFrame = {
     frame_type: "reserved"
-    frame_type_bytes: uint64
+    frame_type_value: uint64
     ? raw: RawInfo
 }
 ~~~
@@ -692,12 +692,12 @@ HTTP3ReservedFrame = {
 
 ### HTTP3UnknownFrame
 
-The `frame_type_bytes` field holds the numerical value of the frame type.
+The `frame_type_value` field holds the numerical value of the frame type.
 
 ~~~ cddl
 HTTP3UnknownFrame = {
     frame_type: "unknown"
-    frame_type_bytes: uint64
+    frame_type_value: uint64
     ? raw: RawInfo
 }
 ~~~

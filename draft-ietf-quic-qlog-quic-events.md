@@ -1935,7 +1935,7 @@ $PacketNumberSpace /= "initial" /
 ## PacketHeader
 
 If the logger does not recognize a packet type, `packet_type` can be
-"unknown", and `packet_type_bytes` then holds the numerical value; see
+"unknown", and `packet_type_value` then holds the numerical value; see
 {{Section 9.4 of QLOG-MAIN}}.
 
 PacketHeader omits the fixed bit and the reserved bits because QUIC version 1
@@ -1955,7 +1955,7 @@ is not logged. Its value is the sum of the packet number length
 ~~~ cddl
 PacketHeader = {
     packet_type: $PacketType
-    ? packet_type_bytes: uint64
+    ? packet_type_value: uint64
     ? spin_bit: bool
     ? key_phase: uint64
     ? key_phase_bit: bool
@@ -2444,12 +2444,12 @@ HandshakeDoneFrame = {
 
 ### UnknownFrame
 
-The `frame_type_bytes` field holds the numerical value of the frame type.
+The `frame_type_value` field holds the numerical value of the frame type.
 
 ~~~ cddl
 UnknownFrame = {
     frame_type: "unknown"
-    frame_type_bytes: uint64
+    frame_type_value: uint64
     ? raw: RawInfo
 }
 ~~~

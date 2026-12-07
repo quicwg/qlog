@@ -1493,6 +1493,15 @@ recognize. An event schema can pair the field with a second field that holds
 the protocol codepoint value, not its encoding on the wire. Without that second
 field, an "unknown" string does not identify the codepoint.
 
+The second field uses the protocol's name for the value where one exists, such
+as `error_code`. Otherwise, it is named after the string field with a `_value`
+suffix, such as `frame_type_value` for `frame_type`.
+
+Some fields log a protocol byte sequence, such as a reason phrase, as text. An
+event schema can pair the field with a second field of type `hexstring` that
+holds the raw bytes. That second field is named after the text field with a
+`_bytes` suffix, such as `reason_bytes` for `reason`.
+
 ## Tooling Expectations
 
 qlog is an extensible format and it is expected that new event schemas will
