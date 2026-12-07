@@ -2401,8 +2401,11 @@ If the logger does not recognize an error code, `error` can be "unknown", and
 The `trigger_frame_type` field logs the Frame Type field, which only the
 transport variant of CONNECTION_CLOSE (type 0x1c) carries; see {{Section 19.19
 of QUIC-TRANSPORT}}. If the logger recognizes the frame type,
-`trigger_frame_type` holds the frame type string, such as "stream"; otherwise,
-it holds the numerical value.
+`trigger_frame_type` holds the frame type string, such as "stream". If the
+logger does not recognize the frame type, `trigger_frame_type` can be "unknown",
+and `trigger_frame_type_value` then holds the numerical value; see {{Section 9.4
+of QLOG-MAIN}}. A value of 0 means that the sender did not know the frame type,
+so it is also logged as "unknown", not "padding".
 
 The reason phrase in a CONNECTION_CLOSE frame is a byte sequence, which RFC
 9000 recommends be UTF-8; see {{Section 19.19 of QUIC-TRANSPORT}}. The `reason`
@@ -2425,8 +2428,8 @@ ConnectionCloseFrame = {
     ? reason: text
     ? reason_bytes: hexstring
 
-    ? trigger_frame_type: uint64 /
-                          text
+    ? trigger_frame_type: text
+    ? trigger_frame_type_value: uint64
     ? raw: RawInfo
 }
 ~~~
