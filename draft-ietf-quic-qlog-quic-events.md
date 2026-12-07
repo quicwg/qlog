@@ -417,8 +417,8 @@ This document defines the states most likely to be useful for debugging QUIC
 connections; the list is not exhaustive.
 
 QUIC implementations SHOULD log the BaseConnectionStates, and can add the
-GranularConnectionStates when more in-depth debugging is required. Tools
-SHOULD handle both kinds equally.
+GranularConnectionStates when more in-depth debugging is required. A tool can
+show both kinds in the same way.
 
 ~~~ cddl
 QUICConnectionStateUpdated = {
@@ -479,8 +479,8 @@ The `connection_state_updated` event overlaps with the `connection_closed` and
 `packet_received`. Still, it can be useful to log state transitions separately,
 especially if they map to an internal state machine. Implementations can
 therefore use other ConnectionState values that match their internal logic.
-Tools SHOULD handle these custom states in a similar way to the states defined
-in this document.
+A tool can show these custom states in the same way as the defined states; see
+{{Section 14 of QLOG-MAIN}}.
 
 ## tuple_assigned {#quic-tupleassigned}
 
@@ -1072,8 +1072,8 @@ $StreamState /= BaseStreamStates / GranularStreamStates
 {: #quic-streamstateupdated-def title="QUICStreamStateUpdated definition"}
 
 QUIC implementations SHOULD log the BaseStreamStates, and can add the
-GranularStreamStates when more in-depth debugging is required. Tools SHOULD
-handle both kinds equally.
+GranularStreamStates when more in-depth debugging is required. A tool can show
+both kinds in the same way.
 
 The `trigger` field can show which endpoint initiated a state change, for
 example when a stream is closed because of a RESET_STREAM or STOP_SENDING
@@ -1561,9 +1561,9 @@ recovery approaches and congestion control algorithms. The `old`, `new`, and
 `trigger` fields of `congestion_state_updated`, for instance, are free text, so
 their values depend on the algorithm.
 
-Tools that process these events SHOULD try to handle such values even when they
-don't recognize them. For example, a tool that plots congestion states on a
-timeline can label an unknown state with the value of the `new` field.
+A tool can show such values even when it does not recognize them; see
+{{Section 14 of QLOG-MAIN}}. For example, a tool that plots congestion states on
+a timeline can label an unknown state with the value of the `new` field.
 
 ## recovery_parameters_set {#quic-recoveryparametersset}
 
