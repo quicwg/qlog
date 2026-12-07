@@ -208,6 +208,7 @@ this specification.
 | quic:connection_data_blocked_updated              | Extra       | {{quic-connectiondatablockedupdated}} |
 | quic:stream_data_blocked_updated              | Extra       | {{quic-streamdatablockedupdated}} |
 | quic:datagram_data_blocked_updated              | Extra       | {{quic-datagramdatablockedupdated}} |
+| quic:tuple_validation_updated         | Extra      | {{quic-tuplevalidationupdated}} |
 | quic:migration_state_updated          | Extra      | {{quic-migrationstateupdated}} |
 | quic:timer_updated                    | Extra      | {{quic-timerupdated}} |
 | quic:key_updated                  | Base       | {{quic-keyupdated}} |
@@ -253,6 +254,7 @@ QuicEventData = QUICServerListening /
                 QUICConnectionDataBlockedUpdated /
                 QUICStreamDataBlockedUpdated /
                 QUICDatagramDataBlockedUpdated /
+                QUICTupleValidationUpdated /
                 QUICMigrationStateUpdated /
                 QUICTimerUpdated /
                 QUICKeyUpdated /
@@ -494,8 +496,9 @@ stay short, and their details can be updated as the connection evolves.
 
 The `packet_sent`, `packet_received`, `packet_dropped`, `packet_buffered`, and
 `packet_lost` events define an optional `tuple` field, which identifies the tuple
-the packet was sent or received on. An event that omits the `tuple` field is
-associated with the TupleID "", as described below.
+the packet was sent or received on. The `tuple_validation_updated` and
+`migration_state_updated` events also define this field. An event that omits
+the `tuple` field is associated with the TupleID "", as described below.
 
 ~~~ cddl
 QUICTupleAssigned = {
@@ -1344,62 +1347,93 @@ QUICDatagramDataBlockedUpdated = {
 ~~~
 {: #quic-datagramdatablockedupdated-def title="QUICDatagramDataBlockedUpdated definition"}
 
+## tuple_validation_updated {#quic-tuplevalidationupdated}
+
+The `tuple_validation_updated` event logs the progress of path validation on a
+tuple; see {{Section 8.2 of QUIC-TRANSPORT}}. It has Extra importance level.
+
+Either endpoint can validate a tuple at any time, including during a connection
+migration ({{quic-migrationstateupdated}}). The endpoint that sends the
+PATH_CHALLENGE frames logs this event. The `tuple` field identifies the tuple
+being validated.
+
+Packet events show the start and success of a validation, but not the
+endpoint's decision to stop it, which "failed" and "abandoned" record.
+
+The TupleValidationState values are:
+
+* "started": the endpoint sent the first PATH_CHALLENGE frame of the validation
+  ({{Section 8.2.1 of QUIC-TRANSPORT}}).
+* "succeeded": the endpoint received, on any tuple, a PATH_RESPONSE frame that
+  echoes the data of a PATH_CHALLENGE frame it sent on this tuple ({{Section
+  8.2.3 of QUIC-TRANSPORT}}). An acknowledgment of a packet that contained a
+  PATH_CHALLENGE frame does not validate the tuple.
+* "failed": the endpoint gave up the validation and considers the tuple
+  unusable, for example when its `path_validation` timer ({{quic-timerupdated}})
+  expired ({{Section 8.2.4 of QUIC-TRANSPORT}}).
+* "abandoned": the endpoint stopped the validation for another reason, for
+  example because the connection migrated to a different tuple ({{Section 8.2.4
+  of QUIC-TRANSPORT}}).
+
+~~~ cddl
+QUICTupleValidationUpdated = {
+    ? old: TupleValidationState
+    new: TupleValidationState
+
+    ? tuple: TupleID
+
+    * $$quic-tuplevalidationupdated-extension
+}
+
+TupleValidationState =
+    "started" /
+    "succeeded" /
+    "failed" /
+    "abandoned"
+~~~
+{: #quic-tuplevalidationupdated-def title="QUICTupleValidationUpdated definition"}
+
 ## migration_state_updated {#quic-migrationstateupdated}
 
-The `migration_state_updated` event logs the progress of a connection migration
-by a client; see {{Section 9 of QUIC-TRANSPORT}}. It has Extra importance level.
+The `migration_state_updated` event logs the progress of a connection
+migration; see {{Section 9 of QUIC-TRANSPORT}}. It has Extra importance level.
 
-Most details of a migration can be inferred from PATH_CHALLENGE and
-PATH_RESPONSE frames, together with `tuple_assigned` events. However, it can
-be useful to log the progress of the migration, and any decisions made, in a
-single event.
+Most details of a migration can be inferred from packet events, together with
+`tuple_assigned` events. However, it can be useful to log the progress of the
+migration, and any decisions made, in a single event. Both the endpoint that
+migrates and its peer can log this event. Path validation of the new tuple is
+logged with `tuple_validation_updated` events ({{quic-tuplevalidationupdated}}).
+The `tuple` field identifies the tuple that the connection migrates to.
 
-The MigrationState values follow the steps in {{Section 9 of QUIC-TRANSPORT}}:
-the `probing_*` values cover probing a new path ({{Section 9.1 of
-QUIC-TRANSPORT}}), and the `migration_*` values cover migrating the connection
-({{Section 9.2 of QUIC-TRANSPORT}}).
+The MigrationState values are:
 
-Implementations that log per-path information in `migration_state_updated`
-events SHOULD also emit `tuple_assigned` events, to serve as the ground truth
-for tuple information.
+* "migration_started": the endpoint sent a non-probing packet on the new tuple
+  ({{Section 9.2 of QUIC-TRANSPORT}}), or received one from a new peer address
+  ({{Section 9.3 of QUIC-TRANSPORT}}). After a NAT rebinding, only the server
+  logs this value.
+* "migration_abandoned": the endpoint stopped the migration and returned to the
+  previous tuple, for example because validation of the new tuple failed
+  ({{Section 9.3.2 of QUIC-TRANSPORT}}).
+* "migration_complete": validation of the new tuple succeeded, or the endpoint
+  skipped it ({{Section 9.3 of QUIC-TRANSPORT}}), and the endpoint no longer
+  sends non-probing packets on the previous tuple.
 
 ~~~ cddl
 QUICMigrationStateUpdated = {
     ? old: MigrationState
     new: MigrationState
 
-    ? tuple_id: TupleID
-
-    ; the information for traffic going towards the remote receiver
-    ? tuple_remote: TupleEndpointInfo
-
-    ; the information for traffic coming in at the local endpoint
-    ? tuple_local: TupleEndpointInfo
+    ? tuple: TupleID
 
     * $$quic-migrationstateupdated-extension
 }
 
-; Note that MigrationState does not describe a full state machine
-; These entries are not necessarily chronological,
-; nor will they always all appear during
-; a connection migration attempt.
 MigrationState =
-    ; probing packets are sent, migration not initiated yet
-    "probing_started" /
-    ; did not get reply to probing packets,
-    ; discarding path as an option
-    "probing_abandoned" /
-    ; received reply to probing packets, path is migration candidate
-    "probing_successful" /
-    ; non-probing packets are sent, attempting migration
     "migration_started" /
-    ; something went wrong during the migration, abandoning attempt
     "migration_abandoned" /
-    ; new path is now fully used, old path is discarded
     "migration_complete"
 ~~~
 {: #quic-migrationstateupdated-def title="QUICMigrationStateUpdated definition"}
-
 
 ## timer_updated {#quic-timerupdated}
 
@@ -2555,6 +2589,7 @@ Event Types:
   connection_data_blocked_updated,
   stream_data_blocked_updated,
   datagram_data_blocked_updated,
+  tuple_validation_updated,
   migration_state_updated,
   timer_updated,
   key_updated,
