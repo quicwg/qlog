@@ -1579,6 +1579,15 @@ authentication tag. Every cipher suite that QUIC version 1 can use has a
 RawInfo fields (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-11" class="relref">Section 11</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>) for these packets, the tag is
 treated as a 16-byte trailer. Retry packets end with a 16-byte Retry Integrity
 Tag (<span><a href="https://rfc-editor.org/rfc/rfc9001#section-5.8" class="relref">Section 5.8</a> of [<a href="#QUIC-TLS" class="cite xref">QUIC-TLS</a>]</span>), which is also treated as a trailer.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.2-2">Retry, Version Negotiation, and Stateless Reset packets have no packet
+protection. A Retry packet has no payload, so its <code>raw.payload_length</code> is 0. Its
+Retry Token is part of the header and is logged in the <code>token</code> field of
+PacketHeader; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-17.2.5" class="relref">Section 17.2.5</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. The payload of a Version
+Negotiation packet is its list of Supported Versions, and the packet has no
+trailer; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-17.2.1" class="relref">Section 17.2.1</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. A Stateless Reset has no
+header bytes: all bytes before the Stateless Reset Token, including the first
+byte, are the payload, and the 16-byte token is a trailer; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-10.3" class="relref">Section 10.3</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. The <code>raw.payload_length</code> of a Stateless Reset is therefore its
+<code>raw.length</code> minus 16.<a href="#section-1.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="handling-unknown-connections">
