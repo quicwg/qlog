@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-06T05:22:36.510640+00:00",
+  "timestamp": "2026-12-08T09:26:09.844586+00:00",
   "repo": "quicwg/qlog",
   "labels": [
     {
@@ -10478,7 +10478,7 @@
       "id": "I_kwDOCrLn6M8AAAABZTt2PA",
       "title": "Companion fields for raw values use four naming patterns",
       "url": "https://github.com/quicwg/qlog/issues/595",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
@@ -10487,8 +10487,8 @@
       ],
       "body": "#473 renamed the integer `error_code_bytes` fields to `error_code` because \"we're not logging bytes, but an integer\". Other fields that hold raw values still use several patterns:\n\n- Integer, `_bytes`: `packet_type_bytes` (PacketHeader), `frame_type_bytes` (UnknownFrame, HTTP3ReservedFrame, HTTP3UnknownFrame), `stream_type_bytes` (HTTP3StreamTypeSet), `name_bytes` (HTTP3Setting)\n- Integer, `_value`: `capsule_type_value` (HTTPCapsuleUnknown)\n- Hexstring, `_bytes`: `reason_bytes` (ConnectionCloseFrame), `name_bytes` and `value_bytes` (HTTP3HTTPField)\n- Hexstring, `_value`: `byte_value`, alongside `string_value` (ALPNIdentifier)\n\nh3-events therefore has two fields called `name_bytes`, one a `uint64` and one a `hexstring`.\n\nIf the group wants one rule, a possible one is `_bytes` for hexstrings and a different suffix for integers, which would rename the integer `_bytes` fields, `capsule_type_value`, and ALPNIdentifier's fields.",
       "createdAt": "2026-10-23T06:53:39Z",
-      "updatedAt": "2026-12-03T17:58:49Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-07T11:48:33Z",
+      "closedAt": "2026-12-07T11:48:33Z",
       "comments": [
         {
           "author": "rmarx",
@@ -10503,6 +10503,13 @@
           "body": "I agree this is a bikeshed. I think the best hope of making progress is to solidify the data model and then let the editors make a call. In other words, leave this issue open during WGLC and then address it before sending to AD review.",
           "createdAt": "2026-10-29T14:34:46Z",
           "updatedAt": "2026-10-29T14:34:46Z"
+        },
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Since I opened this issue, we removed ALPNIdentifier and changed how QUIC versions are logged. We also put some text into qlog main section 9.4 to describe how companion fields generally work (but not how they are named).\n\nI don't think there is a single rule that works for all types without adding some jank. So let's not hold ourselves over a barrel to do it. But here's what I think can work:\n\n- where a protocol has an integer field, use the protocol's term e.g. error_code, settings identifier\n  - if a protocol doesn't have a term for an integer, add a _value suffix\n- where it is more convenient to  use a string to identify a type (e.g., frame_type, settings_type) so that, and use the _value suffix for the integer\n- hex strings meant to represent bytes sequences keep a _bytes suffix",
+          "createdAt": "2026-12-07T10:48:21Z",
+          "updatedAt": "2026-12-07T10:50:05Z"
         }
       ]
     },
@@ -10544,15 +10551,15 @@
       "id": "I_kwDOCrLn6M8AAAABZaKPgA",
       "title": "RawInfo lengths are used inconsistently",
       "url": "https://github.com/quicwg/qlog/issues/604",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "The October 2025 interim decided to log all lengths in RawInfo (#492). This issue is about which RawInfo field to use.\n\nRawInfo has two length fields. The main schema defines them as:\n\n- `length`: the full size of the packet or frame, including headers and trailers\n- `payload_length`: the size of the payload only\n\nIt also says that if a packet or frame has its own Length field, that value goes in `raw.length`. But those Length fields usually count only the payload, so the documents now use the two RawInfo fields in conflicting ways.\n\nIn quic-events:\n\n- STREAM, CRYPTO, and DATAGRAM frames put their Length, which counts only the data, in `raw.length`. When a STREAM or DATAGRAM frame has no Length field, `raw.length` holds the size of the whole frame instead. So the same field means two different things.\n- PaddingFrame puts its size in `raw.payload_length`.\n- Long header packets put their Length in `raw.length`. That Length counts the packet number and payload, not the whole packet. But Section 1.2 says the AEAD tag is a trailer, which only makes sense if `raw.length` is the whole packet.\n- RFC 9000 counts the AEAD tag as part of the payload. Because qlog calls it a trailer, `payload_length` doesn't include it.\n- Retry packets end with an integrity tag. Nothing says whether it's a trailer.\n\nIn h3-events, HTTP/3 frames and capsules have Length fields that count only the payload. The document doesn't say which RawInfo field to use.\n\nOptions:\n\n1. Keep the RawInfo definitions. Put Length fields that count a payload in `raw.payload_length`. Each document then says what counts as header, payload, and trailer for its packets and frames.\n2. Let `raw.length` hold a packet or frame's own Length field where it has one, and change the RawInfo definition to say so.",
       "createdAt": "2026-10-23T14:57:02Z",
-      "updatedAt": "2026-12-03T13:02:22Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-06T18:38:39Z",
+      "closedAt": "2026-12-06T18:38:39Z",
       "comments": [
         {
           "author": "rmarx",
@@ -10824,23 +10831,31 @@
       "id": "I_kwDOCrLn6M8AAAABbRG9MQ",
       "title": "Proposal: Move optional field presence conditions out of CDDL comments into prose",
       "url": "https://github.com/quicwg/qlog/issues/624",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "Many optional fields have a CDDL comment that says when the field applies. For example, in quic-events:\n\n    ; only if packet_type === \"1RTT\"\n    ? spin_bit: bool\n\n    ; if error === \"unknown\"\n    ? error_code: uint64\n\nThe main schema does the same in prose: \"The `flow` field is only required if the type is \"network\"\", while the CDDL makes `flow` optional for every type.\n\nIts unclear if these conditions are a rule. \"only if\" reads as \"don't log the field otherwise\". \"if\" and \"needed for\" read as \"log the field when this holds\": an \"unknown\" error without `error_code` loses the error.  CDDL validators ignore comments. And BCP 14 keywords don't belong in CDDL. \n\nThere are almost 30 such comments across quic-events and h3-events.\n\n#619 moves defaults out of the CDDL by removing `.default` and using prose to specify things. We can do the same for these. `PacketHeader` is the most egregious with eight conditions. A PR has a lot of work to do, but I think it can be done.\n\nPreppring a PR for this will raise some questions around BCP 14 keywords. Maybe some SHOULDs will be required because absences loses important information. Candidates:\n\n- `error_code` when `error` is \"unknown\" (connection_closed and four frame types)\n- `trigger_frame_type` for a transport CONNECTION_CLOSE\n- `key_phase` for 1-RTT key updates (key_updated, key_discarded)\n- `delta` when a recovery timer is set\n- HTTP/3 priority `stream_id` or `push_id`, depending on the prioritized element\n- `flow` for a network vantage point\n",
       "createdAt": "2026-10-30T18:31:18Z",
-      "updatedAt": "2026-12-03T17:58:13Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-12-06T22:21:23Z",
+      "closedAt": "2026-12-06T22:21:23Z",
+      "comments": [
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "After a deeper analysis, I resolved this by taking things out of the CDDL and then making a set of editorial improvements. Closing now.",
+          "createdAt": "2026-12-06T22:21:23Z",
+          "updatedAt": "2026-12-06T22:21:23Z"
+        }
+      ]
     },
     {
       "number": 625,
       "id": "I_kwDOCrLn6M8AAAABbRdOsg",
       "title": "Which tool requirements actually need BCP 14 keywords?",
       "url": "https://github.com/quicwg/qlog/issues/625",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [
@@ -10851,8 +10866,8 @@
       ],
       "body": "The main schema and quic-events place over 20 MUST/SHOULD/MAY requirements on tools. Some of them are needed for interoperability; many describe what a good tool does. I suspect many don't meet the bar for BCP language\n\nSome requirements follow from a freedom that loggers have, so a tool that ignores them misreads valid logs (lets call these group 1). For example:\n\n- \"qlog tools MUST NOT depend on\" field order (main schema, Use of CDDL)\n- \"Tools MUST be able to deal with these fields being defined either on each event individually or combined in common_fields\" (main schema, CommonFields)\n\nOthers describe features or documentation (group 2). A tool that skips them still reads every log correctly:\n\n- \"Tool implementers SHOULD at least add support for showing the contents of these events\" (Base importance level)\n- \"Tools ingesting qlog MUST indicate which serialization format(s), qlog file and event schema(s), compression methods and potentially other input file formats (for example .pcap) they support\" (Tooling Requirements). This doesn't say whom the tool tells, so it can't be tested.\n\nThere's a few cases of keywords used for an expectation rather than on behaviour, such as \"It SHOULD NOT be expected that general-purpose tools will recognize or visualize all forms of qlog extension\" (group 3). This is not a valid use of keywords.\n\nThe rule for unknown data appears in five places with different strengths: unknown `common_fields` entries \"MUST be disregarded by the user and tools\", tools \"MUST ignore\" what they can't visualize, and tools \"SHOULD indicate even unknown event occurrences\".\n\nThe documents also give the consumer several names: tools, tool implementers, tool authors, qlog parsers, and the user. None of these is defined.\n\nProposal:\n\n1. Group 1 - Keep BCP 14 keywords\n2. Group 2 - Write feature, user-interface, and documentation guidance as prose.\n3. Group 3 - Rewrite each expectation as the behaviour it implies or as a plain statement of fact.\n4. State the rules for unknown data and missing events once, in Tooling Requirements, and point to it from elsewhere. The main schema has two tooling sections far apart, Tooling Expectations (8.4) and Tooling Requirements (13); consider merging them at the same time\n5. Use one name for the consumer role.\n\n\n",
       "createdAt": "2026-10-30T18:56:09Z",
-      "updatedAt": "2026-12-03T17:57:53Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-07T13:25:30Z",
+      "closedAt": "2026-12-07T13:25:30Z",
       "comments": [
         {
           "author": "LPardue",
@@ -11076,15 +11091,15 @@
       "id": "I_kwDOCrLn6M8AAAABba7sGg",
       "title": "log interpreted QUIC version numbers",
       "url": "https://github.com/quicwg/qlog/issues/636",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "marten-seemann",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "`QuicVersion` is a hex string, so QUIC v2 gets logged as `6b3343cf` ([[RFC 9369, Section 3.1](https://www.rfc-editor.org/rfc/rfc9369.html#section-3.1)](https://www.rfc-editor.org/rfc/rfc9369.html#section-3.1)). This isn't particularly readable.\n\nShould we log the interpreted version number for versions we recognize, and use a separate hex field for unknown versions? For example, `PacketHeader` could have:\n\n```cddl\n? version: uint32\n? version_bytes: hexstring\n```\n\nBoth fields would be optional. We'd log `version: 1` or `version: 2` for known versions, and the wire value in `version_bytes` for unknown ones. This is similar to how we distinguish `packet_type` from `packet_type_bytes`.\n\nWe'd also need to cover the version lists in `version_information` and Version Negotiation packets.",
       "createdAt": "2026-10-31T13:08:37Z",
-      "updatedAt": "2026-11-13T16:53:36Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-06T19:21:11Z",
+      "closedAt": "2026-12-06T19:21:11Z",
       "comments": [
         {
           "author": "LPardue",
@@ -11092,6 +11107,13 @@
           "body": "While I agree that `0x6b3343cf` is ugly, that is its formal definition of the QUIC version. The RFC states:\n\n> Note that \"version 2\" is an informal name for this proposal that indicates it is the second version of QUIC to be published as a Standards Track document. The protocol specified here uses a version number other than 2 in the wire image,\n\nI'm not sure we have enough examples of versions as this stage to define a pattern as proposed. For instance, https://www.iana.org/assignments/quic currently has \n\n| Value | Status | Specification | Date | Change Controller | Contact | Notes |\n|---|---|---|---|---|---|---|\n| `0x00000000` | permanent | RFC 9000 | 2021-02-11 | IETF | QUIC working group | Reserved for Version Negotiation |\n| `0x00000001` | permanent | RFC 9000 | 2021-02-11 | IETF | QUIC working group | |\n| `0x51303433` | provisional | | 2021-10-15 | Google | Google | Google QUIC Q043 |\n| `0x51303436` | provisional | | 2021-10-15 | Google | Google | Google QUIC Q046 |\n| `0x51303530` | provisional | | 2021-10-15 | Google | Google | Google QUIC Q050 |\n| `0x6b3343cf` | permanent | RFC 9369 | 2022-12-16 | IETF | QUIC working group | |\n| `0x6f7dc0fd` | provisional | draft-ietf-scone-protocol-04 | 2026-04-16 | IETF | QUIC working group | SCONE Protocol - Even Signal Values |\n| `0x709a50c4` | provisional | RFC 9369 | 2022-12-16 | IETF | QUIC working group | QUIC v2 draft codepoint |\n| `0xef7dc0fd` | provisional | draft-ietf-scone-protocol-04 | 2026-04-16 | IETF | QUIC working group | SCONE Protocol - Odd Signal Values |\n\nAn implementation of a private QUIC version, likely couldn't use a `unit32` to represent its version. \n\nWhat if we did something like this instead?\n\n```\nQuicVersion = {\n    ? value: hexstring\n    ? name: QuicVersionName\n}\n\nQuicVersionName = $QuicVersionName / text\n\n$QuicVersionName /= \"version_negotiation\" /  ; 0x00000000, RFC 8999\n                                       \"v1\" /                   ; 0x00000001, RFC 9000\n                                       \"v2\" /                   ; 0x6b3343cf, RFC 9369\n                                       \"reserved\"               ; 0x?a?a?a?a, RFC 9000\n```\nThat gives us scope to define common version labels in qlog schemas, and it would generate events like\n\n```\n\"header\": {\n  \"packet_type\": \"initial\",\n  \"version\": { \"value\": \"6b3343cf\", \"name\": \"v2\" }\n}\n\n\"supported_versions\": [\n  { \"value\": \"00000001\", \"name\": \"v1\" },\n  { \"value\": \"6b3343cf\", \"name\": \"v2\" },\n  { \"value\": \"1a2a3a4a\", \"name\": \"reserved\" }\n]\n```\n",
           "createdAt": "2026-11-13T16:53:36Z",
           "updatedAt": "2026-11-13T16:53:36Z"
+        },
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Closing as fixed in #666",
+          "createdAt": "2026-12-06T19:21:11Z",
+          "updatedAt": "2026-12-06T19:21:11Z"
         }
       ]
     },
@@ -11233,15 +11255,15 @@
       "id": "I_kwDOCrLn6M8AAAABfWPDVw",
       "title": "How is the time stamp precision defined?",
       "url": "https://github.com/quicwg/qlog/issues/655",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "huitema",
       "authorAssociation": "NONE",
       "assignees": [],
       "labels": [],
       "body": "The timestamp section (7.1) says \"_The time field is a float64 and it is typically used to represent a duration in milliseconds, with a fractional component to microsecond or nanosecond resolution._\" In that sentence, \"typically\" does a lot of work. Would it be OK to negotiate somehow that all time stamps are in microseconds, or should we just edit the sentence  \"The time field is a float64 and ~it is typically used to~ *represents* a duration in milliseconds, with a fractional component to microsecond or nanosecond resolution.\" \n\nI could live with either solution, but I think the \"delay in milliseconds\" is good enough as a common point, and would make everybody's life simpler.",
       "createdAt": "2026-11-15T01:43:03Z",
-      "updatedAt": "2026-11-15T21:08:42Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-07T13:16:25Z",
+      "closedAt": "2026-12-07T13:16:24Z",
       "comments": [
         {
           "author": "LPardue",
@@ -11304,15 +11326,15 @@
       "id": "I_kwDOCrLn6M8AAAABhLjDTw",
       "title": "Migration state updated is an poor event name if doing multipath",
       "url": "https://github.com/quicwg/qlog/issues/659",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "huitema",
       "authorAssociation": "NONE",
       "assignees": [],
       "labels": [],
       "body": "We are starting to write the \"QUIC multipath\" extensions (see: https://github.com/huitema/qlog-multipath-extension) and we are discussing how to properly log tuple validation, path start and migration of a path to a new tuple. The current event `[migration_state_updated](https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-quic-events.html#name-migration_state_updated)` is almost right, we just need to add a path_id in the event header to make it per path, which is easy to do in the extension draft. We perhaps need to have new \"migration\" event names for the validation of the first tuple in a new path, but we can also do that in the extension draft. \n\nBut we cannot do is change the name of the event in the draft. The current name 'migration_state_updated\" is a poor fit once we have multipath, because these events are not necessarily tied to a migration -- we can have multiple parallel paths, and we can have multiple tuples probed and validated for the same path. Can we change that name to something neutral, like maybe \"tuple_state_updated'?",
       "createdAt": "2026-11-20T23:45:03Z",
-      "updatedAt": "2026-12-03T17:55:56Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-07T10:22:09Z",
+      "closedAt": "2026-12-07T10:22:09Z",
       "comments": [
         {
           "author": "huitema",
@@ -11382,15 +11404,15 @@
       "id": "I_kwDOCrLn6M8AAAABk31Lhw",
       "title": "RawInfo lengths for Retry, Version Negotiation, and Stateless Reset packets",
       "url": "https://github.com/quicwg/qlog/issues/670",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "This issue was drafted with AI assistance; I reviewed and edited it.\n\nquic-events Section 1.2 says how RawInfo lengths work for \"Protected QUIC packets (Initial, 0-RTT, Handshake, and 1-RTT)\", and #669 adds that the Retry Integrity Tag is a trailer. Nothing says what the payload is for the three packet types without packet protection, so `raw.payload_length` is undefined for them. After the long header fields, a Retry packet carries a Retry Token and the tag (RFC 9000 Section 17.2.5), and a Version Negotiation packet carries a list of Supported Versions (RFC 9000 Section 17.2.1). A Stateless Reset is Unpredictable Bits followed by a 16-byte Stateless Reset Token (RFC 9000 Section 10.3).\n\nProposal: add one sentence per packet type to Section 1.2. A Retry packet has no payload: the Retry Token is part of its header, where PacketHeader already logs it in `token`, and the tag is a trailer. For Version Negotiation, the Supported Versions list is the payload, with no trailer. For Stateless Reset, the Unpredictable Bits, including the first byte, are the payload and the Stateless Reset Token is a trailer, so `raw.payload_length` is `raw.length` minus 16.",
       "createdAt": "2026-12-03T13:19:04Z",
-      "updatedAt": "2026-12-03T13:19:04Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-07T13:26:00Z",
+      "closedAt": "2026-12-07T13:26:00Z",
       "comments": []
     },
     {
@@ -11423,6 +11445,38 @@
       "createdAt": "2026-12-06T02:45:00Z",
       "updatedAt": "2026-12-06T02:45:00Z",
       "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 677,
+      "id": "I_kwDOCrLn6M8AAAABlybgqQ",
+      "title": "Incorporate RFC 9368 and RFC 9369 more (reconsider #241)",
+      "url": "https://github.com/quicwg/qlog/issues/677",
+      "state": "OPEN",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "#241 was closed with \"we're not explicitly supporting RFC 9368\", leaving RFC 9368 to an extension. #482 later reopened the general position that by adding support for RESET_STREAM_AT.\n\nSection 8.1 also now names QUIC version 2 (RFC 9369). Section 4 of that says \"Any QUIC endpoint that supports QUIC version 2 MUST send, process, and validate the version_information transport parameter specified in [QUIC-VN]\". So we probably want to join the dots better. \n\nThe #482 reasoning applies here, and the changes needed to support it are small. RFC 9369 needs nothing beyond the version name. RFC 9368 needs a field in `parameters_set`, an error value, and two sentences in Section 5.1 for compatible negotiation, where the server can pick a version other than the client's (RFC 9368 Section 2.3).",
+      "createdAt": "2026-12-06T18:16:23Z",
+      "updatedAt": "2026-12-06T18:28:57Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 685,
+      "id": "I_kwDOCrLn6M8AAAABmAH0Dw",
+      "title": "Split trigger_frame_type into a string and a _value field",
+      "url": "https://github.com/quicwg/qlog/issues/685",
+      "state": "CLOSED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "ConnectionCloseFrame's `trigger_frame_type` is `uint64 / text`: the frame type string if the logger recognizes the frame type, otherwise the numerical value. After #684, it is the only codepoint field that holds both forms in one field instead of pairing a string with a `_value` field.\n\nThe field also mislogs one value. RFC 9000 Section 19.19 says \"A value of 0 (equivalent to the mention of the PADDING frame) is used when the frame type is unknown.\"\n\nProposal: split the field to match the other codepoint fields.\n\n```\n? trigger_frame_type: text\n? trigger_frame_type_value: uint64\n```\n\n`trigger_frame_type` holds the frame type string, or \"unknown\" if the logger does not recognize the frame type or the value is 0. `trigger_frame_type_value` holds the numerical value.",
+      "createdAt": "2026-12-07T11:50:25Z",
+      "updatedAt": "2026-12-07T11:52:42Z",
+      "closedAt": "2026-12-07T11:52:42Z",
       "comments": []
     }
   ],
@@ -34983,25 +35037,33 @@
       "id": "PR_kwDOCrLn6M8AAAABL9rBiw",
       "title": "log interpreted QUIC version numbers",
       "url": "https://github.com/quicwg/qlog/pull/637",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "marten-seemann",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "`QuicVersion` now holds an interpreted version number or the raw wire value for unknown versions.\n\nFixes #636.\n",
       "createdAt": "2026-10-31T13:15:32Z",
-      "updatedAt": "2026-11-26T17:55:52Z",
+      "updatedAt": "2026-12-06T11:56:44Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "4bddbbe56a0dbe710ef649668064e3d86f927b25",
       "headRepository": "quicwg/qlog",
       "headRefName": "codex/interpreted-quic-versions",
       "headRefOid": "0d7529f7ce5cecd6e6b36a610a272e98c005c0ea",
-      "closedAt": null,
+      "closedAt": "2026-12-06T11:56:44Z",
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
-      "comments": [],
+      "comments": [
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Closing since we took the alternative",
+          "createdAt": "2026-12-06T11:56:44Z",
+          "updatedAt": "2026-12-06T11:56:44Z"
+        }
+      ],
       "reviews": [
         {
           "id": "PRR_kwDOCrLn6M8AAAABalEybg",
@@ -35566,24 +35628,26 @@
       "id": "PR_kwDOCrLn6M8AAAABPYYO6g",
       "title": "Fix the time field unit to milliseconds",
       "url": "https://github.com/quicwg/qlog/pull/656",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "Drafted with AI assistance; reviewed and edited by me.\n\nCloses #655.\n\nSection 1.2 says all timestamps are float64 milliseconds, but the Timestamps section (8.1 in the editor's copy, 7.1 in the published draft) says the units \"depend on the type of clock chosen and system used\" and are \"typically\" milliseconds. This PR removes that hedge so the two sections agree, and makes the fractional part explicitly optional.\n\nIt also replaces the nanosecond claim. A float64 millisecond count since the Unix epoch resolves to about 244 ns today, so nanoseconds only fit when the values are small, such as connection-relative monotonic times.\n\nA check of current-format producers was made (the quiche qlog crate, quic-go, ngtcp2, mvfst, aioquic) all log milliseconds. They differ only in whether they log a fractional part, and both forms remain valid. The CDDL is unchanged.",
       "createdAt": "2026-11-15T21:02:37Z",
-      "updatedAt": "2026-12-02T18:05:46Z",
+      "updatedAt": "2026-12-07T13:16:26Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "8ac10602a81d7d61e1adf2142cb1d0e33dbf4943",
       "headRepository": "quicwg/qlog",
       "headRefName": "time-units-655",
       "headRefOid": "42c5a6bf13d94aac11e0abb6e7e2e57d226c0452",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-07T13:16:23Z",
+      "mergedAt": "2026-12-07T13:16:23Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "1ea9ee731057b484a4385d492694e8a3fbe7e7cf"
+      },
       "comments": [
         {
           "author": "LPardue",
@@ -35591,6 +35655,13 @@
           "body": "@huitema please check if this is a reasonable fix for you issue (some of my rationale is in the comment https://github.com/quicwg/qlog/issues/655#issuecomment-6901391131)\r\n",
           "createdAt": "2026-12-02T18:05:46Z",
           "updatedAt": "2026-12-02T18:05:46Z"
+        },
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Merging this to avoid a conflict with a new incoming PR.",
+          "createdAt": "2026-12-07T13:16:18Z",
+          "updatedAt": "2026-12-07T13:16:18Z"
         }
       ],
       "reviews": []
@@ -35791,24 +35862,26 @@
       "id": "PR_kwDOCrLn6M8AAAABTzkwFw",
       "title": "Log QuicVersion as a value and a name",
       "url": "https://github.com/quicwg/qlog/pull/666",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "This PR was drafted with AI assistance; I reviewed and edited it.\n\nImplements the proposal in https://github.com/quicwg/qlog/issues/636#issuecomment-6859367707: QuicVersion becomes a map of the wire `value` and an optional `name` from a `$QuicVersionName` socket. Alternative to #637.",
       "createdAt": "2026-12-03T09:55:12Z",
-      "updatedAt": "2026-12-04T08:53:55Z",
+      "updatedAt": "2026-12-06T11:56:07Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "a0a2c626e4b15b44d57a13bd16b95037e03d55f2",
       "headRepository": "quicwg/qlog",
       "headRefName": "quic-version-name",
       "headRefOid": "ecd0e797f24be5559ca0864848db36862ed9e640",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-06T11:56:05Z",
+      "mergedAt": "2026-12-06T11:56:05Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "ebdc3e01870d28cee39d33d2fd227134cc6fed4b"
+      },
       "comments": [],
       "reviews": [
         {
@@ -35887,24 +35960,26 @@
       "id": "PR_kwDOCrLn6M8AAAABT2Wm8w",
       "title": "Log payload-only Length fields in `raw.payload_length`",
       "url": "https://github.com/quicwg/qlog/pull/669",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "This PR was drafted with AI assistance; I reviewed and edited it.\n\nImplements option 1 from #604: Length fields that count only a payload go in `raw.payload_length`, `raw.length` is always the whole entity, and aggregated PADDING moves to `raw.length` to match. \n\nCloses #604.",
       "createdAt": "2026-12-03T13:02:20Z",
-      "updatedAt": "2026-12-03T13:02:20Z",
+      "updatedAt": "2026-12-06T18:38:41Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "ceaf782a74914bd00257dbcd3b56368bb0919021",
       "headRepository": "quicwg/qlog",
       "headRefName": "rawinfo-lengths-604",
       "headRefOid": "48cd527467f420615b0df4f88831abb760b13637",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-06T18:38:38Z",
+      "mergedAt": "2026-12-06T18:38:38Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "30b03484c6c24bfaca6f7621b2b1c2979e0c5120"
+      },
       "comments": [],
       "reviews": []
     },
@@ -35943,24 +36018,26 @@
       "id": "PR_kwDOCrLn6M8AAAABT7HKSw",
       "title": "Split tuple validation out of migration_state_updated",
       "url": "https://github.com/quicwg/qlog/pull/672",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "_Drafted with AI assistance; I reviewed the text._\n\nAdds tuple_validation_updated for path validation and keeps only the migration values in migration_state_updated, as option C in #659. A `trigger` for why a tuple is validated can be added later if needed.\n\nCloses #659.",
       "createdAt": "2026-12-03T17:55:53Z",
-      "updatedAt": "2026-12-03T21:11:11Z",
+      "updatedAt": "2026-12-07T10:22:10Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "aa417636c663a3d6394157e0b27e6ba07c098245",
       "headRepository": "quicwg/qlog",
       "headRefName": "tuple-validation-659",
-      "headRefOid": "b330f2e6745e26f95c5cfd752c029f6398b31c3d",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "0c831514c765f648b3e499677b8924ce5f830822",
+      "closedAt": "2026-12-07T10:22:08Z",
+      "mergedAt": "2026-12-07T10:22:08Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "7735eef77f3695d364f94a62bb4f5394612ee24e"
+      },
       "comments": [
         {
           "author": "LPardue",
@@ -35968,6 +36045,13 @@
           "body": "@altanai PTAL too",
           "createdAt": "2026-12-03T17:56:18Z",
           "updatedAt": "2026-12-03T17:56:18Z"
+        },
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Thanks for the review.\r\n\r\nThe intent is to keep events open to extension where you think a path_id makes sense, which I believe is achieved. \r\n\r\nI added some text to explain the additional value of these events for failed or abandoned as you noted. I also added a highlight for NAT rebinding.\r\n\r\nI'd rather not backtrack on #491 which changed all mentions of path to tuple. Yes, that's maybe a bit too dogmatic, but now we know there is a concrete effort to define a multipath qlog schema, I think a new event there can substitute the \"core\" migration event from RFC 9000 when its deemed appropriate.",
+          "createdAt": "2026-12-07T10:21:49Z",
+          "updatedAt": "2026-12-07T10:21:49Z"
         }
       ],
       "reviews": [
@@ -35998,7 +36082,7 @@
       "labels": [],
       "body": "Fixes #673.",
       "createdAt": "2026-12-04T11:45:14Z",
-      "updatedAt": "2026-12-04T11:45:15Z",
+      "updatedAt": "2026-12-06T17:55:03Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "aa417636c663a3d6394157e0b27e6ba07c098245",
@@ -36010,7 +36094,48 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOCrLn6M8AAAABckYd9w",
+          "commit": {
+            "abbreviatedOid": "99c98fe"
+          },
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-06T17:45:39Z",
+          "updatedAt": "2026-12-06T17:45:40Z",
+          "comments": [
+            {
+              "originalPosition": 13,
+              "body": "This PR has made me think some more about better support for the Version Negotiation doc (RFC 9368). This suggestion would leave the door open to allowing the event in some situations that it allows. I'll open a separate issue to discuss full RFC 9368 support, but my current analysis is that it wouldn't conflict with this PR.\n\n```suggestion\nA server that sends a Version Negotiation packet does not log this event.\n```",
+              "createdAt": "2026-12-06T17:45:39Z",
+              "updatedAt": "2026-12-06T17:45:40Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOCrLn6M8AAAABcka6jA",
+          "commit": {
+            "abbreviatedOid": "99c98fe"
+          },
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-06T17:55:02Z",
+          "updatedAt": "2026-12-06T17:55:03Z",
+          "comments": [
+            {
+              "originalPosition": 17,
+              "body": "seems like we can be a little more specific pointing to the events for the client version \n\n```suggestion\npacket can list the server's versions in `supported_versions`. A\n`packet_received` ({{quic-packetreceived}}) or `packet_dropped`\n({{quic-packetdropped}}) event for the packet that triggered it can record the\nclient's version in `header.version`. The server logs these events before it\ncreates connection state; see {{handling-unknown-connections}}.\n```",
+              "createdAt": "2026-12-06T17:55:02Z",
+              "updatedAt": "2026-12-06T17:55:02Z"
+            }
+          ]
+        }
+      ]
     },
     {
       "number": 676,
@@ -36024,7 +36149,7 @@
       "labels": [],
       "body": "Fixes #675.",
       "createdAt": "2026-12-06T02:55:05Z",
-      "updatedAt": "2026-12-06T02:55:05Z",
+      "updatedAt": "2026-12-06T17:10:12Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "aa417636c663a3d6394157e0b27e6ba07c098245",
@@ -36035,6 +36160,293 @@
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
+      "comments": [
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Overall LGTM. It seems weird we have a standard way to log cc state update names but not to identify the cc itself, so I support the PR.",
+          "createdAt": "2026-12-06T11:52:51Z",
+          "updatedAt": "2026-12-06T17:10:12Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOCrLn6M8AAAABcixugg",
+          "commit": {
+            "abbreviatedOid": "82eb296"
+          },
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-06T11:51:22Z",
+          "updatedAt": "2026-12-06T11:51:22Z",
+          "comments": [
+            {
+              "originalPosition": 6,
+              "body": "I realise this is probably for the initial cc params, but I wonder if we could define a common type to also add an optional field of that type to QUICCongestionStateUpdated in case people also want to capture some details there?",
+              "createdAt": "2026-12-06T11:51:22Z",
+              "updatedAt": "2026-12-06T11:51:22Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 678,
+      "id": "PR_kwDOCrLn6M8AAAABUnyr8A",
+      "title": "Incorporate RFC 9368 version negotiation",
+      "url": "https://github.com/quicwg/qlog/pull/678",
+      "state": "OPEN",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed the diff and the cited RFC sections._\n\nAdds the RFC 9368 version_information transport parameter to `parameters_set`, `version_negotiation_error` to `$TransportError`, and compatible negotiation to the `version_information` usage text. Closes #677. Builds on #674, so this PR shows its commit until #674 merges.",
+      "createdAt": "2026-12-06T18:28:55Z",
+      "updatedAt": "2026-12-06T18:28:55Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "ebdc3e01870d28cee39d33d2fd227134cc6fed4b",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "rfc9368-677",
+      "headRefOid": "32a81c123607cbb81b73c760ccb8ebdde1c2e63e",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 679,
+      "id": "PR_kwDOCrLn6M8AAAABUn6hOQ",
+      "title": "Say how RawInfo lengths work for Retry, Version Negotiation, and Stateless Reset packets",
+      "url": "https://github.com/quicwg/qlog/pull/679",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed the text._\n\nDefines the payload and trailer of the three QUIC packet types without packet protection. Closes #670.",
+      "createdAt": "2026-12-06T18:41:47Z",
+      "updatedAt": "2026-12-07T13:26:01Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "30b03484c6c24bfaca6f7621b2b1c2979e0c5120",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "rawinfo-unprotected-670",
+      "headRefOid": "d30593757715e5350c3f0a899e9333cab9ea9dde",
+      "closedAt": "2026-12-07T13:25:58Z",
+      "mergedAt": "2026-12-07T13:25:58Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "c81e0d528b4ebd71d2787366c5ea131ccd391644"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 680,
+      "id": "PR_kwDOCrLn6M8AAAABUpEdZQ",
+      "title": "Say once how protocol codepoints are logged, primarily around handling \"unknown\"",
+      "url": "https://github.com/quicwg/qlog/pull/680",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed the text and the build._\n\nStates once, in main-schema Section 9.4 and the Notational Conventions of the QUIC and HTTP/3 event drafts, how protocol codepoints and their values are logged. Addresses #624.\n",
+      "createdAt": "2026-12-06T20:42:39Z",
+      "updatedAt": "2026-12-06T20:55:59Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "30b03484c6c24bfaca6f7621b2b1c2979e0c5120",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "codepoints-624",
+      "headRefOid": "6738893a8fdac9b5f749d4f11baa9862ca869edc",
+      "closedAt": "2026-12-06T20:55:57Z",
+      "mergedAt": "2026-12-06T20:55:57Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "e321a03da6b204c885df2116b6f96811a548718e"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 681,
+      "id": "PR_kwDOCrLn6M8AAAABUptITQ",
+      "title": "Scope fields by the protocol field they hold, not where they are logged",
+      "url": "https://github.com/quicwg/qlog/pull/681",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed the text and the build._\n\nReplaces the \"logged only for\" and \"needed for\" presence wording with the protocol field each value comes from. Addresses #624.\n",
+      "createdAt": "2026-12-06T21:52:36Z",
+      "updatedAt": "2026-12-06T21:56:44Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "a413034bd7d3bbd5fd83a39a7228cc857d7f2e5a",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "field-sources-624",
+      "headRefOid": "4b99793a83dc031d91ccb7ceb246b430831cca29",
+      "closedAt": "2026-12-06T21:56:42Z",
+      "mergedAt": "2026-12-06T21:56:42Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "f052e858b21851bfdf19c893318696a518f37dfe"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 682,
+      "id": "PR_kwDOCrLn6M8AAAABUp1MKQ",
+      "title": "Describe timer delta once and say what the H3 priority fields hold",
+      "url": "https://github.com/quicwg/qlog/pull/682",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed the text and the build._\n\nRemoves the duplicate description of the timer_updated `delta` field, and says which value the HTTP/3 priority `stream_id` and `push_id` fields hold. Addresses #624.\n",
+      "createdAt": "2026-12-06T22:06:47Z",
+      "updatedAt": "2026-12-06T22:07:49Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "f052e858b21851bfdf19c893318696a518f37dfe",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "timer-delta-624",
+      "headRefOid": "4e07c5f52ef3f749d9540abdc1ae981890cc0b88",
+      "closedAt": "2026-12-06T22:07:47Z",
+      "mergedAt": "2026-12-06T22:07:47Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "b6ee6334bca1dba3e8e46eabfabe8247032040b2"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 683,
+      "id": "PR_kwDOCrLn6M8AAAABUp5jaw",
+      "title": "Say what the VantagePoint flow field gives instead of when it is required",
+      "url": "https://github.com/quicwg/qlog/pull/683",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed the text and the build._\n\nRewrites the VantagePoint `flow` paragraph to say what the field gives for a network vantage point, replacing \"only required\". Addresses #624.\n",
+      "createdAt": "2026-12-06T22:14:06Z",
+      "updatedAt": "2026-12-06T22:15:54Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "b6ee6334bca1dba3e8e46eabfabe8247032040b2",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "flow-624",
+      "headRefOid": "a3b0494720995262947a9dcddaaf6c734c559202",
+      "closedAt": "2026-12-06T22:15:51Z",
+      "mergedAt": "2026-12-06T22:15:51Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "f3cf2f0361f16fd40b08c24afeb1944c3f355185"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 684,
+      "id": "PR_kwDOCrLn6M8AAAABUytq5g",
+      "title": "Name companion fields for codepoints and byte sequences",
+      "url": "https://github.com/quicwg/qlog/pull/684",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed the diff._\n\nRenames the integer companion fields to follow the naming guidelines in #595, and states the naming rules for codepoint and byte-sequence companion fields in the main schema's Relationship to On-the-Wire Data section.\n\nFixes #595",
+      "createdAt": "2026-12-07T11:19:59Z",
+      "updatedAt": "2026-12-07T11:48:34Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "7735eef77f3695d364f94a62bb4f5394612ee24e",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "companion-field-names-595",
+      "headRefOid": "82457572df6495bacad827ba9251a3ba064f08b6",
+      "closedAt": "2026-12-07T11:48:32Z",
+      "mergedAt": "2026-12-07T11:48:32Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "69534c0c286f47d8fc38e4d6a660097910a105d9"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 686,
+      "id": "PR_kwDOCrLn6M8AAAABUzLcSg",
+      "title": "Split trigger_frame_type into a string and a _value field",
+      "url": "https://github.com/quicwg/qlog/pull/686",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed the diff._\n\nSplits ConnectionCloseFrame's `trigger_frame_type` into a frame type string and a `trigger_frame_type_value` field, and logs a Frame Type of 0 as \"unknown\".\n\nFixes #685",
+      "createdAt": "2026-12-07T11:51:51Z",
+      "updatedAt": "2026-12-07T11:52:44Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "69534c0c286f47d8fc38e4d6a660097910a105d9",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "trigger-frame-type-685",
+      "headRefOid": "aebe1cbf30b76a94634b7e7c0e49def13364bfce",
+      "closedAt": "2026-12-07T11:52:41Z",
+      "mergedAt": "2026-12-07T11:52:41Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "60793361d628f2e1527fcda238d29b565d0ced6c"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 687,
+      "id": "PR_kwDOCrLn6M8AAAABU0m5yQ",
+      "title": "Keep BCP 14 keywords only for tool requirements that interoperability needs",
+      "url": "https://github.com/quicwg/qlog/pull/687",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed each change._\n\nRewrites tool-facing feature, documentation, and expectation keywords as prose, states the unknown-data rule once in Tooling Considerations, and uses \"tools\" as the one name for the consumer role.\n\nCloses #625.",
+      "createdAt": "2026-12-07T13:24:06Z",
+      "updatedAt": "2026-12-07T13:25:31Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "1ea9ee731057b484a4385d492694e8a3fbe7e7cf",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "tool-keywords-625",
+      "headRefOid": "a3b44c98a9b2d47aaedc3de76413679430b050a3",
+      "closedAt": "2026-12-07T13:25:29Z",
+      "mergedAt": "2026-12-07T13:25:29Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "d161681241dc70051eed2362223bd852f60874ed"
+      },
       "comments": [],
       "reviews": []
     }
