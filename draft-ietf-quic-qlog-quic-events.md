@@ -782,6 +782,9 @@ QUICPacketSent = {
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
 
+Implementations SHOULD log the frames in the `frames` field in the order they
+appear in the packet.
+
 The `stateless_reset_token` field holds the Stateless Reset Token from a
 Stateless Reset ({{Section 10.3 of QUIC-TRANSPORT}}), and the
 `supported_versions` field holds the Supported Version fields from a Version
@@ -818,6 +821,9 @@ QUICPacketReceived = {
 
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
+
+Implementations SHOULD log the frames in the `frames` field in the order they
+appear in the packet.
 
 The `stateless_reset_token` field holds the Stateless Reset Token from a
 Stateless Reset ({{Section 10.3 of QUIC-TRANSPORT}}), and the
@@ -2109,8 +2115,9 @@ A PADDING frame is a single byte with the value 0, so each padding byte is its
 own frame; see {{Section 19.1 of QUIC-TRANSPORT}}. Logging each one as a
 separate PaddingFrame could add hundreds of entries to a single packet-level
 event, for example when a client pads an Initial packet to 1200 bytes.
-Implementations SHOULD instead log a single PaddingFrame for the packet, and set
-its `raw.length` field to the number of PADDING frames in the packet.
+Implementations SHOULD instead log a single PaddingFrame for each run of
+consecutive PADDING frames, and set its `raw.length` field to the number of
+PADDING frames in that run.
 
 ~~~ cddl
 PaddingFrame = {
