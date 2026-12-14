@@ -2601,8 +2601,9 @@ $ApplicationError /= "unknown"
 ~~~
 {: #applicationerror-def title="ApplicationError definition"}
 
-Event schemas for application protocols MUST add their error strings by
-extending the `$ApplicationError` socket; see {{Section 9.2 of QLOG-MAIN}}.
+An event schema for an application protocol that defines error strings MUST add
+them by extending the `$ApplicationError` socket; see
+{{Section 9.2 of QLOG-MAIN}}.
 
 ## CryptoError
 
