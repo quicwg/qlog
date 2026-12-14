@@ -300,9 +300,6 @@ connections. It has Extra importance level.
 QUICServerListening = {
     ? address_v4: IPAddressPort
     ? address_v6: IPAddressPort
-
-    ; the server will always answer client Initial packets with a Retry
-    ; packet (no 1-RTT connection setups by choice)
     ? retry_required: bool
 
     * $$quic-serverlistening-extension
@@ -312,6 +309,10 @@ QUICServerListening = {
 
 Some QUIC stacks do not handle sockets directly, so they cannot log IP
 addresses or ports.
+
+The `retry_required` field is true if the server validates every client address
+with a Retry packet before it completes a handshake; see
+{{Section 8.1.2 of QUIC-TRANSPORT}}. It defaults to false.
 
 ## connection_started {#quic-connectionstarted}
 
