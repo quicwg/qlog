@@ -113,9 +113,8 @@ Table of Contents
    12. Serializing qlog
      12.1.  qlog to JSON Mapping
      12.2.  qlog to JSON Text Sequences Mapping
-       12.2.1.  Supporting JSON Text Sequences in Tooling
      12.3.  JSON Interoperability
-     12.4.  Optimization of Serialized Data
+     12.4.  Other Serialization Formats
    13. Methods of Access and Generation
      13.1.  Set File Output Destination via an Environment Variable
    14. Tooling Considerations
@@ -433,12 +432,8 @@ Table of Contents
    qlog events (Section 8).
 
    This document defines a JSON serialization for QlogFile; see
-   Section 12.1 for guidance on populating the serialization_format
-   field and other considerations.  JSON is not a streamable format.  A
-   logger cannot append events to a JSON QlogFile without closing the
-   file by appending "]}]}", and most JSON parsers cannot parse a file
-   that lacks these closing brackets.  QlogFileSeq (Section 5) suits
-   streaming use cases.
+   Section 12.1.  JSON cannot be streamed, so QlogFileSeq (Section 5)
+   suits streaming use cases; see Section 12.2.
 
    JSON serialization example:
 
@@ -1857,115 +1852,70 @@ Table of Contents
 
 12.  Serializing qlog
 
-   qlog schema definitions in this document are intentionally agnostic
-   to serialization formats.  The choice of format is an implementation
-   decision.
+   The schema definitions in this document do not depend on a
+   serialization format.  Implementations choose the format.
 
-   Other documents related to qlog (for example event definitions for
-   specific protocols), SHOULD be similarly agnostic to the employed
-   serialization format and SHOULD clearly indicate this.  If not, they
-   MUST include an explanation on which serialization formats are
-   supported and on how to employ them correctly.
+   Other documents related to qlog, such as event schemas for specific
+   protocols, SHOULD also be independent of serialization format and
+   SHOULD state that they are.  A document that depends on a
+   serialization format MUST explain which formats it supports and how
+   to use them.
 
-   Serialization formats make certain tradeoffs between usability,
-   flexibility, interoperability, and efficiency.  Implementations
-   should take these into consideration when choosing a format.  Some
-   examples of possible formats are JSON, CBOR, CSV, protocol buffers,
-   flatbuffers, etc. which each have their own characteristics.  For
-   instance, a textual format like JSON can be more flexible than a
-   binary format but more verbose, typically making it less efficient
-   than a binary format.  A plaintext readable (yet relatively large)
-   format like JSON is potentially more usable for users operating on
-   the logs directly, while a more optimized yet restricted format can
-   better suit the constraints of a large scale operation.  A custom or
-   restricted format could be more efficient for analysis with custom
-   tooling but might not be interoperable with general-purpose qlog
-   tools.
+   Serialization formats trade off usability, flexibility,
+   interoperability, and efficiency.  For example, a textual format such
+   as JSON is easy to read and to process with general-purpose tools,
+   while a binary format such as CBOR or protocol buffers is more
+   compact.  A custom format can be efficient with custom tooling, but
+   general-purpose qlog tools might not support it.
 
-   Considering these tradeoffs, JSON-based serialization formats provide
-   features that make them a good starting point for qlog flexibility
-   and interoperability.  For these reasons, JSON is a recommended
-   default and expanded considerations are given to how to map qlog to
-   JSON (Section 12.1), and its streaming counterpart JSON Text
-   Sequences (Section 12.2).  Section 12.3 presents interoperability
-   considerations for both formats, and Section 12.4 presents potential
-   optimizations.
+   JSON-based formats offer flexibility and interoperability, so this
+   document defines two.  QlogFile uses JSON (Section 12.1), and
+   QlogFileSeq uses its streamable counterpart, JSON Text Sequences
+   (Section 12.2).  Section 12.3 gives interoperability considerations
+   for both, and Section 12.4 covers file size and other formats.
 
-   Serialization formats require appropriate deserializers/parsers.  The
-   serialization_format field (Section 3) is used to indicate the chosen
-   serialization format.
+   Both formats use UTF-8, as required by Section 8.1 of [RFC8259] and
+   Section 2 of [RFC7464].  When serializing to either format, the CDDL-
+   to-JSON mapping defined in Appendix E of [CDDL] SHOULD be used,
+   except that uint64 values can be encoded as JSON strings; see
+   Section 12.3.
+
+   The serialization_format field (Section 3) of a log file holds the
+   media type of its format, as given in Section 12.1 and Section 12.2.
 
 12.1.  qlog to JSON Mapping
 
-   When mapping qlog to JSON, QlogFile (Figure 3) is used.  The Media
-   Type is "application/qlog+json" per [RFC6839].  The file extension/
-   suffix SHOULD be ".qlog".
-
-   In accordance with Section 8.1 of [RFC8259], JSON files are required
-   to use UTF-8 both for the file itself and the string values it
-   contains.
-
-   In order to serialize CDDL-based qlog event and data structure
-   definitions to JSON, the official CDDL-to-JSON mapping defined in
-   Appendix E of [CDDL] SHOULD be employed, except that uint64 values
-   can be encoded as JSON strings; see Section 12.3.
+   A JSON qlog file uses the QlogFile schema (Figure 3).  Its media type
+   is "application/qlog+json" [RFC6839].  The file extension SHOULD be
+   ".qlog".
 
 12.2.  qlog to JSON Text Sequences Mapping
 
-   One of the downsides of using JSON is that it is inherently a non-
-   streamable format.  A qlog serializer could work around this by
-   opening a file, writing the required opening data, streaming qlog
-   events by appending them, and then finalizing the log by appending
-   appropriate closing brackets, e.g., "]}]}".  However, failure to
-   append closing brackets could lead to problems because most JSON
-   parsers will fail if a document is malformed.  Some streaming JSON
-   parsers are able to handle missing closing brackets; however, they
-   are not widely deployed in popular environments (e.g., Web browsers).
+   JSON cannot be streamed.  A serializer could open a file, write the
+   opening data, append events, and finish the log by appending the
+   closing brackets "]}]}".  However, if the closing brackets are never
+   appended, most JSON parsers fail to parse the file.  Some streaming
+   JSON parsers can handle missing closing brackets, but they are not
+   widely available, for example in Web browsers.
 
-   To overcome the issues related to JSON streaming, a qlog mapping to a
-   streamable JSON format called JSON Text Sequences (JSON-SEQ)
-   ([RFC7464]) is provided.
+   JSON Text Sequences (JSON-SEQ) [RFC7464] supports streaming.  Each
+   record consists of an ASCII Record Separator (<RS>, 0x1E), one JSON
+   text, and an ASCII Line Feed (\n, 0x0A).  The JSON text can itself
+   contain line feeds.
 
-   JSON Text Sequences are very similar to JSON, except that objects are
-   serialized as individual records, each prefixed by an ASCII Record
-   Separator (<RS>, 0x1E), and each ending with an ASCII Line Feed
-   character (\n, 0x0A).  Note that each record can also contain any
-   amount of newlines in its body, as long as it ends with a newline
-   character before the next <RS> character.
+   A JSON-SEQ qlog file uses the QlogFileSeq schema (Section 5).  Its
+   first record holds the QlogFileSeq fields, and each later record
+   holds one event, so a logger can append events without closing the
+   file.  Figure 10 shows an example.  The file has a single trace, but
+   events can carry a group_id (Section 8.2) to combine events from
+   different sources.
 
-   In order to leverage the streaming capability, each qlog event is
-   serialized and interpreted as an individual JSON Text Sequence
-   record, that is appended as a new object to the back of an event
-   stream or log file.  Put differently, unlike JSON, it does not
-   require a document to be wrapped as a full object with "{ ... }" or
-   "[... ]".
+   The media type is "application/qlog+json-seq" [RFC8091].  The file
+   extension SHOULD be ".sqlog" (for "streaming" qlog).
 
-   This alternative record streaming approach cannot be accommodated by
-   QlogFile (Figure 3).  Instead, QlogFileSeq is defined in Figure 9,
-   which notably includes only a single trace (TraceSeq) and omits an
-   explicit events array.  An example is provided in Figure 10.  The
-   group_id field can still be used on a per-event basis to include
-   events from conceptually different sources in a single JSON-SEQ qlog
-   file.
-
-   When mapping qlog to JSON-SEQ, the Media Type is "application/
-   qlog+json-seq" per [RFC8091].  The file extension/suffix SHOULD be
-   ".sqlog" (for "streaming" qlog).
-
-   In order to serialize CDDL-based qlog event and data structure
-   definitions to JSON-SEQ, the official CDDL-to-JSON mapping defined in
-   Appendix E of [CDDL] SHOULD be employed, except that uint64 values
-   can be encoded as JSON strings; see Section 12.3.
-
-12.2.1.  Supporting JSON Text Sequences in Tooling
-
-   Note that JSON Text Sequences are not supported in most default
-   programming environments (unlike JSON).  However, several custom
-   JSON-SEQ parsing libraries exist in most programming languages that
-   can be used and the format is easy enough to parse with existing
-   implementations (i.e., by splitting the file into its component
-   records and feeding them to a standard JSON parser individually, as
-   each record by itself is a valid JSON object).
+   Where a JSON-SEQ parser is not available, a tool can split the file
+   on <RS> and parse the JSON text in each record with a standard JSON
+   parser.
 
 12.3.  JSON Interoperability
 
@@ -1990,32 +1940,20 @@ Table of Contents
    numbers.  String-encoded values need converting to numbers before a
    log can be validated against the CDDL.
 
-12.4.  Optimization of Serialized Data
+12.4.  Other Serialization Formats
 
-   Both the JSON and JSON-SEQ formatting options described above are
-   serviceable in general small to medium scale (debugging) setups.
-   However, these approaches tend to be relatively verbose, leading to
-   larger file sizes.  Additionally, generalized JSON(-SEQ)
-   (de)serialization performance is typically (slightly) lower than that
-   of more optimized and predictable formats.  Both aspects present
-   challenges to large scale setups, though they may still be practical
-   to deploy; see [ANRW-2020].  JSON and JSON-SEQ compress very well
-   using commonly-available algorithms such as GZIP or Brotli.
+   JSON and JSON-SEQ are verbose, which leads to larger files, and their
+   (de)serialization is typically slower than that of more compact
+   formats.  Both can be challenges for large-scale setups, though JSON-
+   based qlog can still be practical to deploy; see [ANRW-2020].  JSON
+   and JSON-SEQ compress well with commonly available algorithms, such
+   as gzip [RFC1952], Brotli [RFC7932], or Zstandard [RFC8878].
 
-   During the development of qlog, a multitude of alternative formatting
-   and optimization options were assessed and the results are summarized
-   on the qlog github repository (https://github.com/quiclog/internet-
-   drafts/issues/30#issuecomment-617675097).
-
-   Formal definition of additional qlog formats or encodings that use
-   these or any other optimization techniques is left to future
-   activity, which can apply the following guideline.
-
-   In order to help tools correctly parse and process serialized qlog,
-   it is RECOMMENDED that new formats also define suitable file
-   extensions and media types.  This provides a clear signal and avoids
-   the need to provide out-of-band information or to rely on heuristic
-   fallbacks; see Section 14.
+   This document does not define other serialization formats.  To help
+   tools parse and process serialized qlog, it is RECOMMENDED that new
+   formats also define suitable file extensions and media types.  These
+   avoid the need for out-of-band information or heuristics; see
+   Section 14.
 
 13.  Methods of Access and Generation
 
@@ -2568,11 +2506,19 @@ Table of Contents
               2026, <https://datatracker.ietf.org/doc/html/draft-ietf-
               quic-qlog-quic-events-14>.
 
+   [RFC1952]  Deutsch, P., "GZIP file format specification version 4.3",
+              RFC 1952, DOI 10.17487/RFC1952, May 1996,
+              <https://www.rfc-editor.org/rfc/rfc1952>.
+
    [RFC6973]  Cooper, A., Tschofenig, H., Aboba, B., Peterson, J.,
               Morris, J., Hansen, M., and R. Smith, "Privacy
               Considerations for Internet Protocols", RFC 6973,
               DOI 10.17487/RFC6973, July 2013,
               <https://www.rfc-editor.org/rfc/rfc6973>.
+
+   [RFC7932]  Alakuijala, J. and Z. Szabadka, "Brotli Compressed Data
+              Format", RFC 7932, DOI 10.17487/RFC7932, July 2016,
+              <https://www.rfc-editor.org/rfc/rfc7932>.
 
    [RFC8446]  Rescorla, E., "The Transport Layer Security (TLS) Protocol
               Version 1.3", RFC 8446, DOI 10.17487/RFC8446, August 2018,
@@ -2581,6 +2527,11 @@ Table of Contents
    [RFC8546]  Trammell, B. and M. Kuehlewind, "The Wire Image of a
               Network Protocol", RFC 8546, DOI 10.17487/RFC8546, April
               2019, <https://www.rfc-editor.org/rfc/rfc8546>.
+
+   [RFC8878]  Collet, Y. and M. Kucherawy, Ed., "Zstandard Compression
+              and the 'application/zstd' Media Type", RFC 8878,
+              DOI 10.17487/RFC8878, February 2021,
+              <https://www.rfc-editor.org/rfc/rfc8878>.
 
    [RFC9000]  Iyengar, J., Ed. and M. Thomson, Ed., "QUIC: A UDP-Based
               Multiplexed and Secure Transport", RFC 9000,

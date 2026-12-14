@@ -1322,17 +1322,12 @@ of this document.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
                 <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-qlog-to-json-text-sequences" class="internal xref">qlog to JSON Text Sequences Mapping</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2.2.1">
-                    <p id="section-toc.1-1.12.2.2.2.1.1"><a href="#section-12.2.1" class="auto internal xref">12.2.1</a>.  <a href="#name-supporting-json-text-sequen" class="internal xref">Supporting JSON Text Sequences in Tooling</a></p>
-</li>
-                </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.3">
                 <p id="section-toc.1-1.12.2.3.1"><a href="#section-12.3" class="auto internal xref">12.3</a>.  <a href="#name-json-interoperability" class="internal xref">JSON Interoperability</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.4">
-                <p id="section-toc.1-1.12.2.4.1"><a href="#section-12.4" class="auto internal xref">12.4</a>.  <a href="#name-optimization-of-serialized-" class="internal xref">Optimization of Serialized Data</a></p>
+                <p id="section-toc.1-1.12.2.4.1"><a href="#section-12.4" class="auto internal xref">12.4</a>.  <a href="#name-other-serialization-formats" class="internal xref">Other Serialization Formats</a></p>
 </li>
             </ul>
 </li>
@@ -1779,12 +1774,9 @@ fields presented in <a href="#abstract-logfile" class="auto internal xref">Secti
 field contains an array of qlog traces (<a href="#trace" class="auto internal xref">Section 4.2</a>) or trace errors
 (<a href="#trace-error" class="auto internal xref">Section 4.3</a>). Each trace contains metadata and an array of qlog events
 (<a href="#abstract-event" class="auto internal xref">Section 8</a>).<a href="#section-4-4" class="pilcrow">¶</a></p>
-<p id="section-4-5">This document defines a JSON serialization for QlogFile; see <a href="#format-json" class="auto internal xref">Section 12.1</a> for
-guidance on populating the <code>serialization_format</code> field and other
-considerations. JSON is not a streamable format. A logger cannot append events
-to a JSON QlogFile without closing the file by appending "]}]}", and most JSON
-parsers cannot parse a file that lacks these closing brackets. QlogFileSeq
-(<a href="#qlog-file-seq-schema" class="auto internal xref">Section 5</a>) suits streaming use cases.<a href="#section-4-5" class="pilcrow">¶</a></p>
+<p id="section-4-5">This document defines a JSON serialization for QlogFile; see <a href="#format-json" class="auto internal xref">Section 12.1</a>.
+JSON cannot be streamed, so QlogFileSeq (<a href="#qlog-file-seq-schema" class="auto internal xref">Section 5</a>) suits
+streaming use cases; see <a href="#format-json-seq" class="auto internal xref">Section 12.2</a>.<a href="#section-4-5" class="pilcrow">¶</a></p>
 <p id="section-4-6">JSON serialization example:<a href="#section-4-6" class="pilcrow">¶</a></p>
 <span id="name-qlogfile-example"></span><div id="qlog-file-ex">
 <figure id="figure-4">
@@ -3488,48 +3480,35 @@ truncated, here to its first three bytes:<a href="#section-11.1-11" class="pilcr
       <h2 id="name-serializing-qlog">
 <a href="#section-12" class="section-number selfRef">12. </a><a href="#name-serializing-qlog" class="section-name selfRef">Serializing qlog</a>
       </h2>
-<p id="section-12-1">qlog schema definitions in this document are intentionally agnostic to
-serialization formats. The choice of format is an implementation decision.<a href="#section-12-1" class="pilcrow">¶</a></p>
-<p id="section-12-2">Other documents related to qlog (for example event definitions for specific
-protocols), <span class="bcp14">SHOULD</span> be similarly agnostic to the employed serialization format
-and <span class="bcp14">SHOULD</span> clearly indicate this. If not, they <span class="bcp14">MUST</span> include an explanation on
-which serialization formats are supported and on how to employ them correctly.<a href="#section-12-2" class="pilcrow">¶</a></p>
-<p id="section-12-3">Serialization formats make certain tradeoffs between usability, flexibility,
-interoperability, and efficiency. Implementations should take these into
-consideration when choosing a format. Some examples of possible formats are
-JSON, CBOR, CSV, protocol buffers, flatbuffers, etc. which each have their own
-characteristics. For instance, a textual format like JSON can be more flexible
-than a binary format but more verbose, typically making it less efficient than a
-binary format. A plaintext readable (yet relatively large) format like JSON is
-potentially more usable for users operating on the logs directly, while a more
-optimized yet restricted format can better suit the constraints of a large scale
-operation. A custom or restricted format could be more efficient for analysis
-with custom tooling but might not be interoperable with general-purpose qlog
-tools.<a href="#section-12-3" class="pilcrow">¶</a></p>
-<p id="section-12-4">Considering these tradeoffs, JSON-based serialization formats provide features
-that make them a good starting point for qlog flexibility and interoperability.
-For these reasons, JSON is a recommended default and expanded considerations are
-given to how to map qlog to JSON (<a href="#format-json" class="auto internal xref">Section 12.1</a>), and its streaming counterpart
-JSON Text Sequences (<a href="#format-json-seq" class="auto internal xref">Section 12.2</a>). <a href="#json-interop" class="auto internal xref">Section 12.3</a> presents
-interoperability considerations for both formats, and <a href="#optimizations" class="auto internal xref">Section 12.4</a> presents
-potential optimizations.<a href="#section-12-4" class="pilcrow">¶</a></p>
-<p id="section-12-5">Serialization formats require appropriate deserializers/parsers. The
-<code>serialization_format</code> field (<a href="#abstract-logfile" class="auto internal xref">Section 3</a>) is used to indicate the
-chosen serialization format.<a href="#section-12-5" class="pilcrow">¶</a></p>
+<p id="section-12-1">The schema definitions in this document do not depend on a serialization
+format. Implementations choose the format.<a href="#section-12-1" class="pilcrow">¶</a></p>
+<p id="section-12-2">Other documents related to qlog, such as event schemas for specific protocols,
+<span class="bcp14">SHOULD</span> also be independent of serialization format and <span class="bcp14">SHOULD</span> state that they
+are. A document that depends on a serialization format <span class="bcp14">MUST</span> explain which
+formats it supports and how to use them.<a href="#section-12-2" class="pilcrow">¶</a></p>
+<p id="section-12-3">Serialization formats trade off usability, flexibility, interoperability, and
+efficiency. For example, a textual format such as JSON is easy to read and to
+process with general-purpose tools, while a binary format such as CBOR or
+protocol buffers is more compact. A custom format can be efficient with custom
+tooling, but general-purpose qlog tools might not support it.<a href="#section-12-3" class="pilcrow">¶</a></p>
+<p id="section-12-4">JSON-based formats offer flexibility and interoperability, so this document
+defines two. QlogFile uses JSON (<a href="#format-json" class="auto internal xref">Section 12.1</a>), and QlogFileSeq uses its
+streamable counterpart, JSON Text Sequences (<a href="#format-json-seq" class="auto internal xref">Section 12.2</a>).
+<a href="#json-interop" class="auto internal xref">Section 12.3</a> gives interoperability considerations for both, and
+<a href="#other-formats" class="auto internal xref">Section 12.4</a> covers file size and other formats.<a href="#section-12-4" class="pilcrow">¶</a></p>
+<p id="section-12-5">Both formats use UTF-8, as required by <span><a href="https://rfc-editor.org/rfc/rfc8259#section-8.1" class="relref">Section 8.1</a> of [<a href="#RFC8259" class="cite xref">RFC8259</a>]</span> and
+<span><a href="https://rfc-editor.org/rfc/rfc7464#section-2" class="relref">Section 2</a> of [<a href="#RFC7464" class="cite xref">RFC7464</a>]</span>. When serializing to either format, the CDDL-to-JSON
+mapping defined in <span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be used, except that uint64
+values can be encoded as JSON strings; see <a href="#json-interop" class="auto internal xref">Section 12.3</a>.<a href="#section-12-5" class="pilcrow">¶</a></p>
+<p id="section-12-6">The <code>serialization_format</code> field (<a href="#abstract-logfile" class="auto internal xref">Section 3</a>) of a log file holds the
+media type of its format, as given in <a href="#format-json" class="auto internal xref">Section 12.1</a> and <a href="#format-json-seq" class="auto internal xref">Section 12.2</a>.<a href="#section-12-6" class="pilcrow">¶</a></p>
 <div id="format-json">
 <section id="section-12.1">
         <h3 id="name-qlog-to-json-mapping">
 <a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-qlog-to-json-mapping" class="section-name selfRef">qlog to JSON Mapping</a>
         </h3>
-<p id="section-12.1-1">When mapping qlog to JSON, QlogFile (<a href="#qlog-file-def" class="auto internal xref">Figure 3</a>) is used. The
-Media Type is "application/qlog+json" per <span>[<a href="#RFC6839" class="cite xref">RFC6839</a>]</span>. The file
-extension/suffix <span class="bcp14">SHOULD</span> be ".qlog".<a href="#section-12.1-1" class="pilcrow">¶</a></p>
-<p id="section-12.1-2">In accordance with <span><a href="https://rfc-editor.org/rfc/rfc8259#section-8.1" class="relref">Section 8.1</a> of [<a href="#RFC8259" class="cite xref">RFC8259</a>]</span>, JSON files are required to use
-UTF-8 both for the file itself and the string values it contains.<a href="#section-12.1-2" class="pilcrow">¶</a></p>
-<p id="section-12.1-3">In order to serialize CDDL-based qlog event and data structure
-definitions to JSON, the official CDDL-to-JSON mapping defined in
-<span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be employed, except that uint64 values can be
-encoded as JSON strings; see <a href="#json-interop" class="auto internal xref">Section 12.3</a>.<a href="#section-12.1-3" class="pilcrow">¶</a></p>
+<p id="section-12.1-1">A JSON qlog file uses the QlogFile schema (<a href="#qlog-file-def" class="auto internal xref">Figure 3</a>). Its media type is
+"application/qlog+json" <span>[<a href="#RFC6839" class="cite xref">RFC6839</a>]</span>. The file extension <span class="bcp14">SHOULD</span> be ".qlog".<a href="#section-12.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="format-json-seq">
@@ -3537,52 +3516,23 @@ encoded as JSON strings; see <a href="#json-interop" class="auto internal xref">
         <h3 id="name-qlog-to-json-text-sequences">
 <a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-qlog-to-json-text-sequences" class="section-name selfRef">qlog to JSON Text Sequences Mapping</a>
         </h3>
-<p id="section-12.2-1">One of the downsides of using JSON is that it is inherently a
-non-streamable format. A qlog serializer could work around this by opening a
-file, writing the required opening data, streaming qlog events by appending
-them, and then finalizing the log by appending appropriate closing brackets,
-e.g., "]}]}". However, failure to append closing brackets could lead to problems
-because most JSON parsers will fail if a document is malformed. Some streaming
-JSON parsers are able to handle missing closing brackets; however, they are not
-widely deployed in popular environments (e.g., Web browsers).<a href="#section-12.2-1" class="pilcrow">¶</a></p>
-<p id="section-12.2-2">To overcome the issues related to JSON streaming, a qlog mapping to a streamable
-JSON format called JSON Text Sequences (JSON-SEQ) (<span>[<a href="#RFC7464" class="cite xref">RFC7464</a>]</span>) is provided.<a href="#section-12.2-2" class="pilcrow">¶</a></p>
-<p id="section-12.2-3">JSON Text Sequences are very similar to JSON, except that objects are
-serialized as individual records, each prefixed by an ASCII Record Separator
-(&lt;RS&gt;, 0x1E), and each ending with an ASCII Line Feed character (\n, 0x0A). Note
-that each record can also contain any amount of newlines in its body, as long as
-it ends with a newline character before the next &lt;RS&gt; character.<a href="#section-12.2-3" class="pilcrow">¶</a></p>
-<p id="section-12.2-4">In order to leverage the streaming capability, each qlog event is serialized and
-interpreted as an individual JSON Text Sequence record, that is appended as a
-new object to the back of an event stream or log file. Put differently, unlike
-JSON, it does not require a document to be wrapped as a full object with
-"{ ... }" or "[... ]".<a href="#section-12.2-4" class="pilcrow">¶</a></p>
-<p id="section-12.2-5">This alternative record streaming approach cannot be accommodated by QlogFile
-(<a href="#qlog-file-def" class="auto internal xref">Figure 3</a>). Instead, QlogFileSeq is defined in <a href="#qlog-file-seq-def" class="auto internal xref">Figure 9</a>,
-which notably includes only a single trace (TraceSeq) and omits an explicit
-<code>events</code> array. An example is provided in <a href="#json-seq-ex" class="auto internal xref">Figure 10</a>. The <code>group_id</code> field
-can still be used on a per-event basis to include events from conceptually
-different sources in a single JSON-SEQ qlog file.<a href="#section-12.2-5" class="pilcrow">¶</a></p>
-<p id="section-12.2-6">When mapping qlog to JSON-SEQ, the Media Type is "application/qlog+json-seq" per
-<span>[<a href="#RFC8091" class="cite xref">RFC8091</a>]</span>. The file extension/suffix <span class="bcp14">SHOULD</span> be ".sqlog" (for "streaming"
-qlog).<a href="#section-12.2-6" class="pilcrow">¶</a></p>
-<p id="section-12.2-7">In order to serialize CDDL-based qlog event and data structure
-definitions to JSON-SEQ, the official CDDL-to-JSON mapping defined in
-<span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-E" class="relref">Appendix E</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> <span class="bcp14">SHOULD</span> be employed, except that uint64 values can be
-encoded as JSON strings; see <a href="#json-interop" class="auto internal xref">Section 12.3</a>.<a href="#section-12.2-7" class="pilcrow">¶</a></p>
-<div id="supporting-json-text-sequences-in-tooling">
-<section id="section-12.2.1">
-          <h4 id="name-supporting-json-text-sequen">
-<a href="#section-12.2.1" class="section-number selfRef">12.2.1. </a><a href="#name-supporting-json-text-sequen" class="section-name selfRef">Supporting JSON Text Sequences in Tooling</a>
-          </h4>
-<p id="section-12.2.1-1">Note that JSON Text Sequences are not supported in most default programming
-environments (unlike JSON). However, several custom JSON-SEQ parsing
-libraries exist in most programming languages that can be used and the format is
-easy enough to parse with existing implementations (i.e., by splitting the file
-into its component records and feeding them to a standard JSON parser
-individually, as each record by itself is a valid JSON object).<a href="#section-12.2.1-1" class="pilcrow">¶</a></p>
-</section>
-</div>
+<p id="section-12.2-1">JSON cannot be streamed. A serializer could open a file, write the opening data,
+append events, and finish the log by appending the closing brackets "]}]}".
+However, if the closing brackets are never appended, most JSON parsers fail to
+parse the file. Some streaming JSON parsers can handle missing closing brackets,
+but they are not widely available, for example in Web browsers.<a href="#section-12.2-1" class="pilcrow">¶</a></p>
+<p id="section-12.2-2">JSON Text Sequences (JSON-SEQ) <span>[<a href="#RFC7464" class="cite xref">RFC7464</a>]</span> supports streaming. Each record
+consists of an ASCII Record Separator (&lt;RS&gt;, 0x1E), one JSON text, and an
+ASCII Line Feed (\n, 0x0A). The JSON text can itself contain line feeds.<a href="#section-12.2-2" class="pilcrow">¶</a></p>
+<p id="section-12.2-3">A JSON-SEQ qlog file uses the QlogFileSeq schema (<a href="#qlog-file-seq-schema" class="auto internal xref">Section 5</a>). Its
+first record holds the QlogFileSeq fields, and each later record holds one
+event, so a logger can append events without closing the file.
+<a href="#json-seq-ex" class="auto internal xref">Figure 10</a> shows an example. The file has a single trace, but events can
+carry a <code>group_id</code> (<a href="#group-ids" class="auto internal xref">Section 8.2</a>) to combine events from different sources.<a href="#section-12.2-3" class="pilcrow">¶</a></p>
+<p id="section-12.2-4">The media type is "application/qlog+json-seq" <span>[<a href="#RFC8091" class="cite xref">RFC8091</a>]</span>. The file extension
+<span class="bcp14">SHOULD</span> be ".sqlog" (for "streaming" qlog).<a href="#section-12.2-4" class="pilcrow">¶</a></p>
+<p id="section-12.2-5">Where a JSON-SEQ parser is not available, a tool can split the file on &lt;RS&gt;
+and parse the JSON text in each record with a standard JSON parser.<a href="#section-12.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="json-interop">
@@ -3608,30 +3558,21 @@ strings and JSON numbers. String-encoded values need converting to numbers
 before a log can be validated against the CDDL.<a href="#section-12.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="optimizations">
+<div id="other-formats">
 <section id="section-12.4">
-        <h3 id="name-optimization-of-serialized-">
-<a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-optimization-of-serialized-" class="section-name selfRef">Optimization of Serialized Data</a>
+        <h3 id="name-other-serialization-formats">
+<a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-other-serialization-formats" class="section-name selfRef">Other Serialization Formats</a>
         </h3>
-<p id="section-12.4-1">Both the JSON and JSON-SEQ formatting options described above are serviceable in
-general small to medium scale (debugging) setups. However, these approaches tend
-to be relatively verbose, leading to larger file sizes. Additionally, generalized
-JSON(-SEQ) (de)serialization performance is typically (slightly) lower than that
-of more optimized and predictable formats. Both aspects present challenges to
-large scale setups, though they may still be practical to deploy; see <span>[<a href="#ANRW-2020" class="cite xref">ANRW-2020</a>]</span>.
-JSON and JSON-SEQ compress very well using commonly-available algorithms such as
-GZIP or Brotli.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
-<p id="section-12.4-2">During the development of qlog, a multitude of alternative formatting
-and optimization options were assessed and the results are <a href="https://github.com/quiclog/internet-drafts/issues/30#issuecomment-617675097">summarized on the qlog
-github
-repository</a>.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
-<p id="section-12.4-3">Formal definition of additional qlog formats or encodings that use these or any
-other optimization techniques is left to future activity, which can apply the
-following guideline.<a href="#section-12.4-3" class="pilcrow">¶</a></p>
-<p id="section-12.4-4">In order to help tools correctly parse and process serialized qlog, it is
-<span class="bcp14">RECOMMENDED</span> that new formats also define suitable file extensions and media
-types. This provides a clear signal and avoids the need to provide out-of-band
-information or to rely on heuristic fallbacks; see <a href="#tooling" class="auto internal xref">Section 14</a>.<a href="#section-12.4-4" class="pilcrow">¶</a></p>
+<p id="section-12.4-1">JSON and JSON-SEQ are verbose, which leads to larger files, and their
+(de)serialization is typically slower than that of more compact formats. Both
+can be challenges for large-scale setups, though JSON-based qlog can still be
+practical to deploy; see <span>[<a href="#ANRW-2020" class="cite xref">ANRW-2020</a>]</span>. JSON and JSON-SEQ compress well with
+commonly available algorithms, such as gzip <span>[<a href="#RFC1952" class="cite xref">RFC1952</a>]</span>, Brotli <span>[<a href="#RFC7932" class="cite xref">RFC7932</a>]</span>,
+or Zstandard <span>[<a href="#RFC8878" class="cite xref">RFC8878</a>]</span>.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
+<p id="section-12.4-2">This document does not define other serialization formats. To help tools parse
+and process serialized qlog, it is <span class="bcp14">RECOMMENDED</span> that new formats also define
+suitable file extensions and media types. These avoid the need for out-of-band
+information or heuristics; see <a href="#tooling" class="auto internal xref">Section 14</a>.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -4403,9 +4344,17 @@ performance monitoring systems.<a href="#section-16.1.2-1.18.1" class="pilcrow">
         <dd>
 <span class="refAuthor">Marx, R.</span>, <span class="refAuthor">Niccolini, L.</span>, <span class="refAuthor">Seemann, M.</span>, and <span class="refAuthor">L. Pardue</span>, <span class="refTitle">"QUIC event definitions for qlog"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-quic-qlog-quic-events-14</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-quic-events-14">https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-quic-events-14</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC1952">[RFC1952]</dt>
+        <dd>
+<span class="refAuthor">Deutsch, P.</span>, <span class="refTitle">"GZIP file format specification version 4.3"</span>, <span class="seriesInfo">RFC 1952</span>, <span class="seriesInfo">DOI 10.17487/RFC1952</span>, <time datetime="1996-05" class="refDate">May 1996</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc1952">https://www.rfc-editor.org/rfc/rfc1952</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC6973">[RFC6973]</dt>
         <dd>
 <span class="refAuthor">Cooper, A.</span>, <span class="refAuthor">Tschofenig, H.</span>, <span class="refAuthor">Aboba, B.</span>, <span class="refAuthor">Peterson, J.</span>, <span class="refAuthor">Morris, J.</span>, <span class="refAuthor">Hansen, M.</span>, and <span class="refAuthor">R. Smith</span>, <span class="refTitle">"Privacy Considerations for Internet Protocols"</span>, <span class="seriesInfo">RFC 6973</span>, <span class="seriesInfo">DOI 10.17487/RFC6973</span>, <time datetime="2013-07" class="refDate">July 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6973">https://www.rfc-editor.org/rfc/rfc6973</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7932">[RFC7932]</dt>
+        <dd>
+<span class="refAuthor">Alakuijala, J.</span> and <span class="refAuthor">Z. Szabadka</span>, <span class="refTitle">"Brotli Compressed Data Format"</span>, <span class="seriesInfo">RFC 7932</span>, <span class="seriesInfo">DOI 10.17487/RFC7932</span>, <time datetime="2016-07" class="refDate">July 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7932">https://www.rfc-editor.org/rfc/rfc7932</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC8446">[RFC8446]</dt>
         <dd>
@@ -4414,6 +4363,10 @@ performance monitoring systems.<a href="#section-16.1.2-1.18.1" class="pilcrow">
 <dt id="RFC8546">[RFC8546]</dt>
         <dd>
 <span class="refAuthor">Trammell, B.</span> and <span class="refAuthor">M. Kuehlewind</span>, <span class="refTitle">"The Wire Image of a Network Protocol"</span>, <span class="seriesInfo">RFC 8546</span>, <span class="seriesInfo">DOI 10.17487/RFC8546</span>, <time datetime="2019-04" class="refDate">April 2019</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8546">https://www.rfc-editor.org/rfc/rfc8546</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8878">[RFC8878]</dt>
+        <dd>
+<span class="refAuthor">Collet, Y.</span> and <span class="refAuthor">M. Kucherawy, Ed.</span>, <span class="refTitle">"Zstandard Compression and the 'application/zstd' Media Type"</span>, <span class="seriesInfo">RFC 8878</span>, <span class="seriesInfo">DOI 10.17487/RFC8878</span>, <time datetime="2021-02" class="refDate">February 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8878">https://www.rfc-editor.org/rfc/rfc8878</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9000">[RFC9000]</dt>
       <dd>
