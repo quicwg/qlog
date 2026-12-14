@@ -384,7 +384,6 @@ Trace = {
     event_schemas: [+text]
     events: [* Event]
 
-    ; traces can contain any amount of custom fields
     * identifier => any
 }
 ~~~
@@ -540,7 +539,6 @@ TraceSeq = {
     ? implementation: Implementation
     event_schemas: [+text]
 
-    ; traces can contain any amount of custom fields
     * identifier => any
 }
 ~~~
@@ -659,7 +657,6 @@ Event = {
     ? group_id: GroupID
     ? system_info: SystemInformation
 
-    ; events can contain any amount of custom fields
     * identifier => any
 }
 ~~~
