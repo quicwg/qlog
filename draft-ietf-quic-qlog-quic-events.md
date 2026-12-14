@@ -864,9 +864,6 @@ Base importance level.
 
 ~~~ cddl
 QUICPacketDropped = {
-
-    ; Primarily packet_type should be filled here,
-    ; as other fields might not be decryptable or parsable
     ? header: PacketHeader
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
@@ -887,6 +884,9 @@ QUICPacketDropped = {
 }
 ~~~
 {: #quic-packetdropped-def title="QUICPacketDropped definition"}
+
+The `header` field can contain only `packet_type`, because the other header
+fields might not be decryptable or parsable.
 
 The `trigger` field gives a general reason for dropping the packet, and the
 `details` field can hold additional implementation-specific information. Some
@@ -917,9 +917,6 @@ event, once it is processed. It has Base importance level.
 
 ~~~ cddl
 QUICPacketBuffered = {
-
-    ; primarily packet_type should be filled here as other elements
-    ; might not be available yet
     ? header: PacketHeader
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
@@ -936,6 +933,9 @@ QUICPacketBuffered = {
 }
 ~~~
 {: #quic-packetbuffered-def title="QUICPacketBuffered definition"}
+
+The `header` field can contain only `packet_type`, because the other header
+fields might not be available yet.
 
 The `datagram_payload_checksum` field is described in {{packet-coalescing}}.
 
