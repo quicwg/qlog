@@ -2816,19 +2816,20 @@ forms reserved for schemas defined by an RFC above <span class="bcp14">MUST</spa
         <h3 id="name-extending-the-data-field">
 <a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-extending-the-data-field" class="section-name selfRef">Extending the Data Field</a>
         </h3>
-<p id="section-9.2-1">An event's <code>data</code> field is a generic key-value map (e.g., JSON object). It
-contains the details of the event. Its specific subfields and their semantics
-are defined per concrete event type. For example, data field definitions for
-QUIC and HTTP/3 can be found in <span>[<a href="#QLOG-QUIC" class="cite xref">QLOG-QUIC</a>]</span> and <span>[<a href="#QLOG-H3" class="cite xref">QLOG-H3</a>]</span>.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
-<p id="section-9.2-2">To keep qlog fully extensible, data fields are defined using two kinds of CDDL
-extension point, called "sockets", which other definitions extend with "plugs";
-see <span><a href="https://rfc-editor.org/rfc/rfc8610#section-3.9" class="relref">Section 3.9</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span>.<a href="#section-9.2-2" class="pilcrow">¶</a></p>
-<p id="section-9.2-3">A "group socket" allows existing event data definitions to be extended, for
-example with a field needed for a new protocol feature. An event data definition
-includes the socket as an entry of the form <code>* $$NAMESPACE-EVENTTYPE-extension</code>.
-Other event schemas add fields to it with plugs that use the <code>//=</code> operator, and
-several plugs can extend the same socket. An example is shown in
-<a href="#groupsocket-extension-example" class="auto internal xref">Figure 29</a>.<a href="#section-9.2-3" class="pilcrow">¶</a></p>
+<p id="section-9.2-1">An event's <code>data</code> field is a key-value map, such as a JSON object, that holds
+the details of the event. Each concrete event type defines the fields of its
+<code>data</code> and their semantics; <span>[<a href="#QLOG-QUIC" class="cite xref">QLOG-QUIC</a>]</span> and <span>[<a href="#QLOG-H3" class="cite xref">QLOG-H3</a>]</span> do this for QUIC and
+HTTP/3.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
+<p id="section-9.2-2">Event data definitions use the two kinds of CDDL extension point, called
+"sockets", that <span><a href="https://rfc-editor.org/rfc/rfc8610#section-3.9" class="relref">Section 3.9</a> of [<a href="#CDDL" class="cite xref">CDDL</a>]</span> defines. Other definitions extend a
+socket with "plugs". Plugs for a "group socket" (<code>$$</code>) add fields to an existing
+event data definition, and plugs for a "type socket" (<code>$</code>) add new event data
+definitions.<a href="#section-9.2-2" class="pilcrow">¶</a></p>
+<p id="section-9.2-3">An event data definition includes a group socket as an entry of the form
+<code>* $$NAMESPACE-EVENTTYPE-extension</code>. Other event schemas use plugs with the
+<code>//=</code> operator to add fields to it, such as a field needed for a new protocol
+feature. Several plugs can extend the same socket.
+<a href="#groupsocket-extension-example" class="auto internal xref">Figure 29</a> shows an example.<a href="#section-9.2-3" class="pilcrow">¶</a></p>
 <p id="section-9.2-4">By convention, the socket name is the namespace identifier, a hyphen, the event
 type identifier with each "_" removed, and the suffix <code>-extension</code>. For example,
 the <code>quic:packet_sent</code> event uses <code>$$quic-packetsent-extension</code>. A data type
@@ -2872,12 +2873,10 @@ MyNSEventX = {
 <a href="#name-example-of-using-a-generic-" class="selfRef">Example of using a generic CDDL group socket to extend an existing event data definition</a>
           </figcaption></figure>
 </div>
-<p id="section-9.2-6">A "type socket" allows documents to define entirely new event data definitions.
-The type of the <code>data</code> field in the qlog Event type (see <a href="#event-def" class="auto internal xref">Figure 16</a>) is the
-type socket <code>$ProtocolEventData</code>, which acts as an open enum of the types
-allowed for the <code>data</code> field. Each new event data definition is its own CDDL
-type, added to <code>$ProtocolEventData</code> with a plug that uses the <code>/=</code> operator. Any
-generic key-value map type can be added this way. The example in
+<p id="section-9.2-6">The <code>data</code> field of the Event type (<a href="#event-def" class="auto internal xref">Figure 16</a>) has the type socket
+<code>$ProtocolEventData</code>, an open enum of the types allowed for <code>data</code>. Each new
+event data definition is its own CDDL type, which a plug with the <code>/=</code> operator
+adds to <code>$ProtocolEventData</code>. Any key-value map type can be added this way.
 <a href="#protocoleventdata-def" class="auto internal xref">Figure 30</a> shows <code>$ProtocolEventData</code> extended with two types.<a href="#section-9.2-6" class="pilcrow">¶</a></p>
 <span id="name-protocoleventdata-extension"></span><div id="protocoleventdata-def">
 <figure id="figure-30">
@@ -2913,8 +2912,8 @@ their event data types, so that aggregated qlog schemas can be validated
 automatically. They <span class="bcp14">SHOULD</span> also add a <code>* $$NAMESPACE-EVENTTYPE-extension</code> group
 socket to each new event data definition, so that other event schemas can extend
 it.<a href="#section-9.2-8" class="pilcrow">¶</a></p>
-<p id="section-9.2-9"><a href="#data-ex" class="auto internal xref">Figure 31</a> shows an illustrative example of both extension points, for a
-conceptual QUIC <code>packet_sent</code> event:<a href="#section-9.2-9" class="pilcrow">¶</a></p>
+<p id="section-9.2-9"><a href="#data-ex" class="auto internal xref">Figure 31</a> shows both extension points in use for a conceptual QUIC
+<code>packet_sent</code> event:<a href="#section-9.2-9" class="pilcrow">¶</a></p>
 <span id="name-example-of-an-extended-data"></span><div id="data-ex">
 <figure id="figure-31">
           <div class="alignLeft art-text artwork" id="section-9.2-10.1">
@@ -2985,7 +2984,7 @@ Where a trigger is useful, it is <span class="bcp14">RECOMMENDED</span>, for con
 data definition contain an optional field named <code>trigger</code> that holds a string
 value.<a href="#section-9.2.1-2" class="pilcrow">¶</a></p>
 <p id="section-9.2.1-3">For example, the QUIC <code>packet_dropped</code> event (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-quic-events-14#section-5.6" class="relref">Section 5.6</a> of [<a href="#QLOG-QUIC" class="cite xref">QLOG-QUIC</a>]</span>)
-includes a trigger field that identifies the general reason category for
+includes a <code>trigger</code> field that identifies the general reason category for
 dropping a QUIC packet. <a href="#trigger-ex" class="auto internal xref">Figure 32</a> shows this field; the event's other
 fields are omitted for clarity.<a href="#section-9.2.1-3" class="pilcrow">¶</a></p>
 <span id="name-trigger-example"></span><div id="trigger-ex">
@@ -3396,10 +3395,10 @@ SimulationMarker = {
 <p id="section-11-1">Event definitions can include most of the raw wire image, such as byte lengths
 and byte values, for example to investigate or tune packetization behavior, or
 to measure encoding and framing overhead. These fields are not always needed,
-can take up considerable space, and can have a considerable privacy and security
-impact (see <a href="#privacy" class="auto internal xref">Section 15</a>). Where applicable, these fields are grouped in a
-separate, optional, field named <code>raw</code> of type RawInfo. The exact definition of
-entities, headers, trailers and payloads depends on the protocol used.<a href="#section-11-1" class="pilcrow">¶</a></p>
+can be large, and can have a considerable privacy and security impact (see
+<a href="#privacy" class="auto internal xref">Section 15</a>). Event definitions group them in an optional field named <code>raw</code> of
+type RawInfo. The meaning of entities, headers, trailers, and payloads depends
+on the protocol.<a href="#section-11-1" class="pilcrow">¶</a></p>
 <span id="name-rawinfo-definition"></span><div id="raw-info-def">
 <figure id="figure-43">
         <div class="lang-cddl sourcecode" id="section-11-2.1">
@@ -3749,15 +3748,14 @@ unknown event.<a href="#section-14-3" class="pilcrow">¶</a></p>
 user, because it reveals that the trace holds more than the tool interprets; for
 example, a tool can mark unknown events on a timeline so the user can read them
 directly.<a href="#section-14-4" class="pilcrow">¶</a></p>
-<p id="section-14-5">Tool authors should be aware that, depending on the logging implementation, some
-events will not always be present in all traces. For example, a logger with a
-fixed-size circular buffer can overwrite the earliest events, such as connection
-setup events, with newer ones. Events can also be omitted on purpose, for
-privacy or to reduce file size. Tool authors are encouraged to make their tools
-produce useful output for incomplete logs.<a href="#section-14-5" class="pilcrow">¶</a></p>
-<p id="section-14-6">Tool authors should also be aware that events reflect the view of the logging
-implementation; see <a href="#on-the-wire" class="auto internal xref">Section 9.4</a>. A trace can therefore disagree with a
-packet capture, or with a trace from another vantage point.<a href="#section-14-6" class="pilcrow">¶</a></p>
+<p id="section-14-5">Depending on the logging implementation, a trace can lack some events. For
+example, a logger with a fixed-size circular buffer can overwrite the earliest
+events, such as connection setup events, with newer ones. Events can also be
+omitted on purpose, for privacy or to reduce file size. Tool authors are
+encouraged to make their tools produce useful output for incomplete logs.<a href="#section-14-5" class="pilcrow">¶</a></p>
+<p id="section-14-6">Events reflect the view of the logging implementation; see <a href="#on-the-wire" class="auto internal xref">Section 9.4</a>. A
+trace can therefore disagree with a packet capture, or with a trace from another
+vantage point.<a href="#section-14-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="privacy">
