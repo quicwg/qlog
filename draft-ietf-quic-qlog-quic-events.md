@@ -1737,10 +1737,9 @@ QUICRecoveryMetricsUpdated = {
 ~~~
 {: #quic-recoverymetricsupdated-def title="QUICRecoveryMetricsUpdated definition"}
 
-To make logging easier, implementations MAY log values that are the same as
-previously reported values; for example, two consecutive
-`recovery_metrics_updated` events can report the same `min_rtt`. However,
-implementations SHOULD try to log only values that changed.
+Implementations SHOULD log only values that changed. To make logging easier,
+they can repeat a previously reported value; for example, two consecutive
+`recovery_metrics_updated` events can report the same `min_rtt`.
 
 Metrics that this document does not define, such as those of other loss
 detection and recovery algorithms, can be added through
