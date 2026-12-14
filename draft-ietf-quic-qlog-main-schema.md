@@ -560,19 +560,11 @@ VantagePoint = {
     ? flow: VantagePointFlow
 }
 
-; client = endpoint which initiates the connection
-; server = endpoint which accepts the connection
-; network = observer in between client and server
 VantagePointType = "client" /
                    "server" /
                    "network" /
                    "unknown"
 
-; client = vantage point follows client data flow semantics
-;          (a "packet sent" event goes towards the server)
-; server = vantage point follows server data flow semantics
-;          (a "packet sent" event goes towards the client)
-; unknown = the flow's direction is unknown
 VantagePointFlow = "client" /
                    "server" /
                    "unknown"
@@ -595,6 +587,13 @@ JSON serialization examples:
 ~~~~~~~~
 {: #vantage-point-ex title="VantagePoint example"}
 
+Meaning of the different values for the `type` field:
+
+  * "client" indicates the endpoint that initiates the connection.
+  * "server" indicates the endpoint that accepts the connection.
+  * "network" indicates an observer between the client and the server.
+  * "unknown" indicates that the type of the vantage point is unknown.
+
 For a "network" vantage point, such as a packet capture, the `flow` field says
 which endpoint's perspective the events follow. This gives events such as
 "packet sent" and "packet received" a direction. A "client" or "server" vantage
@@ -604,10 +603,10 @@ privacy.
 
 Meaning of the different values for the `flow` field:
 
-  * "client" indicates that this vantage point follows client data flow semantics (a
-    "packet sent" event goes in the direction of the server).
-  * "server" indicates that this vantage point follows server data flow semantics (a
-    "packet sent" event goes in the direction of the client).
+  * "client" indicates that this vantage point follows client data flow
+    semantics (a "packet sent" event goes in the direction of the server).
+  * "server" indicates that this vantage point follows server data flow
+    semantics (a "packet sent" event goes in the direction of the client).
   * "unknown" indicates that the flow's direction is unknown.
 
 If `vantage_point` contains "unknown" values, a tool can infer the semantics
