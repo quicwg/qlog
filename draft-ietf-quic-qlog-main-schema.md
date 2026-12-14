@@ -1765,23 +1765,19 @@ JSON Text Sequences ({{format-json-seq}}). {{json-interop}} presents
 interoperability considerations for both formats, and {{other-formats}} covers
 file size and other formats.
 
+Both formats use UTF-8, as required by {{Section 8.1 of !RFC8259}} and
+{{Section 2 of RFC7464}}. When serializing to either format, the CDDL-to-JSON
+mapping defined in {{Appendix E of CDDL}} SHOULD be used, except that uint64
+values can be encoded as JSON strings; see {{json-interop}}.
+
 Serialization formats require appropriate deserializers/parsers. The
 `serialization_format` field ({{abstract-logfile}}) is used to indicate the
 chosen serialization format.
 
 ## qlog to JSON Mapping {#format-json}
 
-When mapping qlog to JSON, QlogFile ({{qlog-file-def}}) is used. The
-Media Type is "application/qlog+json" per {{!RFC6839}}. The file
-extension/suffix SHOULD be ".qlog".
-
-In accordance with {{Section 8.1 of !RFC8259}}, JSON files are required to use
-UTF-8 both for the file itself and the string values it contains.
-
-In order to serialize CDDL-based qlog event and data structure
-definitions to JSON, the official CDDL-to-JSON mapping defined in
-{{Appendix E of CDDL}} SHOULD be employed, except that uint64 values can be
-encoded as JSON strings; see {{json-interop}}.
+A JSON qlog file uses the QlogFile schema ({{qlog-file-def}}). Its media type is
+"application/qlog+json" {{!RFC6839}}. The file extension SHOULD be ".qlog".
 
 ## qlog to JSON Text Sequences Mapping {#format-json-seq}
 
@@ -1819,11 +1815,6 @@ different sources in a single JSON-SEQ qlog file.
 When mapping qlog to JSON-SEQ, the Media Type is "application/qlog+json-seq" per
 {{!RFC8091}}. The file extension/suffix SHOULD be ".sqlog" (for "streaming"
 qlog).
-
-In order to serialize CDDL-based qlog event and data structure
-definitions to JSON-SEQ, the official CDDL-to-JSON mapping defined in
-{{Appendix E of CDDL}} SHOULD be employed, except that uint64 values can be
-encoded as JSON strings; see {{json-interop}}.
 
 
 ### Supporting JSON Text Sequences in Tooling
