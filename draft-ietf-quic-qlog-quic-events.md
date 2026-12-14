@@ -756,8 +756,6 @@ QUICParametersRestored = {
     ? max_datagram_frame_size: uint64
 
     ; RFC 9287
-    ; can only be restored at the client.
-    ; servers MUST NOT restore this parameter!
     ? grease_quic_bit: bool
 
     ; draft-ietf-quic-reliable-stream-reset
