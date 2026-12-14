@@ -318,7 +318,7 @@ one or more vantage points. Its top-level element contains a small set of
 QlogFile = {
     ~LogFile
     ? traces: [+ Trace /
-                TraceError]
+                 TraceError]
 }
 ~~~
 {: #qlog-file-def title="QlogFile definition"}
@@ -1597,7 +1597,7 @@ that they can be correlated with other events. The namespace identifier is
 
 ~~~ cddl
 SimulationEventData = SimulationScenario /
-                SimulationMarker
+                      SimulationMarker
 
 $ProtocolEventData /= SimulationEventData
 ~~~

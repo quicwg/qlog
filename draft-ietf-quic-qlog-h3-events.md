@@ -173,14 +173,14 @@ described in {{Section 9.2 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTP3EventData = HTTP3ParametersSet /
-              HTTP3ParametersRestored /
-              HTTP3StreamTypeSet /
-              HTTP3PriorityUpdated /
-              HTTP3FrameCreated /
-              HTTP3FrameParsed /
-              HTTP3DatagramCreated /
-              HTTP3DatagramParsed /
-              HTTP3PushResolved
+                 HTTP3ParametersRestored /
+                 HTTP3StreamTypeSet /
+                 HTTP3PriorityUpdated /
+                 HTTP3FrameCreated /
+                 HTTP3FrameParsed /
+                 HTTP3DatagramCreated /
+                 HTTP3DatagramParsed /
+                 HTTP3PushResolved
 
 $ProtocolEventData /= HTTP3EventData
 ~~~
@@ -313,13 +313,13 @@ HTTP3StreamTypeSet = {
     * $$http3-streamtypeset-extension
 }
 
-$HTTP3StreamType /=   "request" /
-                      "control" /
-                      "push" /
-                      "reserved" /
-                      "unknown" /
-                      "qpack_encode" /
-                      "qpack_decode"
+$HTTP3StreamType /= "request" /
+                    "control" /
+                    "push" /
+                    "reserved" /
+                    "unknown" /
+                    "qpack_encode" /
+                    "qpack_decode"
 ~~~
 {: #h3-streamtypeset-def title="HTTP3StreamTypeSet definition"}
 
@@ -346,13 +346,13 @@ HTTP3PriorityUpdated = {
     new: HTTP3Priority
 
     ? trigger: "client_signal_received" /
-                "local" /
-                "other"
+               "local" /
+               "other"
 
     ? reason: "client_signal_only" /
-               "client_server_merged" /
-               "local_policy" /
-               "other"
+              "client_server_merged" /
+              "local_policy" /
+              "other"
 
     * $$http3-priorityupdated-extension
 }
@@ -467,7 +467,7 @@ HTTP3PushResolved = {
 }
 
 HTTP3PushDecision = "claimed" /
-                 "abandoned"
+                    "abandoned"
 ~~~
 {: #h3-pushresolved-def title="HTTP3PushResolved definition"}
 
@@ -631,12 +631,12 @@ HTTP3Setting = {
 }
 
 $HTTP3SettingsName /= "settings_qpack_max_table_capacity" /
-                   "settings_max_field_section_size" /
-                   "settings_qpack_blocked_streams" /
-                   "settings_enable_connect_protocol" /
-                   "settings_h3_datagram" /
-                   "reserved" /
-                   "unknown"
+                      "settings_max_field_section_size" /
+                      "settings_qpack_blocked_streams" /
+                      "settings_enable_connect_protocol" /
+                      "settings_h3_datagram" /
+                      "reserved" /
+                      "unknown"
 ~~~
 {: #h3settingsframe-def title="HTTP3SettingsFrame definition"}
 
@@ -751,28 +751,28 @@ HTTP3OriginFrame = {
 
 ~~~ cddl
 HTTP3ApplicationError = "http_no_error" /
-                       "http_general_protocol_error" /
-                       "http_internal_error" /
-                       "http_stream_creation_error" /
-                       "http_closed_critical_stream" /
-                       "http_frame_unexpected" /
-                       "http_frame_error" /
-                       "http_excessive_load" /
-                       "http_id_error" /
-                       "http_settings_error" /
-                       "http_missing_settings" /
-                       "http_request_rejected" /
-                       "http_request_cancelled" /
-                       "http_request_incomplete" /
-                       "http_message_error" /
-                       "http_connect_error" /
-                       "http_version_fallback" /
-                       ; RFC9204
-                       "qpack_decompression_failed" /
-                       "qpack_encoder_stream_error" /
-                       "qpack_decoder_stream_error" /
-                       ; RFC9297
-                       "http_datagram_error"
+                        "http_general_protocol_error" /
+                        "http_internal_error" /
+                        "http_stream_creation_error" /
+                        "http_closed_critical_stream" /
+                        "http_frame_unexpected" /
+                        "http_frame_error" /
+                        "http_excessive_load" /
+                        "http_id_error" /
+                        "http_settings_error" /
+                        "http_missing_settings" /
+                        "http_request_rejected" /
+                        "http_request_cancelled" /
+                        "http_request_incomplete" /
+                        "http_message_error" /
+                        "http_connect_error" /
+                        "http_version_fallback" /
+                        ; RFC9204
+                        "qpack_decompression_failed" /
+                        "qpack_encoder_stream_error" /
+                        "qpack_decoder_stream_error" /
+                        ; RFC9297
+                        "http_datagram_error"
 ~~~
 {: #h3-applicationerror-def title="HTTP3ApplicationError definition"}
 

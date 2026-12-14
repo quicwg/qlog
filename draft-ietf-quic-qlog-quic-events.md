@@ -787,17 +787,17 @@ QUICPacketSent = {
     ? tuple: TupleID
 
     ? trigger:
-      ; RFC 9002 Section 6.1.1
-      "retransmit_reordered" /
-      ; RFC 9002 Section 6.1.2
-      "retransmit_timeout" /
-      ; RFC 9002 Section 6.2.4
-      "pto_probe" /
-      ; RFC 9002 6.2.3
-      "retransmit_crypto" /
-      ; needed for some CCs to figure out bandwidth allocations
-      ; when there are no normal sends
-      "cc_bandwidth_probe"
+        ; RFC 9002 Section 6.1.1
+        "retransmit_reordered" /
+        ; RFC 9002 Section 6.1.2
+        "retransmit_timeout" /
+        ; RFC 9002 Section 6.2.4
+        "pto_probe" /
+        ; RFC 9002 6.2.3
+        "retransmit_crypto" /
+        ; needed for some CCs to figure out bandwidth allocations
+        ; when there are no normal sends
+        "cc_bandwidth_probe"
 
     * $$quic-packetsent-extension
 }
@@ -1077,17 +1077,17 @@ QUICStreamStateUpdated = {
     stream_side: "sending" /
                  "receiving"
     ? trigger:
-      ; stream state change was initiated by a local action
-      "local" /
-      ; stream state change was initiated by a remote action
-      "remote"
+        ; stream state change was initiated by a local action
+        "local" /
+        ; stream state change was initiated by a remote action
+        "remote"
 
     * $$quic-streamstateupdated-extension
 }
 
-BaseStreamStates =  "idle" /
-                    "open" /
-                    "closed"
+BaseStreamStates = "idle" /
+                   "open" /
+                   "closed"
 
 GranularStreamStates =
     ; bidirectional stream states, RFC 9000 Section 3.4.
@@ -1253,9 +1253,9 @@ QUICStreamDataMoved = {
     * $$quic-streamdatamoved-extension
 }
 
-$DataLocation /=  "application" /
-                  "transport" /
-                  "network"
+$DataLocation /= "application" /
+                 "transport" /
+                 "network"
 
 $DataMovedAdditionalInfo /= "fin_set" /
                             "stream_reset"
@@ -1345,7 +1345,7 @@ QUICConnectionDataBlockedUpdated = {
 }
 
 $BlockedState /= "blocked" /
-               "unblocked"
+                 "unblocked"
 
 $BlockedReason /= "scheduling" /
                   "pacing" /
@@ -1866,15 +1866,15 @@ QUICECNStateUpdated = {
 }
 
 ECNState =
-  ; ECN testing in progress
-  "testing" /
-  ; ECN state unknown, waiting for acknowledgements
-  ; for testing packets
-  "unknown" /
-  ; ECN testing failed
-  "failed" /
-  ; testing was successful
-  "capable"
+    ; ECN testing in progress
+    "testing" /
+    ; ECN state unknown, waiting for acknowledgements
+    ; for testing packets
+    "unknown" /
+    ; ECN testing failed
+    "failed" /
+    ; testing was successful
+    "capable"
 ~~~
 {: #quic-ecnstateupdated-def title="QUICECNStateUpdated definition"}
 
@@ -1987,14 +1987,14 @@ TupleEndpointInfo = {
 ## PacketType
 
 ~~~ cddl
-$PacketType /=  "initial" /
-                "handshake" /
-                "0RTT" /
-                "1RTT" /
-                "retry" /
-                "version_negotiation" /
-                "stateless_reset" /
-                "unknown"
+$PacketType /= "initial" /
+               "handshake" /
+               "0RTT" /
+               "1RTT" /
+               "retry" /
+               "version_negotiation" /
+               "stateless_reset" /
+               "unknown"
 ~~~
 {: #packettype-def title="PacketType definition"}
 
@@ -2145,29 +2145,29 @@ the packet. This applies to every event with a `frames` field: `packet_sent`,
 The QUIC frame types defined in this document are as follows:
 
 ~~~ cddl
-QuicBaseFrames =  PaddingFrame /
-                  PingFrame /
-                  AckFrame /
-                  ResetStreamFrame /
-                  ResetStreamAtFrame /
-                  StopSendingFrame /
-                  CryptoFrame /
-                  NewTokenFrame /
-                  StreamFrame /
-                  MaxDataFrame /
-                  MaxStreamDataFrame /
-                  MaxStreamsFrame /
-                  DataBlockedFrame /
-                  StreamDataBlockedFrame /
-                  StreamsBlockedFrame /
-                  NewConnectionIDFrame /
-                  RetireConnectionIDFrame /
-                  PathChallengeFrame /
-                  PathResponseFrame /
-                  ConnectionCloseFrame /
-                  HandshakeDoneFrame /
-                  UnknownFrame /
-                  DatagramFrame
+QuicBaseFrames = PaddingFrame /
+                 PingFrame /
+                 AckFrame /
+                 ResetStreamFrame /
+                 ResetStreamAtFrame /
+                 StopSendingFrame /
+                 CryptoFrame /
+                 NewTokenFrame /
+                 StreamFrame /
+                 MaxDataFrame /
+                 MaxStreamDataFrame /
+                 MaxStreamsFrame /
+                 DataBlockedFrame /
+                 StreamDataBlockedFrame /
+                 StreamsBlockedFrame /
+                 NewConnectionIDFrame /
+                 RetireConnectionIDFrame /
+                 PathChallengeFrame /
+                 PathResponseFrame /
+                 ConnectionCloseFrame /
+                 HandshakeDoneFrame /
+                 UnknownFrame /
+                 DatagramFrame
 
 $QuicFrame /= QuicBaseFrames
 ~~~
@@ -2564,26 +2564,26 @@ point. It can be extended to support additional transport errors.
 
 ~~~ cddl
 $TransportError /= "no_error" /
-                 "internal_error" /
-                 "connection_refused" /
-                 "flow_control_error" /
-                 "stream_limit_error" /
-                 "stream_state_error" /
-                 "final_size_error" /
-                 "frame_encoding_error" /
-                 "transport_parameter_error" /
-                 "connection_id_limit_error" /
-                 "protocol_violation" /
-                 "invalid_token" /
-                 "application_error" /
-                 "crypto_buffer_exceeded" /
-                 "key_update_error" /
-                 "aead_limit_reached" /
-                 "no_viable_path" /
-                 "version_negotiation_error" /
-                 "unknown"
-                 ; there is no value to reflect CRYPTO_ERROR
-                 ; use the CryptoError type instead
+                   "internal_error" /
+                   "connection_refused" /
+                   "flow_control_error" /
+                   "stream_limit_error" /
+                   "stream_state_error" /
+                   "final_size_error" /
+                   "frame_encoding_error" /
+                   "transport_parameter_error" /
+                   "connection_id_limit_error" /
+                   "protocol_violation" /
+                   "invalid_token" /
+                   "application_error" /
+                   "crypto_buffer_exceeded" /
+                   "key_update_error" /
+                   "aead_limit_reached" /
+                   "no_viable_path" /
+                   "version_negotiation_error" /
+                   "unknown"
+                   ; there is no value to reflect CRYPTO_ERROR
+                   ; use the CryptoError type instead
 ~~~
 {: #transporterror-def title="TransportError definition"}
 
