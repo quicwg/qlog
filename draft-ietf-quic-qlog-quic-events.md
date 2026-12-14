@@ -405,10 +405,9 @@ can be less clear at the endpoint that receives the CONNECTION_CLOSE frame.
 
 ## spin_bit_updated {#quic-spinbitupdated}
 
-The `spin_bit_updated` event is emitted when the value of the QUIC latency spin
-bit changes; see {{Section 17.4 of QUIC-TRANSPORT}}. It SHOULD NOT be emitted
-when the spin bit is set to the value it already has. It has Base importance
-level.
+The `spin_bit_updated` event is emitted when the endpoint's spin value changes;
+see {{Section 17.4 of QUIC-TRANSPORT}}. It is not emitted when a received packet
+sets the spin value to the value it already has. It has Base importance level.
 
 ~~~ cddl
 QUICSpinBitUpdated = {
