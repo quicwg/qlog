@@ -147,6 +147,9 @@ TupleID and RawInfo types.
 Unless otherwise stated, a protocol codepoint value ({{Section 9.4 of
 QLOG-MAIN}}) is logged without variable-length integer encoding.
 
+Time values, including durations such as RTTs, timer granularity, and ACK
+delay, are in milliseconds; see {{Section 1.2 of QLOG-MAIN}}.
+
 Events are defined with an importance level as described in {{Section 9.3 of
 QLOG-MAIN}}.
 
@@ -1625,35 +1628,24 @@ discovery, and the initial and minimum congestion windows depend on it; see
 {{Section 7.2 of QUIC-RECOVERY}}.
 
 The `reordering_threshold` field contains the packet threshold for loss detection,
-or "disabled" if packet-threshold loss detection is disabled.
+or "disabled" if packet-threshold loss detection is disabled. The
+`time_threshold` field is a multiple of the RTT, and
+`persistent_congestion_threshold` is a multiple of the PTO. The
+`max_datagram_size` field and the congestion window fields are in bytes.
 
 ~~~ cddl
 QUICRecoveryParametersSet = {
     ; Loss detection, see RFC 9002 Appendix A.2
-    ; in packets
     ? reordering_threshold: uint16 / "disabled"
-
-    ; as RTT multiplier
     ? time_threshold: float32
-
-    ; in ms
     timer_granularity: uint16
-
-    ; in ms
     ? initial_rtt: float32
 
     ; Congestion control, see RFC 9002 Appendix B.2
-    ; in bytes
     ? max_datagram_size: uint32
-
-    ; in bytes
     ? initial_congestion_window: uint64
-
-    ; in bytes
     ? minimum_congestion_window: uint64
     ? loss_reduction_factor: float32
-
-    ; as PTO multiplier
     ? persistent_congestion_threshold: uint16
 
     ? congestion_controller: text
@@ -1706,9 +1698,7 @@ listed metrics.
 
 ~~~ cddl
 QUICRecoveryMetricsUpdated = {
-
     ; Loss detection, see RFC 9002 Appendix A.3
-    ; all following rtt fields are expressed in ms
     ? min_rtt: float32
     ? smoothed_rtt: float32
     ? latest_rtt: float32
@@ -1716,23 +1706,20 @@ QUICRecoveryMetricsUpdated = {
     ? pto_count: uint16
 
     ; Congestion control, see RFC 9002 Appendix B.2
-    ; in bytes
     ? congestion_window: uint64
     ? bytes_in_flight: uint64
-
-    ; in bytes
     ? ssthresh: uint64
-
-    ; sum over all packet number spaces
     ? packets_in_flight: uint64
-
-    ; in bits per second
     ? pacing_rate: uint64
 
     * $$quic-recoverymetricsupdated-extension
 }
 ~~~
 {: #quic-recoverymetricsupdated-def title="QUICRecoveryMetricsUpdated definition"}
+
+The `congestion_window`, `bytes_in_flight`, and `ssthresh` fields are in bytes,
+and `pacing_rate` is in bits per second. The `packets_in_flight` field counts
+packets in flight across all packet number spaces.
 
 Implementations SHOULD log only values that changed. To make logging easier,
 they can repeat a previously reported value; for example, two consecutive
@@ -2102,10 +2089,12 @@ or the time the token was created.
 ## StatelessResetToken
 
 ~~~ cddl
-; always 16 bytes
 StatelessResetToken = hexstring
 ~~~
 {: #stateless-reset-token-def title="StatelessResetToken definition"}
+
+A StatelessResetToken holds a 16-byte stateless reset token; see
+{{Section 10.3 of QUIC-TRANSPORT}}.
 
 The stateless reset token is defined in {{Section 10.3 of QUIC-TRANSPORT}}.
 
@@ -2211,8 +2200,6 @@ AckRange = [1*2 uint64]
 
 AckFrame = {
     frame_type: "ack"
-
-    ; in ms
     ? ack_delay: float32
 
     ? acked_ranges: [+ AckRange]
@@ -2252,13 +2239,14 @@ ResetStreamFrame = {
     error: $ApplicationError
 
     ? error_code: uint64
-
-    ; in bytes
     final_size: uint64
     ? raw: RawInfo
 }
 ~~~
 {: #resetstreamframe-def title="ResetStreamFrame definition"}
+
+The `final_size` field holds the Final Size field of the frame; see
+{{Section 19.4 of QUIC-TRANSPORT}}.
 
 ### ResetStreamAtFrame
 
@@ -2275,17 +2263,15 @@ ResetStreamAtFrame = {
     error: $ApplicationError
 
     ? error_code: uint64
-
-    ; in bytes
     final_size: uint64
-
-    ; in bytes
     reliable_size: uint64
-
     ? raw: RawInfo
 }
 ~~~
 {: #resetstreamatframe-def title="ResetStreamAtFrame definition"}
+
+The `final_size` and `reliable_size` fields hold the Final Size and Reliable
+Size fields of the frame; see {{Section 4 of RESET-STREAM-AT}}.
 
 
 ### StopSendingFrame
@@ -2458,26 +2444,28 @@ RetireConnectionIDFrame = {
 ~~~ cddl
 PathChallengeFrame = {
     frame_type: "path_challenge"
-
-    ; always 8 bytes
     ? data: hexstring
     ? raw: RawInfo
 }
 ~~~
 {: #pathchallengeframe-def title="PathChallengeFrame definition"}
 
+The `data` field holds the 8-byte Data field of the frame; see
+{{Section 19.17 of QUIC-TRANSPORT}}.
+
 ### PathResponseFrame
 
 ~~~ cddl
 PathResponseFrame = {
     frame_type: "path_response"
-
-    ; always 8 bytes
     ? data: hexstring
     ? raw: RawInfo
 }
 ~~~
 {: #pathresponseframe-def title="PathResponseFrame definition"}
+
+The `data` field holds the 8-byte Data field of the frame; see
+{{Section 19.18 of QUIC-TRANSPORT}}.
 
 ### ConnectionCloseFrame
 
