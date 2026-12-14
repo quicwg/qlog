@@ -1854,38 +1854,44 @@ When QLOGDIR is used, the implementation chooses the naming scheme for the qlog
 files, typically based on the context or protocols in use. For example, a QUIC
 implementation can use the Original Destination Connection ID (ODCID), followed
 by the vantage point type of the logging endpoint and a locally generated random
-value; see {{Section 1.1 of QLOG-QUIC}} and {{file-naming}}. {{qlogdir-example}}
-shows examples for QUIC.
+value; see {{Section 1.1 of QLOG-QUIC}} and {{file-naming}}.
 
-~~~~~~~~
-Command: QLOGFILE=/srv/qlogs/client.qlog quicclientbinary
+The following examples use a QUIC client executable named quicclientbinary and
+a QUIC server executable named quicserverbinary.
 
-Should result in the quicclientbinary executable logging a
-single qlog file named client.qlog in the /srv/qlogs directory.
-This is for example useful in tests when the client sets up
-just a single connection and then exits.
+A client that sets up a single connection and then exits, for example in a
+test, can log to a single qlog file named client.qlog in the /srv/qlogs
+directory:
 
-Command: QLOGDIR=/srv/qlogs/ quicserverbinary
+~~~
+QLOGFILE=/srv/qlogs/client.qlog quicclientbinary
+~~~
 
-Should result in the quicserverbinary executable generating
-several log files, one for each QUIC connection.
-Given two QUIC connections, with ODCID values
-"5e1f0a8c3b2d4967" and "c47a2e9d10f6b358" respectively, this would
-result in two files, each with a locally generated random value:
+A server can log each connection to its own file in a directory:
+
+~~~
+QLOGDIR=/srv/qlogs/ quicserverbinary
+~~~
+
+The server creates one qlog file for each QUIC connection. For two connections
+with ODCID values "5e1f0a8c3b2d4967" and "c47a2e9d10f6b358", it creates two
+files, each with a locally generated random value:
+
+~~~
 /srv/qlogs/5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog
 /srv/qlogs/c47a2e9d10f6b358_server_3a9c0e7d52f18b46.qlog
+~~~
 
-Command: QLOGFILE=/srv/qlogs/server.qlog quicserverbinary
+A server can also log all connections to a single qlog file named server.qlog
+in the /srv/qlogs directory:
 
-Should result in the quicserverbinary executable logging
-a single qlog file named server.qlog in the /srv/qlogs directory.
-Given that the server handled two QUIC connections before it was
-shut down, with ODCID values "5e1f0a8c3b2d4967" and
-"c47a2e9d10f6b358" respectively, this would result in event
-instances in the qlog file being tagged with the "group_id" field
-with values "5e1f0a8c3b2d4967" and "c47a2e9d10f6b358".
-~~~~~~~~
-{: #qlogdir-example title="Environment variable examples for a QUIC implementation"}
+~~~
+QLOGFILE=/srv/qlogs/server.qlog quicserverbinary
+~~~
+
+For two connections with ODCID values "5e1f0a8c3b2d4967" and
+"c47a2e9d10f6b358", the events in the file carry the `group_id` values
+"5e1f0a8c3b2d4967" and "c47a2e9d10f6b358".
 
 # Tooling Considerations {#tooling}
 
