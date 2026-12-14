@@ -2624,16 +2624,10 @@ QUICPacketSent = {
     ? tuple: TupleID
 
     ? trigger:
-        ; RFC 9002 Section 6.1.1
         "retransmit_reordered" /
-        ; RFC 9002 Section 6.1.2
         "retransmit_timeout" /
-        ; RFC 9002 Section 6.2.4
         "pto_probe" /
-        ; RFC 9002 Section 6.2.3
         "retransmit_crypto" /
-        ; needed for some CCs to figure out bandwidth allocations
-        ; when there are no normal sends
         "cc_bandwidth_probe"
 
     * $$quic-packetsent-extension
@@ -2654,6 +2648,25 @@ Stateless Reset (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-10.3"
 Negotiation packet (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-17.2.1" class="relref">Section 17.2.1</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>).<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 <p id="section-5.4-6">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
 <p id="section-5.4-7">The <code>is_mtu_probe_packet</code> field defaults to false.<a href="#section-5.4-7" class="pilcrow">¶</a></p>
+<p id="section-5.4-8">If the packet is not part of normal transmission, the <code>trigger</code> field shows why
+it was sent:<a href="#section-5.4-8" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.4-9.1">
+            <p id="section-5.4-9.1.1">"retransmit_reordered": <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.1.1" class="relref">Section 6.1.1</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span><a href="#section-5.4-9.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.4-9.2">
+            <p id="section-5.4-9.2.1">"retransmit_timeout": <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.1.2" class="relref">Section 6.1.2</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span><a href="#section-5.4-9.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.4-9.3">
+            <p id="section-5.4-9.3.1">"pto_probe": <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.2.4" class="relref">Section 6.2.4</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span><a href="#section-5.4-9.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.4-9.4">
+            <p id="section-5.4-9.4.1">"retransmit_crypto": <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.2.3" class="relref">Section 6.2.3</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span><a href="#section-5.4-9.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.4-9.5">
+            <p id="section-5.4-9.5.1">"cc_bandwidth_probe": a congestion controller probe for available bandwidth<a href="#section-5.4-9.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
 </section>
 </div>
 <div id="quic-packetreceived">
@@ -2881,8 +2894,8 @@ QUICUDPDatagramsSent = {
 </div>
 <p id="section-5.9-3">The RawInfo fields exclude UDP headers, because QUIC implementations do not
 always handle UDP directly.<a href="#section-5.9-3" class="pilcrow">¶</a></p>
-<p id="section-5.9-4">If an event omits the <code>ecn</code> field, the ECN bits are the same as on the last
-<code>udp_datagrams_sent</code> event.<a href="#section-5.9-4" class="pilcrow">¶</a></p>
+<p id="section-5.9-4">If an event omits the <code>ecn</code> field, the Explicit Congestion Notification (ECN)
+bits are the same as on the last <code>udp_datagrams_sent</code> event.<a href="#section-5.9-4" class="pilcrow">¶</a></p>
 <p id="section-5.9-5">The <code>datagram_payload_checksums</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.9-5" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2999,23 +3012,18 @@ BaseStreamStates = "idle" /
                    "closed"
 
 GranularStreamStates =
-    ; bidirectional stream states, RFC 9000 Section 3.4.
     "half_closed_local" /
     "half_closed_remote" /
-    ; sending-side stream states, RFC 9000 Section 3.1.
     "ready" /
     "send" /
     "data_sent" /
     "reset_sent" /
-    ; receive-side stream states, RFC 9000 Section 3.2.
     "receive" /
     "size_known" /
     "data_read" /
     "reset_read" /
-    ; both-side states
     "data_received" /
     "reset_received" /
-    ; defined by qlog: the implementation freed the stream's state
     "destroyed"
 
 $StreamState /= BaseStreamStates / GranularStreamStates
@@ -3028,9 +3036,29 @@ $StreamState /= BaseStreamStates / GranularStreamStates
 <p id="section-5.12-5">QUIC implementations <span class="bcp14">SHOULD</span> log the BaseStreamStates, and can add the
 GranularStreamStates when more in-depth debugging is required. A tool can show
 both kinds in the same way.<a href="#section-5.12-5" class="pilcrow">¶</a></p>
-<p id="section-5.12-6">The <code>trigger</code> field can show which endpoint initiated a state change, for
+<p id="section-5.12-6">Most GranularStreamStates are stream states from <span>[<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>:<a href="#section-5.12-6" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.12-7.1">
+            <p id="section-5.12-7.1.1">The bidirectional stream states (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-3.4" class="relref">Section 3.4</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>) are
+"half_closed_local" and "half_closed_remote".<a href="#section-5.12-7.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.12-7.2">
+            <p id="section-5.12-7.2.1">The sending-side states (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-3.1" class="relref">Section 3.1</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>) are "ready",
+"send", "data_sent", and "reset_sent".<a href="#section-5.12-7.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.12-7.3">
+            <p id="section-5.12-7.3.1">The receiving-side states (<span><a href="https://rfc-editor.org/rfc/rfc9000#section-3.2" class="relref">Section 3.2</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>) are "receive",
+"size_known", "data_read", and "reset_read".<a href="#section-5.12-7.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.12-7.4">
+            <p id="section-5.12-7.4.1">The states "data_received" and "reset_received" occur on both sides.<a href="#section-5.12-7.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-5.12-8">The "destroyed" state is defined by qlog: the implementation has freed the
+stream's state.<a href="#section-5.12-8" class="pilcrow">¶</a></p>
+<p id="section-5.12-9">The <code>trigger</code> field can show which endpoint initiated a state change, for
 example when a stream is closed because of a RESET_STREAM or STOP_SENDING
-frame.<a href="#section-5.12-6" class="pilcrow">¶</a></p>
+frame.<a href="#section-5.12-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="frame-related-events">
@@ -3528,7 +3556,6 @@ implementation. Implementers can add fields to this event through
 <figure id="figure-31">
           <div class="lang-cddl sourcecode" id="section-5.22-8.1">
 <pre>
-; a non-exhaustive list of typically employed timers
 $TimerType /= "ack" /
               "pto" /
               "loss_timeout" /
@@ -3538,12 +3565,7 @@ $TimerType /= "ack" /
 
 QUICTimerUpdated = {
     ? timer_type: $TimerType
-
-    ; to disambiguate in case there are multiple timers
-    ; of the same type
     ? timer_id: uint64
-
-    ; if used for recovery timers, this can be useful information
     ? packet_number_space: $PacketNumberSpace
     event_type: "set" /
                 "expired" /
@@ -3559,8 +3581,11 @@ QUICTimerUpdated = {
 <a href="#name-quictimerupdated-definition" class="selfRef">QUICTimerUpdated definition</a>
           </figcaption></figure>
 </div>
-<p id="section-5.22-9">If <code>event_type</code> is "set", the <code>delta</code> field holds the time in milliseconds from
-this event's timestamp until the timer expires.<a href="#section-5.22-9" class="pilcrow">¶</a></p>
+<p id="section-5.22-9">The <code>timer_id</code> field distinguishes timers of the same type. For a recovery
+timer, the <code>packet_number_space</code> field gives the packet number space that the
+timer applies to.<a href="#section-5.22-9" class="pilcrow">¶</a></p>
+<p id="section-5.22-10">If <code>event_type</code> is "set", the <code>delta</code> field holds the time in milliseconds from
+this event's timestamp until the timer expires.<a href="#section-5.22-10" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3862,14 +3887,14 @@ probe. The loss of such a packet is not a reliable sign of congestion; see
 declared the packet lost:<a href="#section-7.4-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.4-7.1">
-            <p id="section-7.4-7.1.1"><code>reordering_threshold</code>: the packet threshold was exceeded; see <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.1.1" class="relref">Section 6.1.1</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>.<a href="#section-7.4-7.1.1" class="pilcrow">¶</a></p>
+            <p id="section-7.4-7.1.1">"reordering_threshold": <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.1.1" class="relref">Section 6.1.1</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span><a href="#section-7.4-7.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-7.4-7.2">
-            <p id="section-7.4-7.2.1"><code>time_threshold</code>: the time threshold was exceeded; see <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.1.2" class="relref">Section 6.1.2</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>.<a href="#section-7.4-7.2.1" class="pilcrow">¶</a></p>
+            <p id="section-7.4-7.2.1">"time_threshold": <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.1.2" class="relref">Section 6.1.2</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span><a href="#section-7.4-7.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-7.4-7.3">
-            <p id="section-7.4-7.3.1"><code>pto_expired</code>: the probe timeout expired, and the sender declared the packet
-lost instead of sending a probe; see <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.2.4" class="relref">Section 6.2.4</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>.<a href="#section-7.4-7.3.1" class="pilcrow">¶</a></p>
+            <p id="section-7.4-7.3.1">"pto_expired": the probe timeout expired, and the sender declared the packet
+lost instead of sending a probe; see <span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.2.4" class="relref">Section 6.2.4</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span><a href="#section-7.4-7.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -4439,9 +4464,6 @@ AckFrame = {
     ? ack_delay: float32
 
     ? acked_ranges: [+ AckRange]
-
-    ; ECN (explicit congestion notification) related fields
-    ; (not always present)
     ? ect1: uint64
     ? ect0: uint64
     ? ce: uint64
@@ -4462,6 +4484,8 @@ number in the range, both included. For example, <code>acked_ranges</code> can b
 <p id="section-8.13.3-4">The two numbers in a range can be equal; for example, <code>[120,120]</code> means that
 packet 120 was acknowledged. In that case, implementations <span class="bcp14">SHOULD</span> log <code>[120]</code>
 instead, and tools <span class="bcp14">MUST</span> handle both forms.<a href="#section-8.13.3-4" class="pilcrow">¶</a></p>
+<p id="section-8.13.3-5">The <code>ect0</code>, <code>ect1</code>, and <code>ce</code> fields hold the ECN Counts of the frame. Only ACK
+frames of type 0x03 carry them; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-19.3" class="relref">Section 19.3</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>.<a href="#section-8.13.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="resetstreamframe">

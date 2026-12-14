@@ -970,16 +970,10 @@ Table of Contents
        ? tuple: TupleID
 
        ? trigger:
-           ; RFC 9002 Section 6.1.1
            "retransmit_reordered" /
-           ; RFC 9002 Section 6.1.2
            "retransmit_timeout" /
-           ; RFC 9002 Section 6.2.4
            "pto_probe" /
-           ; RFC 9002 Section 6.2.3
            "retransmit_crypto" /
-           ; needed for some CCs to figure out bandwidth allocations
-           ; when there are no normal sends
            "cc_bandwidth_probe"
 
        * $$quic-packetsent-extension
@@ -1002,6 +996,20 @@ Table of Contents
    The datagram_payload_checksum field is described in Section 9.
 
    The is_mtu_probe_packet field defaults to false.
+
+   If the packet is not part of normal transmission, the trigger field
+   shows why it was sent:
+
+   *  "retransmit_reordered": Section 6.1.1 of [QUIC-RECOVERY]
+
+   *  "retransmit_timeout": Section 6.1.2 of [QUIC-RECOVERY]
+
+   *  "pto_probe": Section 6.2.4 of [QUIC-RECOVERY]
+
+   *  "retransmit_crypto": Section 6.2.3 of [QUIC-RECOVERY]
+
+   *  "cc_bandwidth_probe": a congestion controller probe for available
+      bandwidth
 
 5.5.  packet_received
 
@@ -1184,8 +1192,8 @@ Table of Contents
    The RawInfo fields exclude UDP headers, because QUIC implementations
    do not always handle UDP directly.
 
-   If an event omits the ecn field, the ECN bits are the same as on the
-   last udp_datagrams_sent event.
+   If an event omits the ecn field, the Explicit Congestion Notification
+   (ECN) bits are the same as on the last udp_datagrams_sent event.
 
    The datagram_payload_checksums field is described in Section 9.
 
@@ -1282,23 +1290,18 @@ Table of Contents
                       "closed"
 
    GranularStreamStates =
-       ; bidirectional stream states, RFC 9000 Section 3.4.
        "half_closed_local" /
        "half_closed_remote" /
-       ; sending-side stream states, RFC 9000 Section 3.1.
        "ready" /
        "send" /
        "data_sent" /
        "reset_sent" /
-       ; receive-side stream states, RFC 9000 Section 3.2.
        "receive" /
        "size_known" /
        "data_read" /
        "reset_read" /
-       ; both-side states
        "data_received" /
        "reset_received" /
-       ; defined by qlog: the implementation freed the stream's state
        "destroyed"
 
    $StreamState /= BaseStreamStates / GranularStreamStates
@@ -1308,6 +1311,23 @@ Table of Contents
    QUIC implementations SHOULD log the BaseStreamStates, and can add the
    GranularStreamStates when more in-depth debugging is required.  A
    tool can show both kinds in the same way.
+
+   Most GranularStreamStates are stream states from [QUIC-TRANSPORT]:
+
+   *  The bidirectional stream states (Section 3.4 of [QUIC-TRANSPORT])
+      are "half_closed_local" and "half_closed_remote".
+
+   *  The sending-side states (Section 3.1 of [QUIC-TRANSPORT]) are
+      "ready", "send", "data_sent", and "reset_sent".
+
+   *  The receiving-side states (Section 3.2 of [QUIC-TRANSPORT]) are
+      "receive", "size_known", "data_read", and "reset_read".
+
+   *  The states "data_received" and "reset_received" occur on both
+      sides.
+
+   The "destroyed" state is defined by qlog: the implementation has
+   freed the stream's state.
 
    The trigger field can show which endpoint initiated a state change,
    for example when a stream is closed because of a RESET_STREAM or
@@ -1715,7 +1735,6 @@ Table of Contents
    through $$quic-timerupdated-extension, or add timer types through
    $TimerType.
 
-   ; a non-exhaustive list of typically employed timers
    $TimerType /= "ack" /
                  "pto" /
                  "loss_timeout" /
@@ -1725,12 +1744,7 @@ Table of Contents
 
    QUICTimerUpdated = {
        ? timer_type: $TimerType
-
-       ; to disambiguate in case there are multiple timers
-       ; of the same type
        ? timer_id: uint64
-
-       ; if used for recovery timers, this can be useful information
        ? packet_number_space: $PacketNumberSpace
        event_type: "set" /
                    "expired" /
@@ -1742,6 +1756,10 @@ Table of Contents
    }
 
                    Figure 31: QUICTimerUpdated definition
+
+   The timer_id field distinguishes timers of the same type.  For a
+   recovery timer, the packet_number_space field gives the packet number
+   space that the timer applies to.
 
    If event_type is "set", the delta field holds the time in
    milliseconds from this event's timestamp until the timer expires.
@@ -2010,15 +2028,13 @@ Table of Contents
    The trigger field SHOULD be logged.  Its value shows how loss
    detection declared the packet lost:
 
-   *  reordering_threshold: the packet threshold was exceeded; see
-      Section 6.1.1 of [QUIC-RECOVERY].
+   *  "reordering_threshold": Section 6.1.1 of [QUIC-RECOVERY]
 
-   *  time_threshold: the time threshold was exceeded; see Section 6.1.2
-      of [QUIC-RECOVERY].
+   *  "time_threshold": Section 6.1.2 of [QUIC-RECOVERY]
 
-   *  pto_expired: the probe timeout expired, and the sender declared
+   *  "pto_expired": the probe timeout expired, and the sender declared
       the packet lost instead of sending a probe; see Section 6.2.4 of
-      [QUIC-RECOVERY].
+      [QUIC-RECOVERY]
 
 7.5.  marked_for_retransmit
 
@@ -2412,9 +2428,6 @@ Table of Contents
        ? ack_delay: float32
 
        ? acked_ranges: [+ AckRange]
-
-       ; ECN (explicit congestion notification) related fields
-       ; (not always present)
        ? ect1: uint64
        ? ect0: uint64
        ? ce: uint64
@@ -2434,6 +2447,10 @@ Table of Contents
    The two numbers in a range can be equal; for example, [120,120] means
    that packet 120 was acknowledged.  In that case, implementations
    SHOULD log [120] instead, and tools MUST handle both forms.
+
+   The ect0, ect1, and ce fields hold the ECN Counts of the frame.  Only
+   ACK frames of type 0x03 carry them; see Section 19.3 of
+   [QUIC-TRANSPORT].
 
 8.13.4.  ResetStreamFrame
 
