@@ -60,14 +60,13 @@ informative:
 
 --- abstract
 
-qlog provides extensible structured logging for network protocols, allowing for
-easy sharing of data that benefits common debug and analysis methods and
-tooling. This document describes key concepts of qlog: formats, files, traces,
-events, and extension points. This definition includes the high-level log file
-schemas, and generic event schemas. Requirements and guidelines for creating
-protocol-specific event schemas are also presented. All schemas are defined
-independent of serialization format, allowing logs to be represented in various
-ways such as JSON, CSV, or protobuf.
+This document defines qlog, an extensible structured logging format for network
+protocols, so that logs can be shared and analyzed with common tools. It
+describes the key concepts of qlog: formats, files, traces, events, and
+extension points. It defines the high-level log file schemas and generic event
+schemas, and it gives requirements and guidelines for defining protocol-specific
+event schemas. The schemas are independent of serialization format. This
+document maps them to JSON and JSON Text Sequences.
 
 --- note_Note_to_Readers
 
@@ -82,38 +81,29 @@ of this document.
 
 # Introduction
 
-Endpoint logging is a useful strategy for capturing and understanding how
-applications using network protocols are behaving, particularly where protocols
-have an encrypted wire image that restricts observers' ability to see what is
-happening.
+Endpoint logging records how applications that use network protocols behave.
+This matters most for protocols whose encrypted wire image limits what observers
+can see.
 
-Many applications implement logging using a custom, non-standard logging format.
-This has an effect on the tools and methods that are used to
-analyze the logs, for example to perform root cause analysis of an
-interoperability failure between distinct implementations. A lack of a common
-format impedes the development of common tooling that can be used by all parties
-that have access to logs.
+Many applications log in a custom, non-standard format. Each format needs its
+own analysis tools, for example to find the root cause of an interoperability
+failure between two implementations. A common format lets every party with
+access to the logs use the same tools.
 
-qlog is an extensible structured logging for network protocols that allows for
-easy sharing of data that benefits common debug and analysis methods and
-tooling. This document describes key concepts of qlog: formats, files, traces,
-events, and extension points. This definition includes the high-level log file
-schemas, and generic event schemas. Requirements and guidelines for creating
-protocol-specific event schemas are also presented. Accompanying documents
-define event schemas for QUIC ({{QLOG-QUIC}}) and HTTP/3 ({{QLOG-H3}}).
+This document defines qlog, an extensible structured logging format for network
+protocols, so that logs can be shared and analyzed with common tools. It
+describes the key concepts of qlog: formats, files, traces, events, and
+extension points. It defines the high-level log file schemas and generic event
+schemas, and it gives requirements and guidelines for defining protocol-specific
+event schemas. {{QLOG-QUIC}} and {{QLOG-H3}} define event schemas for QUIC and
+HTTP/3.
 
-The goal of qlog is to provide amenities and default characteristics that each
-logging file should contain (or should be able to contain), such that generic
-and reusable toolsets can be created that can deal with logs from a variety of
-different protocols and use cases.
-
-As such, qlog provides versioning, metadata inclusion, log aggregation, event
-grouping and log file size reduction techniques.
-
-All qlog schemas can be serialized in many ways (e.g., JSON, CBOR, protobuf,
-etc). This document describes only how to employ JSON {{!RFC8259}}, its subset
-I-JSON {{!RFC7493}}, and its streamable derivative JSON Text Sequences
-{{!RFC7464}}.
+The qlog schemas can be serialized in many formats, such as JSON, CBOR, or
+protobuf. This document maps the QlogFile schema to JSON {{!RFC8259}}
+({{format-json}}) and the QlogFileSeq schema to the streamable JSON Text
+Sequences format {{!RFC7464}} ({{format-json-seq}}). It also gives
+interoperability considerations for both, based on I-JSON {{!RFC7493}}
+({{json-interop}}).
 
 
 ## Conventions and Terminology
