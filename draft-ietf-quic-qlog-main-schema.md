@@ -1469,6 +1469,98 @@ event schema can pair the field with a second field of type `hexstring` that
 holds the raw bytes. That second field is named after the text field with a
 `_bytes` suffix, such as `reason_bytes` for `reason`.
 
+## Raw Packet and Frame Information {#raw-info}
+
+Event definitions can include most of the raw wire image, such as byte lengths
+and byte values, for example to investigate or tune packetization behavior, or
+to measure encoding and framing overhead. These fields are not always needed,
+can be large, and can have a considerable privacy and security impact (see
+{{privacy}}). Event definitions group them in an optional field named `raw` of
+type RawInfo. The meaning of entities, headers, trailers, and payloads depends
+on the protocol.
+
+~~~ cddl
+RawInfo = {
+    ? length: uint64
+    ? payload_length: uint64
+    ? data: hexstring
+}
+~~~
+{: #raw-info-def title="RawInfo definition"}
+
+The `length` field holds the byte length of the full entity, such as a packet
+or frame, including any headers and trailers. The `payload_length` field holds
+the byte length of the entity's payload, excluding any headers and trailers. The
+`data` field holds the contents of the full entity, including any headers and
+trailers.
+
+All fields in RawInfo are defined as optional. It is acceptable to log any field
+without the others. Logging length related fields and omitting the `data` field
+permits protocol debugging without the risk of logging potentially sensitive
+data. The `data` field, if logged, is not required to contain the contents of a
+full entity and can be truncated, see {{truncated-values}}. The length fields,
+if logged, SHOULD indicate the actual lengths as defined above, even if the
+data field is omitted or truncated.
+
+If an entity has an on-the-wire field that gives its length or the length of
+its payload, documents that define event schemas SHOULD log that value in
+RawInfo instead of defining a separate length field, to maintain consistency
+and prevent data duplication. The RawInfo field to use depends on what the
+on-the-wire length counts. For example, on the wire, the Length field of a QUIC
+STREAM frame counts only the stream data, so it is logged in
+`raw.payload_length`.
+
+This document does not specify explicit header_length or trailer_length fields.
+In protocols without trailers, header_length can be calculated by subtracting
+the payload_length from the length. In protocols with trailers (e.g., QUIC's
+AEAD tag), documents that define event schemas SHOULD specify how to support
+header_length calculation.
+
+### Truncated Values {#truncated-values}
+
+A logger can truncate a `hexstring` value for reasons such as file size or
+privacy. For example, logging only the first 100 bytes of an HTTP response body
+can be enough to identify the file it contained.
+
+The original length of a truncated value cannot be derived from the value
+itself, so a schema definition can pair a `hexstring` field with a separate
+length field, as RawInfo does. The length field keeps the original length when
+the value is truncated, and lets the value be omitted entirely, for example for
+privacy or security reasons.
+
+If the full value is logged, the length field can be left out to reduce
+overhead. Tools SHOULD therefore be able to derive the length from the value
+when no separate length field is present.
+
+The following examples show RawInfo fields serialized as JSON. A `hexstring`
+encodes each byte as two hexadecimal digits, so "051428abff" holds 5 bytes.
+
+If both the value and the length are present, the length is redundant:
+
+~~~
+{"length": 5, "data": "051428abff"}
+~~~
+
+If only the value is present, it is the full value, and its length is derived
+from it:
+
+~~~
+{"data": "051428abff"}
+~~~
+
+If only the length is present, the value was omitted:
+
+~~~
+{"length": 5}
+~~~
+
+If both are present but the value is shorter than the length, the value was
+truncated, here to its first three bytes:
+
+~~~
+{"length": 5, "data": "051428"}
+~~~
+
 ## Further Design Guidance
 
 There are several ways of defining concrete event types. In practice, two main
@@ -1638,98 +1730,6 @@ SimulationMarker = {
 ~~~
 {: #simulation-marker-def title="SimulationMarker definition"}
 
-
-# Raw Packet and Frame Information {#raw-info}
-
-Event definitions can include most of the raw wire image, such as byte lengths
-and byte values, for example to investigate or tune packetization behavior, or
-to measure encoding and framing overhead. These fields are not always needed,
-can be large, and can have a considerable privacy and security impact (see
-{{privacy}}). Event definitions group them in an optional field named `raw` of
-type RawInfo. The meaning of entities, headers, trailers, and payloads depends
-on the protocol.
-
-~~~ cddl
-RawInfo = {
-    ? length: uint64
-    ? payload_length: uint64
-    ? data: hexstring
-}
-~~~
-{: #raw-info-def title="RawInfo definition"}
-
-The `length` field holds the byte length of the full entity, such as a packet
-or frame, including any headers and trailers. The `payload_length` field holds
-the byte length of the entity's payload, excluding any headers and trailers. The
-`data` field holds the contents of the full entity, including any headers and
-trailers.
-
-All fields in RawInfo are defined as optional. It is acceptable to log any field
-without the others. Logging length related fields and omitting the `data` field
-permits protocol debugging without the risk of logging potentially sensitive
-data. The `data` field, if logged, is not required to contain the contents of a
-full entity and can be truncated, see {{truncated-values}}. The length fields,
-if logged, SHOULD indicate the actual lengths as defined above, even if the
-data field is omitted or truncated.
-
-If an entity has an on-the-wire field that gives its length or the length of
-its payload, documents that define event schemas SHOULD log that value in
-RawInfo instead of defining a separate length field, to maintain consistency
-and prevent data duplication. The RawInfo field to use depends on what the
-on-the-wire length counts. For example, on the wire, the Length field of a QUIC
-STREAM frame counts only the stream data, so it is logged in
-`raw.payload_length`.
-
-This document does not specify explicit header_length or trailer_length fields.
-In protocols without trailers, header_length can be calculated by subtracting
-the payload_length from the length. In protocols with trailers (e.g., QUIC's
-AEAD tag), documents that define event schemas SHOULD specify how to support
-header_length calculation.
-
-## Truncated Values {#truncated-values}
-
-A logger can truncate a `hexstring` value for reasons such as file size or
-privacy. For example, logging only the first 100 bytes of an HTTP response body
-can be enough to identify the file it contained.
-
-The original length of a truncated value cannot be derived from the value
-itself, so a schema definition can pair a `hexstring` field with a separate
-length field, as RawInfo does. The length field keeps the original length when
-the value is truncated, and lets the value be omitted entirely, for example for
-privacy or security reasons.
-
-If the full value is logged, the length field can be left out to reduce
-overhead. Tools SHOULD therefore be able to derive the length from the value
-when no separate length field is present.
-
-The following examples show RawInfo fields serialized as JSON. A `hexstring`
-encodes each byte as two hexadecimal digits, so "051428abff" holds 5 bytes.
-
-If both the value and the length are present, the length is redundant:
-
-~~~
-{"length": 5, "data": "051428abff"}
-~~~
-
-If only the value is present, it is the full value, and its length is derived
-from it:
-
-~~~
-{"data": "051428abff"}
-~~~
-
-If only the length is present, the value was omitted:
-
-~~~
-{"length": 5}
-~~~
-
-If both are present but the value is shorter than the length, the value was
-truncated, here to its first three bytes:
-
-~~~
-{"length": 5, "data": "051428"}
-~~~
 
 # Serializing qlog {#concrete-formats}
 
