@@ -734,15 +734,15 @@ The ORIGIN frame is defined in {{Section 2 of ORIGIN}}.
 
 ~~~ cddl
 HTTP3OriginEntry = {
-  origin_len: uint16
-  ? ascii_origin: text
+    origin_len: uint16
+    ? ascii_origin: text
 }
 
 HTTP3OriginFrame = {
-  frame_type: "origin"
+    frame_type: "origin"
 
-  origin_entries: [* HTTP3OriginEntry]
-  ? raw: RawInfo
+    origin_entries: [* HTTP3OriginEntry]
+    ? raw: RawInfo
 }
 ~~~
 {: #h3originframe-def title="HTTP3OriginFrame definition"}

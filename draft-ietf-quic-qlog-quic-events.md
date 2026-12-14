@@ -1860,7 +1860,7 @@ level.
 
 ~~~ cddl
 QUICECNStateUpdated = {
-   ? old: ECNState
+    ? old: ECNState
     new: ECNState
     ? trigger: text
 
@@ -2325,9 +2325,9 @@ CryptoFrame = {
 
 ~~~ cddl
 NewTokenFrame = {
-  frame_type: "new_token"
-  token: Token
-  ? raw: RawInfo
+    frame_type: "new_token"
+    token: Token
+    ? raw: RawInfo
 }
 ~~~
 {: #newtokenframe-def title="NewTokenFrame definition"}
@@ -2356,9 +2356,9 @@ StreamFrame = {
 
 ~~~ cddl
 MaxDataFrame = {
-  frame_type: "max_data"
-  maximum: uint64
-  ? raw: RawInfo
+    frame_type: "max_data"
+    maximum: uint64
+    ? raw: RawInfo
 }
 ~~~
 {: #maxdataframe-def title="MaxDataFrame definition"}
@@ -2367,10 +2367,10 @@ MaxDataFrame = {
 
 ~~~ cddl
 MaxStreamDataFrame = {
-  frame_type: "max_stream_data"
-  stream_id: uint64
-  maximum: uint64
-  ? raw: RawInfo
+    frame_type: "max_stream_data"
+    stream_id: uint64
+    maximum: uint64
+    ? raw: RawInfo
 }
 ~~~
 {: #maxstreamdataframe-def title="MaxStreamDataFrame definition"}
@@ -2379,10 +2379,10 @@ MaxStreamDataFrame = {
 
 ~~~ cddl
 MaxStreamsFrame = {
-  frame_type: "max_streams"
-  stream_type: StreamType
-  maximum: uint64
-  ? raw: RawInfo
+    frame_type: "max_streams"
+    stream_type: StreamType
+    maximum: uint64
+    ? raw: RawInfo
 }
 ~~~
 {: #maxstreamsframe-def title="MaxStreamsFrame definition"}
@@ -2391,9 +2391,9 @@ MaxStreamsFrame = {
 
 ~~~ cddl
 DataBlockedFrame = {
-  frame_type: "data_blocked"
-  limit: uint64
-  ? raw: RawInfo
+    frame_type: "data_blocked"
+    limit: uint64
+    ? raw: RawInfo
 }
 ~~~
 {: #datablockedframe-def title="DataBlockedFrame definition"}
@@ -2402,10 +2402,10 @@ DataBlockedFrame = {
 
 ~~~ cddl
 StreamDataBlockedFrame = {
-  frame_type: "stream_data_blocked"
-  stream_id: uint64
-  limit: uint64
-  ? raw: RawInfo
+    frame_type: "stream_data_blocked"
+    stream_id: uint64
+    limit: uint64
+    ? raw: RawInfo
 }
 ~~~
 {: #streamdatablockedframe-def title="StreamDataBlockedFrame definition"}
@@ -2414,10 +2414,10 @@ StreamDataBlockedFrame = {
 
 ~~~ cddl
 StreamsBlockedFrame = {
-  frame_type: "streams_blocked"
-  stream_type: StreamType
-  limit: uint64
-  ? raw: RawInfo
+    frame_type: "streams_blocked"
+    stream_type: StreamType
+    limit: uint64
+    ? raw: RawInfo
 }
 ~~~
 {: #streamsblockedframe-def title="StreamsBlockedFrame definition"}
@@ -2426,13 +2426,13 @@ StreamsBlockedFrame = {
 
 ~~~ cddl
 NewConnectionIDFrame = {
-  frame_type: "new_connection_id"
-  sequence_number: uint64
-  retire_prior_to: uint64
-  ? connection_id_length: uint8
-  connection_id: ConnectionID
-  ? stateless_reset_token: StatelessResetToken
-  ? raw: RawInfo
+    frame_type: "new_connection_id"
+    sequence_number: uint64
+    retire_prior_to: uint64
+    ? connection_id_length: uint8
+    connection_id: ConnectionID
+    ? stateless_reset_token: StatelessResetToken
+    ? raw: RawInfo
 }
 ~~~
 {: #newconnectionidframe-def title="NewConnectionIDFrame definition"}
@@ -2446,9 +2446,9 @@ The `connection_id_length` field holds the Length field of the frame; see
 
 ~~~ cddl
 RetireConnectionIDFrame = {
-  frame_type: "retire_connection_id"
-  sequence_number: uint64
-  ? raw: RawInfo
+    frame_type: "retire_connection_id"
+    sequence_number: uint64
+    ? raw: RawInfo
 }
 ~~~
 {: #retireconnectionid-def title="RetireConnectionIDFrame definition"}
@@ -2457,11 +2457,11 @@ RetireConnectionIDFrame = {
 
 ~~~ cddl
 PathChallengeFrame = {
-  frame_type: "path_challenge"
+    frame_type: "path_challenge"
 
-  ; always 8 bytes
-  ? data: hexstring
-  ? raw: RawInfo
+    ; always 8 bytes
+    ? data: hexstring
+    ? raw: RawInfo
 }
 ~~~
 {: #pathchallengeframe-def title="PathChallengeFrame definition"}
@@ -2470,11 +2470,11 @@ PathChallengeFrame = {
 
 ~~~ cddl
 PathResponseFrame = {
-  frame_type: "path_response"
+    frame_type: "path_response"
 
-  ; always 8 bytes
-  ? data: hexstring
-  ? raw: RawInfo
+    ; always 8 bytes
+    ? data: hexstring
+    ? raw: RawInfo
 }
 ~~~
 {: #pathresponseframe-def title="PathResponseFrame definition"}
@@ -2525,8 +2525,8 @@ ConnectionCloseFrame = {
 
 ~~~ cddl
 HandshakeDoneFrame = {
-  frame_type: "handshake_done"
-  ? raw: RawInfo
+    frame_type: "handshake_done"
+    ? raw: RawInfo
 }
 ~~~
 {: #handshakedoneframe-def title="HandshakeDoneFrame definition"}
