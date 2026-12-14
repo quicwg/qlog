@@ -1629,17 +1629,17 @@ The <code>initiator</code> field is required.<a href="#section-3.1-3" class="pil
 HTTP3ParametersSet = {
     initiator: Initiator
 
-    ; RFC9114
+    ; RFC 9114
     ? max_field_section_size: uint64
 
-    ; RFC9204
+    ; RFC 9204
     ? max_table_capacity: uint64
     ? blocked_streams_count: uint64
 
-    ; RFC9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
+    ; RFC 9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
     ? extended_connect: uint64
 
-    ; RFC9297 (SETTINGS_H3_DATAGRAM)
+    ; RFC 9297 (SETTINGS_H3_DATAGRAM)
     ? h3_datagram: uint64
 
     ; qlog-specific
@@ -1681,17 +1681,17 @@ with the <code>parameters_set</code> event (<a href="#h3-parametersset" class="a
           <div class="lang-cddl sourcecode" id="section-3.2-3.1">
 <pre>
 HTTP3ParametersRestored = {
-    ; RFC9114
+    ; RFC 9114
     ? max_field_section_size: uint64
 
-    ; RFC9204
+    ; RFC 9204
     ? max_table_capacity: uint64
     ? blocked_streams_count: uint64
 
-    ; RFC9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
+    ; RFC 9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
     ? extended_connect: uint64
 
-    ; RFC9297 (SETTINGS_H3_DATAGRAM)
+    ; RFC 9297 (SETTINGS_H3_DATAGRAM)
     ? h3_datagram: uint64
 
     * $$http3-parametersrestored-extension
@@ -2348,15 +2348,15 @@ for a push stream, the <code>push_id</code> field holds the Prioritized Element 
             <div class="lang-cddl sourcecode" id="section-4.2.11-2.1">
 <pre>
 HTTP3OriginEntry = {
-  origin_len: uint16
-  ? ascii_origin: text
+    origin_len: uint16
+    ? ascii_origin: text
 }
 
 HTTP3OriginFrame = {
-  frame_type: "origin"
+    frame_type: "origin"
 
-  origin_entries: [* HTTP3OriginEntry]
-  ? raw: RawInfo
+    origin_entries: [* HTTP3OriginEntry]
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -2394,11 +2394,11 @@ HTTP3ApplicationError = "http_no_error" /
                         "http_message_error" /
                         "http_connect_error" /
                         "http_version_fallback" /
-                        ; RFC9204
+                        ; RFC 9204
                         "qpack_decompression_failed" /
                         "qpack_encoder_stream_error" /
                         "qpack_decoder_stream_error" /
-                        ; RFC9297
+                        ; RFC 9297
                         "http_datagram_error"
 </pre>
 </div>
@@ -2408,13 +2408,20 @@ HTTP3ApplicationError = "http_no_error" /
 </div>
 <p id="section-4.3-2">HTTP3ApplicationError extends the <code>$ApplicationError</code> type socket defined in
 <span>[<a href="#QLOG-QUIC" class="cite xref">QLOG-QUIC</a>]</span>.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
-<div class="lang-cddl sourcecode" id="section-4.3-3">
+<span id="name-applicationerror-extension"></span><div id="h3-applicationerror-ext">
+<figure id="figure-27">
+          <div class="lang-cddl sourcecode" id="section-4.3-3.1">
 <pre>
-; ensure HTTP errors are properly validated in QUIC events as well
-; e.g., QUIC's ConnectionClose Frame
 $ApplicationError /= HTTP3ApplicationError
-</pre><a href="#section-4.3-3" class="pilcrow">¶</a>
+</pre>
 </div>
+<figcaption><a href="#figure-27" class="selfRef">Figure 27</a>:
+<a href="#name-applicationerror-extension" class="selfRef">ApplicationError extension</a>
+          </figcaption></figure>
+</div>
+<p id="section-4.3-4">HTTP/3 error strings are therefore valid wherever QUIC events use
+<code>$ApplicationError</code>. These include the <code>connection_closed</code> event and the
+CONNECTION_CLOSE, RESET_STREAM, RESET_STREAM_AT, and STOP_SENDING frames.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2454,7 +2461,7 @@ document is identified using the URI <code>urn:ietf:params:qlog:events:http-07</
 per-event extension points via the <code>$$</code> CDDL "group socket" syntax, as also
 described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-9.2" class="relref">Section 9.2</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>.<a href="#section-6-1" class="pilcrow">¶</a></p>
 <span id="name-httpeventdata-definition-an"></span><div id="http-events-def">
-<figure id="figure-27">
+<figure id="figure-28">
         <div class="lang-cddl sourcecode" id="section-6-2.1">
 <pre>
 HTTPEventData = HTTPCapsuleCreated /
@@ -2463,7 +2470,7 @@ HTTPEventData = HTTPCapsuleCreated /
 $ProtocolEventData /= HTTPEventData
 </pre>
 </div>
-<figcaption><a href="#figure-27" class="selfRef">Figure 27</a>:
+<figcaption><a href="#figure-28" class="selfRef">Figure 28</a>:
 <a href="#name-httpeventdata-definition-an" class="selfRef">HTTPEventData definition and ProtocolEventData extension</a>
         </figcaption></figure>
 </div>
@@ -2480,7 +2487,7 @@ is the heading name.<a href="#section-6-3" class="pilcrow">¶</a></p>
 transport layer. In HTTP/3, capsules are sent inside DATA frames, so the
 <code>frame_created</code> event can be logged separately.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
 <span id="name-httpcapsulecreated-definiti"></span><div id="http-capsulecreated-def">
-<figure id="figure-28">
+<figure id="figure-29">
           <div class="lang-cddl sourcecode" id="section-6.1-3.1">
 <pre>
 HTTPCapsuleCreated = {
@@ -2492,7 +2499,7 @@ HTTPCapsuleCreated = {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-28" class="selfRef">Figure 28</a>:
+<figcaption><a href="#figure-29" class="selfRef">Figure 29</a>:
 <a href="#name-httpcapsulecreated-definiti" class="selfRef">HTTPCapsuleCreated definition</a>
           </figcaption></figure>
 </div>
@@ -2509,7 +2516,7 @@ HTTPCapsuleCreated = {
 transport layer. In HTTP/3, capsules are received inside DATA frames, so the
 <code>frame_parsed</code> event can be logged separately.<a href="#section-6.2-2" class="pilcrow">¶</a></p>
 <span id="name-httpcapsuleparsed-definitio"></span><div id="http-capsuleparsed-def">
-<figure id="figure-29">
+<figure id="figure-30">
           <div class="lang-cddl sourcecode" id="section-6.2-3.1">
 <pre>
 HTTPCapsuleParsed = {
@@ -2521,7 +2528,7 @@ HTTPCapsuleParsed = {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-29" class="selfRef">Figure 29</a>:
+<figcaption><a href="#figure-30" class="selfRef">Figure 30</a>:
 <a href="#name-httpcapsuleparsed-definitio" class="selfRef">HTTPCapsuleParsed definition</a>
           </figcaption></figure>
 </div>
@@ -2549,7 +2556,7 @@ Value (<span><a href="https://rfc-editor.org/rfc/rfc9297#section-3.2" class="rel
 capsule.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 <p id="section-7.1-3">The capsule types defined in this document are as follows:<a href="#section-7.1-3" class="pilcrow">¶</a></p>
 <span id="name-httpbasecapsules-definition"></span><div id="httpbasecapsule-def">
-<figure id="figure-30">
+<figure id="figure-31">
           <div class="lang-cddl sourcecode" id="section-7.1-4.1">
 <pre>
 HTTPBaseCapsules = HTTPCapsuleDatagram /
@@ -2558,7 +2565,7 @@ HTTPBaseCapsules = HTTPCapsuleDatagram /
 $HTTPCapsule /= HTTPBaseCapsules
 </pre>
 </div>
-<figcaption><a href="#figure-30" class="selfRef">Figure 30</a>:
+<figcaption><a href="#figure-31" class="selfRef">Figure 31</a>:
 <a href="#name-httpbasecapsules-definition" class="selfRef">HTTPBaseCapsules definition</a>
           </figcaption></figure>
 </div>
@@ -2568,7 +2575,7 @@ $HTTPCapsule /= HTTPBaseCapsules
 <a href="#section-7.1.1" class="section-number selfRef">7.1.1. </a><a href="#name-httpcapsuledatagram" class="section-name selfRef">HTTPCapsuleDatagram</a>
           </h4>
 <span id="name-httpcapsuledatagram-definit"></span><div id="httpcapsuledatagram-def">
-<figure id="figure-31">
+<figure id="figure-32">
             <div class="lang-cddl sourcecode" id="section-7.1.1-1.1">
 <pre>
 HTTPCapsuleDatagram = {
@@ -2577,7 +2584,7 @@ HTTPCapsuleDatagram = {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-31" class="selfRef">Figure 31</a>:
+<figcaption><a href="#figure-32" class="selfRef">Figure 32</a>:
 <a href="#name-httpcapsuledatagram-definit" class="selfRef">HTTPCapsuleDatagram definition</a>
             </figcaption></figure>
 </div>
@@ -2590,7 +2597,7 @@ HTTPCapsuleDatagram = {
           </h4>
 <p id="section-7.1.2-1">The <code>capsule_type_value</code> field holds the numerical value of the capsule type.<a href="#section-7.1.2-1" class="pilcrow">¶</a></p>
 <span id="name-httpcapsuleunknown-definiti"></span><div id="httpcapsuleunknown-def">
-<figure id="figure-32">
+<figure id="figure-33">
             <div class="lang-cddl sourcecode" id="section-7.1.2-2.1">
 <pre>
 HTTPCapsuleUnknown = {
@@ -2601,7 +2608,7 @@ HTTPCapsuleUnknown = {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-32" class="selfRef">Figure 32</a>:
+<figcaption><a href="#figure-33" class="selfRef">Figure 33</a>:
 <a href="#name-httpcapsuleunknown-definiti" class="selfRef">HTTPCapsuleUnknown definition</a>
             </figcaption></figure>
 </div>

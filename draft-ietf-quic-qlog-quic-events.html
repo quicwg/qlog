@@ -2375,9 +2375,6 @@ has Extra importance level.<a href="#section-4.7-1" class="pilcrow">¶</a></p>
 QUICMTUUpdated = {
     ? old: uint32
     new: uint32
-
-    ; at some point, MTU discovery stops, as a "good enough"
-    ; packet size has been found
     ? done: bool
 
     * $$quic-mtuupdated-extension
@@ -2388,7 +2385,8 @@ QUICMTUUpdated = {
 <a href="#name-quicmtuupdated-definition" class="selfRef">QUICMTUUpdated definition</a>
           </figcaption></figure>
 </div>
-<p id="section-4.7-3">The <code>done</code> field defaults to false.<a href="#section-4.7-3" class="pilcrow">¶</a></p>
+<p id="section-4.7-3">The <code>done</code> field is true when Path MTU discovery has stopped, for example
+because it found a suitable packet size. It defaults to false.<a href="#section-4.7-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2494,7 +2492,7 @@ event to indicate the updated values, as normal.<a href="#section-5.2-9" class="
 QUICParametersSet = {
     initiator: Initiator
 
-    ; RFC9000
+    ; RFC 9000
     ? original_destination_connection_id: ConnectionID
     ? initial_source_connection_id: ConnectionID
     ? retry_source_connection_id: ConnectionID
@@ -2514,13 +2512,13 @@ QUICParametersSet = {
     ? preferred_address: PreferredAddress
     ? unknown_parameters: [* UnknownParameter]
 
-    ; RFC9221
+    ; RFC 9221
     ? max_datagram_frame_size: uint64
 
-    ; RFC9287
+    ; RFC 9287
     ? grease_quic_bit: bool
 
-    ; RFC9368
+    ; RFC 9368
     ? version_information: VersionInformationParameter
 
     ; draft-ietf-quic-reliable-stream-reset
@@ -2571,7 +2569,7 @@ to be useful for correct 0-RTT usage.<a href="#section-5.3-2" class="pilcrow">¶
 <pre>
 QUICParametersRestored = {
 
-    ; RFC9000
+    ; RFC 9000
     ? disable_active_migration: bool
     ? max_idle_timeout: uint64
     ? max_udp_payload_size: uint64
@@ -2583,10 +2581,10 @@ QUICParametersRestored = {
     ? initial_max_streams_bidi: uint64
     ? initial_max_streams_uni: uint64
 
-    ; RFC9221
+    ; RFC 9221
     ? max_datagram_frame_size: uint64
 
-    ; RFC9287
+    ; RFC 9287
     ; can only be restored at the client.
     ; servers MUST NOT restore this parameter!
     ? grease_quic_bit: bool
@@ -2632,7 +2630,7 @@ QUICPacketSent = {
         "retransmit_timeout" /
         ; RFC 9002 Section 6.2.4
         "pto_probe" /
-        ; RFC 9002 6.2.3
+        ; RFC 9002 Section 6.2.3
         "retransmit_crypto" /
         ; needed for some CCs to figure out bandwidth allocations
         ; when there are no normal sends
@@ -2714,9 +2712,6 @@ Base importance level.<a href="#section-5.6-1" class="pilcrow">¶</a></p>
           <div class="lang-cddl sourcecode" id="section-5.6-2.1">
 <pre>
 QUICPacketDropped = {
-
-    ; Primarily packet_type should be filled here,
-    ; as other fields might not be decryptable or parsable
     ? header: PacketHeader
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
@@ -2741,42 +2736,44 @@ QUICPacketDropped = {
 <a href="#name-quicpacketdropped-definitio" class="selfRef">QUICPacketDropped definition</a>
           </figcaption></figure>
 </div>
-<p id="section-5.6-3">The <code>trigger</code> field gives a general reason for dropping the packet, and the
+<p id="section-5.6-3">The <code>header</code> field can contain only <code>packet_type</code>, because the other header
+fields might not be decryptable or parsable.<a href="#section-5.6-3" class="pilcrow">¶</a></p>
+<p id="section-5.6-4">The <code>trigger</code> field gives a general reason for dropping the packet, and the
 <code>details</code> field can hold additional implementation-specific information. Some
-example situations for each trigger value include:<a href="#section-5.6-3" class="pilcrow">¶</a></p>
+example situations for each trigger value include:<a href="#section-5.6-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.6-4.1">
-            <p id="section-5.6-4.1.1">"internal_error": not initialized, out of memory<a href="#section-5.6-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.6-5.1">
+            <p id="section-5.6-5.1.1">"internal_error": not initialized, out of memory<a href="#section-5.6-5.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.6-4.2">
-            <p id="section-5.6-4.2.1">"rejected": limits reached, DDoS protection, unwilling to track more paths<a href="#section-5.6-4.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.6-5.2">
+            <p id="section-5.6-5.2.1">"rejected": limits reached, DDoS protection, unwilling to track more paths<a href="#section-5.6-5.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.6-4.3">
-            <p id="section-5.6-4.3.1">"unsupported": unknown or unsupported version<a href="#section-5.6-4.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.6-5.3">
+            <p id="section-5.6-5.3.1">"unsupported": unknown or unsupported version<a href="#section-5.6-5.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.6-4.4">
-            <p id="section-5.6-4.4.1">"invalid": packet parsing or validation error<a href="#section-5.6-4.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.6-5.4">
+            <p id="section-5.6-5.4.1">"invalid": packet parsing or validation error<a href="#section-5.6-5.4.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.6-4.5">
-            <p id="section-5.6-4.5.1">"duplicate": duplicate packet<a href="#section-5.6-4.5.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.6-5.5">
+            <p id="section-5.6-5.5.1">"duplicate": duplicate packet<a href="#section-5.6-5.5.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.6-4.6">
-            <p id="section-5.6-4.6.1">"connection_unknown": packet does not relate to a known connection or
-connection ID<a href="#section-5.6-4.6.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.6-5.6">
+            <p id="section-5.6-5.6.1">"connection_unknown": packet does not relate to a known connection or
+connection ID<a href="#section-5.6-5.6.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.6-4.7">
-            <p id="section-5.6-4.7.1">"decryption_failure": decryption failed<a href="#section-5.6-4.7.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.6-5.7">
+            <p id="section-5.6-5.7.1">"decryption_failure": decryption failed<a href="#section-5.6-5.7.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.6-4.8">
-            <p id="section-5.6-4.8.1">"keys_unavailable": decryption keys were unavailable<a href="#section-5.6-4.8.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.6-5.8">
+            <p id="section-5.6-5.8.1">"keys_unavailable": decryption keys were unavailable<a href="#section-5.6-5.8.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.6-4.9">
-            <p id="section-5.6-4.9.1">"general": situations not clearly covered in the other categories<a href="#section-5.6-4.9.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.6-5.9">
+            <p id="section-5.6-5.9.1">"general": situations not clearly covered in the other categories<a href="#section-5.6-5.9.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.6-5">Packets dropped as "unsupported" or "connection_unknown" often cannot be tied to
-a connection; see <a href="#handling-unknown-connections" class="auto internal xref">Section 1.3</a>.<a href="#section-5.6-5" class="pilcrow">¶</a></p>
-<p id="section-5.6-6">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.6-6" class="pilcrow">¶</a></p>
+<p id="section-5.6-6">Packets dropped as "unsupported" or "connection_unknown" often cannot be tied to
+a connection; see <a href="#handling-unknown-connections" class="auto internal xref">Section 1.3</a>.<a href="#section-5.6-6" class="pilcrow">¶</a></p>
+<p id="section-5.6-7">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.6-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="quic-packetbuffered">
@@ -2793,9 +2790,6 @@ event, once it is processed. It has Base importance level.<a href="#section-5.7-
           <div class="lang-cddl sourcecode" id="section-5.7-2.1">
 <pre>
 QUICPacketBuffered = {
-
-    ; primarily packet_type should be filled here as other elements
-    ; might not be available yet
     ? header: PacketHeader
     ? raw: RawInfo
     ? datagram_payload_checksum: uint32
@@ -2816,7 +2810,9 @@ QUICPacketBuffered = {
 <a href="#name-quicpacketbuffered-definiti" class="selfRef">QUICPacketBuffered definition</a>
           </figcaption></figure>
 </div>
-<p id="section-5.7-3">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.7-3" class="pilcrow">¶</a></p>
+<p id="section-5.7-3">The <code>header</code> field can contain only <code>packet_type</code>, because the other header
+fields might not be available yet.<a href="#section-5.7-3" class="pilcrow">¶</a></p>
+<p id="section-5.7-4">The <code>datagram_payload_checksum</code> field is described in <a href="#packet-coalescing" class="auto internal xref">Section 9</a>.<a href="#section-5.7-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="quic-packetsacked">
@@ -3596,8 +3592,6 @@ QUICKeyUpdated = {
     ? new: hexstring
     ? key_phase: uint64
     ? trigger:
-        ; (e.g., initial, handshake and 0-RTT keys
-        ; are generated by TLS)
         "tls" /
         "remote_update" /
         "local_update"
@@ -3610,9 +3604,12 @@ QUICKeyUpdated = {
 <a href="#name-quickeyupdated-definition" class="selfRef">QUICKeyUpdated definition</a>
           </figcaption></figure>
 </div>
-<p id="section-6.1-4">The <code>key_phase</code> field holds the full key phase of 1-RTT keys, which identifies
+<p id="section-6.1-4">The <code>trigger</code> field is "tls" for keys installed during the handshake, such as
+Initial, Handshake, and 0-RTT keys. It is "remote_update" or "local_update" for
+a 1-RTT key update that the peer or the local endpoint initiated.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
+<p id="section-6.1-5">The <code>key_phase</code> field holds the full key phase of 1-RTT keys, which identifies
 the generation of keys; it corresponds to @M and @N in Figure 9 of <span><a href="https://rfc-editor.org/rfc/rfc9001#section-6" class="relref">Section 6</a> of [<a href="#QUIC-TLS" class="cite xref">QUIC-TLS</a>]</span>. The Key Phase bit in the packet header is the least significant
-bit of this value.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
+bit of this value.<a href="#section-6.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="quic-keydiscarded">
@@ -3633,8 +3630,6 @@ QUICKeyDiscarded = {
     ? key: hexstring
     ? key_phase: uint64
     ? trigger:
-        ; (e.g., initial, handshake and 0-RTT keys
-        ; are generated by TLS)
         "tls" /
         "remote_update" /
         "local_update"
@@ -3647,8 +3642,11 @@ QUICKeyDiscarded = {
 <a href="#name-quickeydiscarded-definition" class="selfRef">QUICKeyDiscarded definition</a>
           </figcaption></figure>
 </div>
-<p id="section-6.2-4">The <code>key_phase</code> field holds the full key phase of 1-RTT keys, as in
-<code>key_updated</code> (<a href="#quic-keyupdated" class="auto internal xref">Section 6.1</a>).<a href="#section-6.2-4" class="pilcrow">¶</a></p>
+<p id="section-6.2-4">The <code>trigger</code> field is "tls" for keys discarded as the handshake progresses. It
+is "remote_update" or "local_update" for keys discarded after a 1-RTT key update
+that the peer or the local endpoint initiated.<a href="#section-6.2-4" class="pilcrow">¶</a></p>
+<p id="section-6.2-5">The <code>key_phase</code> field holds the full key phase of 1-RTT keys, as in
+<code>key_updated</code> (<a href="#quic-keyupdated" class="auto internal xref">Section 6.1</a>).<a href="#section-6.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3951,7 +3949,7 @@ level.<a href="#section-7.6-1" class="pilcrow">¶</a></p>
           <div class="lang-cddl sourcecode" id="section-7.6-2.1">
 <pre>
 QUICECNStateUpdated = {
-   ? old: ECNState
+    ? old: ECNState
     new: ECNState
     ? trigger: text
 
@@ -4085,12 +4083,6 @@ Initiator = "local" /
 <figure id="figure-44">
           <div class="lang-cddl sourcecode" id="section-8.4-1.1">
 <pre>
-; an IP address can either be a "human readable" form
-; (e.g., "127.0.0.1" for v4 or
-; "2001:0db8:85a3:0000:0000:8a2e:0370:7334" for v6) or
-; use a raw byte-form (as the string forms can be ambiguous).
-; Additionally, the IP address and port pair can be logged as an
-; application-defined redacted string for privacy or security reasons.
 IPAddressPort = {
     ip: text / hexstring
     port: uint16
@@ -4101,6 +4093,11 @@ IPAddressPort = {
 <a href="#name-ipaddressport-definition" class="selfRef">IPAddressPort definition</a>
           </figcaption></figure>
 </div>
+<p id="section-8.4-2">The <code>ip</code> field holds the IP address as text, such as "192.0.2.1" for IPv4 or
+"2001:db8::1" for IPv6, or as raw bytes in a <code>hexstring</code>. Raw bytes avoid
+ambiguity, because one address can have several text forms.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
+<p id="section-8.4-3">For privacy or security reasons, an IPAddressPort can instead be an
+application-defined string that redacts the IP address and port.<a href="#section-8.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="tupleendpointinfo">
@@ -4454,11 +4451,6 @@ PingFrame = {
 <figure id="figure-56">
             <div class="lang-cddl sourcecode" id="section-8.13.3-1.1">
 <pre>
-; either a single number (e.g., [1]) or two numbers (e.g., [1,2]).
-; For two numbers:
-; the first number is "from": lowest packet number in interval
-; the second number is "to": up to and including the highest
-; packet number in the interval
 AckRange = [1*2 uint64]
 
 AckFrame = {
@@ -4467,7 +4459,6 @@ AckFrame = {
     ; in ms
     ? ack_delay: float32
 
-    ; e.g., looks like [[1,2],[4,5], [7], [10,22]] serialized
     ? acked_ranges: [+ AckRange]
 
     ; ECN (explicit congestion notification) related fields
@@ -4483,11 +4474,15 @@ AckFrame = {
 <a href="#name-ackframe-definition" class="selfRef">AckFrame definition</a>
             </figcaption></figure>
 </div>
-<p id="section-8.13.3-2">The ranges in <code>acked_ranges</code> do not have to be in order; for example,
-<code>[[5,9],[1,4]]</code> is valid.<a href="#section-8.13.3-2" class="pilcrow">¶</a></p>
-<p id="section-8.13.3-3">The two numbers in a range can be equal; for example, <code>[120,120]</code> means that
+<p id="section-8.13.3-2">An AckRange is either a single packet number, such as <code>[7]</code>, or two packet
+numbers, such as <code>[1,2]</code>. Two numbers give the lowest and the highest packet
+number in the range, both included. For example, <code>acked_ranges</code> can be
+<code>[[1,2],[4,5],[7],[10,22]]</code>.<a href="#section-8.13.3-2" class="pilcrow">¶</a></p>
+<p id="section-8.13.3-3">The ranges in <code>acked_ranges</code> do not have to be in order; for example,
+<code>[[5,9],[1,4]]</code> is valid.<a href="#section-8.13.3-3" class="pilcrow">¶</a></p>
+<p id="section-8.13.3-4">The two numbers in a range can be equal; for example, <code>[120,120]</code> means that
 packet 120 was acknowledged. In that case, implementations <span class="bcp14">SHOULD</span> log <code>[120]</code>
-instead, and tools <span class="bcp14">MUST</span> handle both forms.<a href="#section-8.13.3-3" class="pilcrow">¶</a></p>
+instead, and tools <span class="bcp14">MUST</span> handle both forms.<a href="#section-8.13.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="resetstreamframe">
@@ -4617,9 +4612,9 @@ CryptoFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.8-1.1">
 <pre>
 NewTokenFrame = {
-  frame_type: "new_token"
-  token: Token
-  ? raw: RawInfo
+    frame_type: "new_token"
+    token: Token
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4668,9 +4663,9 @@ StreamFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.10-1.1">
 <pre>
 MaxDataFrame = {
-  frame_type: "max_data"
-  maximum: uint64
-  ? raw: RawInfo
+    frame_type: "max_data"
+    maximum: uint64
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4690,10 +4685,10 @@ MaxDataFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.11-1.1">
 <pre>
 MaxStreamDataFrame = {
-  frame_type: "max_stream_data"
-  stream_id: uint64
-  maximum: uint64
-  ? raw: RawInfo
+    frame_type: "max_stream_data"
+    stream_id: uint64
+    maximum: uint64
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4713,10 +4708,10 @@ MaxStreamDataFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.12-1.1">
 <pre>
 MaxStreamsFrame = {
-  frame_type: "max_streams"
-  stream_type: StreamType
-  maximum: uint64
-  ? raw: RawInfo
+    frame_type: "max_streams"
+    stream_type: StreamType
+    maximum: uint64
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4736,9 +4731,9 @@ MaxStreamsFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.13-1.1">
 <pre>
 DataBlockedFrame = {
-  frame_type: "data_blocked"
-  limit: uint64
-  ? raw: RawInfo
+    frame_type: "data_blocked"
+    limit: uint64
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4758,10 +4753,10 @@ DataBlockedFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.14-1.1">
 <pre>
 StreamDataBlockedFrame = {
-  frame_type: "stream_data_blocked"
-  stream_id: uint64
-  limit: uint64
-  ? raw: RawInfo
+    frame_type: "stream_data_blocked"
+    stream_id: uint64
+    limit: uint64
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4781,10 +4776,10 @@ StreamDataBlockedFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.15-1.1">
 <pre>
 StreamsBlockedFrame = {
-  frame_type: "streams_blocked"
-  stream_type: StreamType
-  limit: uint64
-  ? raw: RawInfo
+    frame_type: "streams_blocked"
+    stream_type: StreamType
+    limit: uint64
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4804,16 +4799,13 @@ StreamsBlockedFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.16-1.1">
 <pre>
 NewConnectionIDFrame = {
-  frame_type: "new_connection_id"
-  sequence_number: uint64
-  retire_prior_to: uint64
-
-  ; mainly used if e.g., for privacy reasons the full
-  ; connection_id cannot be logged
-  ? connection_id_length: uint8
-  connection_id: ConnectionID
-  ? stateless_reset_token: StatelessResetToken
-  ? raw: RawInfo
+    frame_type: "new_connection_id"
+    sequence_number: uint64
+    retire_prior_to: uint64
+    ? connection_id_length: uint8
+    connection_id: ConnectionID
+    ? stateless_reset_token: StatelessResetToken
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4821,6 +4813,10 @@ NewConnectionIDFrame = {
 <a href="#name-newconnectionidframe-defini" class="selfRef">NewConnectionIDFrame definition</a>
             </figcaption></figure>
 </div>
+<p id="section-8.13.16-2">The <code>connection_id_length</code> field holds the Length field of the frame; see
+<span><a href="https://rfc-editor.org/rfc/rfc9000#section-19.15" class="relref">Section 19.15</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. It keeps the original length when
+<code>connection_id</code> is truncated, for example for privacy reasons; see
+<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-main-schema-15#section-11.1" class="relref">Section 11.1</a> of [<a href="#QLOG-MAIN" class="cite xref">QLOG-MAIN</a>]</span>.<a href="#section-8.13.16-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="retireconnectionidframe">
@@ -4833,9 +4829,9 @@ NewConnectionIDFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.17-1.1">
 <pre>
 RetireConnectionIDFrame = {
-  frame_type: "retire_connection_id"
-  sequence_number: uint64
-  ? raw: RawInfo
+    frame_type: "retire_connection_id"
+    sequence_number: uint64
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4855,11 +4851,11 @@ RetireConnectionIDFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.18-1.1">
 <pre>
 PathChallengeFrame = {
-  frame_type: "path_challenge"
+    frame_type: "path_challenge"
 
-  ; always 8 bytes
-  ? data: hexstring
-  ? raw: RawInfo
+    ; always 8 bytes
+    ? data: hexstring
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4879,11 +4875,11 @@ PathChallengeFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.19-1.1">
 <pre>
 PathResponseFrame = {
-  frame_type: "path_response"
+    frame_type: "path_response"
 
-  ; always 8 bytes
-  ? data: hexstring
-  ? raw: RawInfo
+    ; always 8 bytes
+    ? data: hexstring
+    ? raw: RawInfo
 }
 </pre>
 </div>
@@ -4951,8 +4947,8 @@ ConnectionCloseFrame = {
             <div class="lang-cddl sourcecode" id="section-8.13.21-1.1">
 <pre>
 HandshakeDoneFrame = {
-  frame_type: "handshake_done"
-  ? raw: RawInfo
+    frame_type: "handshake_done"
+    ? raw: RawInfo
 }
 </pre>
 </div>
