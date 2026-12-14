@@ -109,13 +109,13 @@ Table of Contents
        10.2.1.  scenario
        10.2.2.  marker
    11. Raw Packet and Frame Information
+     11.1.  Truncated Values
    12. Serializing qlog
      12.1.  qlog to JSON Mapping
      12.2.  qlog to JSON Text Sequences Mapping
        12.2.1.  Supporting JSON Text Sequences in Tooling
      12.3.  JSON Interoperability
-     12.4.  Truncated Values
-     12.5.  Optimization of Serialized Data
+     12.4.  Optimization of Serialized Data
    13. Methods of Access and Generation
      13.1.  Set File Output Destination via an Environment Variable
    14. Tooling Considerations
@@ -1797,7 +1797,7 @@ Table of Contents
    omitting the data field permits protocol debugging without the risk
    of logging potentially sensitive data.  The data field, if logged, is
    not required to contain the contents of a full entity and can be
-   truncated, see Section 12.4.  The length fields, if logged, SHOULD
+   truncated, see Section 11.1.  The length fields, if logged, SHOULD
    indicate the actual lengths as defined above, even if the data field
    is omitted or truncated.
 
@@ -1815,6 +1815,45 @@ Table of Contents
    In protocols with trailers (e.g., QUIC's AEAD tag), documents that
    define event schemas SHOULD specify how to support header_length
    calculation.
+
+11.1.  Truncated Values
+
+   A logger can truncate a hexstring value for reasons such as file size
+   or privacy.  For example, logging only the first 100 bytes of an HTTP
+   response body can be enough to identify the file it contained.
+
+   The original length of a truncated value cannot be derived from the
+   value itself, so a schema definition can pair a hexstring field with
+   a separate length field, as RawInfo does.  The length field keeps the
+   original length when the value is truncated, and lets the value be
+   omitted entirely, for example for privacy or security reasons.
+
+   If the full value is logged, the length field can be left out to
+   reduce overhead.  Tools SHOULD therefore be able to derive the length
+   from the value when no separate length field is present.
+
+   The following examples show RawInfo fields serialized as JSON.  A
+   hexstring encodes each byte as two hexadecimal digits, so
+   "051428abff" holds 5 bytes.
+
+   If both the value and the length are present, the length is
+   redundant:
+
+   {"length": 5, "data": "051428abff"}
+
+   If only the value is present, it is the full value, and its length is
+   derived from it:
+
+   {"data": "051428abff"}
+
+   If only the length is present, the value was omitted:
+
+   {"length": 5}
+
+   If both are present but the value is shorter than the length, the
+   value was truncated, here to its first three bytes:
+
+   {"length": 5, "data": "051428"}
 
 12.  Serializing qlog
 
@@ -1849,7 +1888,7 @@ Table of Contents
    default and expanded considerations are given to how to map qlog to
    JSON (Section 12.1), and its streaming counterpart JSON Text
    Sequences (Section 12.2).  Section 12.3 presents interoperability
-   considerations for both formats, and Section 12.5 presents potential
+   considerations for both formats, and Section 12.4 presents potential
    optimizations.
 
    Serialization formats require appropriate deserializers/parsers.  The
@@ -1951,59 +1990,7 @@ Table of Contents
    numbers.  String-encoded values need converting to numbers before a
    log can be validated against the CDDL.
 
-12.4.  Truncated Values
-
-   For some use cases (e.g., limiting file size, privacy), it can be
-   necessary not to log a full raw blob (using the hexstring type) but
-   instead a truncated value.  For example, one might only store the
-   first 100 bytes of an HTTP response body to be able to discern which
-   file it actually contained.  In these cases, the original byte-size
-   length cannot be obtained from the serialized value directly.
-
-   A schema definition can pair a field of type hexstring with a
-   separate, length-indicating field, as RawInfo does (Section 11).  The
-   length field preserves the original length when the value is
-   truncated, and also allows the value to be omitted completely (e.g.,
-   out of privacy or security considerations).
-
-   To reduce overhead however and in the case the full raw value is
-   logged, the extra length-indicating field can be left out.  As such,
-   tools SHOULD be able to deal with this situation and derive the
-   length of the field from the raw value if no separate length-
-   indicating field is present.  The main possible permutations are
-   shown by example in Figure 44.
-
-   // both the content's value and its length are present
-   // (length is redundant)
-   {
-       "content_length": 5,
-       "content": "051428abff"
-   }
-
-   // only the content value is present, indicating it
-   // represents the content's full value. The byte
-   // length is obtained by calculating content.length / 2
-   {
-       "content": "051428abff"
-   }
-
-   // only the length is present, meaning the value
-   // was omitted
-   {
-       "content_length": 5
-   }
-
-   // both value and length are present, but the lengths
-   // do not match: the value was truncated to
-   // the first three bytes.
-   {
-       "content_length": 5,
-       "content": "051428"
-   }
-
-          Figure 44: Example for serializing truncated hexstrings
-
-12.5.  Optimization of Serialized Data
+12.4.  Optimization of Serialized Data
 
    Both the JSON and JSON-SEQ formatting options described above are
    serviceable in general small to medium scale (debugging) setups.
@@ -2061,7 +2048,7 @@ Table of Contents
    use.  For example, a QUIC implementation can use the Original
    Destination Connection ID (ODCID), followed by the vantage point type
    of the logging endpoint and a locally generated random value; see
-   Section 1.1 of [QLOG-QUIC] and Section 15.3.  Figure 45 shows
+   Section 1.1 of [QLOG-QUIC] and Section 15.3.  Figure 44 shows
    examples for QUIC.
 
    Command: QLOGFILE=/srv/qlogs/client.qlog quicclientbinary
@@ -2091,7 +2078,7 @@ Table of Contents
    instances in the qlog file being tagged with the "group_id" field
    with values "5e1f0a8c3b2d4967" and "c47a2e9d10f6b358".
 
-     Figure 45: Environment variable examples for a QUIC implementation
+     Figure 44: Environment variable examples for a QUIC implementation
 
 14.  Tooling Considerations
 
