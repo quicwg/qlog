@@ -990,8 +990,8 @@ QUICUDPDatagramsSent = {
 The RawInfo fields exclude UDP headers, because QUIC implementations do not
 always handle UDP directly.
 
-If an event omits the `ecn` field, the ECN bits are the same as on the last
-`udp_datagrams_sent` event.
+If an event omits the `ecn` field, the Explicit Congestion Notification (ECN)
+bits are the same as on the last `udp_datagrams_sent` event.
 
 The `datagram_payload_checksums` field is described in {{packet-coalescing}}.
 
@@ -2201,9 +2201,6 @@ AckFrame = {
     ? ack_delay: float32
 
     ? acked_ranges: [+ AckRange]
-
-    ; ECN (explicit congestion notification) related fields
-    ; (not always present)
     ? ect1: uint64
     ? ect0: uint64
     ? ce: uint64
@@ -2223,6 +2220,9 @@ The ranges in `acked_ranges` do not have to be in order; for example,
 The two numbers in a range can be equal; for example, `[120,120]` means that
 packet 120 was acknowledged. In that case, implementations SHOULD log `[120]`
 instead, and tools MUST handle both forms.
+
+The `ect0`, `ect1`, and `ce` fields hold the ECN Counts of the frame. Only ACK
+frames of type 0x03 carry them; see {{Section 19.3 of QUIC-TRANSPORT}}.
 
 ### ResetStreamFrame
 
