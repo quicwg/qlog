@@ -782,9 +782,6 @@ QUICPacketSent = {
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
 
-Implementations SHOULD log the frames in the `frames` field in the order they
-appear in the packet.
-
 The `stateless_reset_token` field holds the Stateless Reset Token from a
 Stateless Reset ({{Section 10.3 of QUIC-TRANSPORT}}), and the
 `supported_versions` field holds the Supported Version fields from a Version
@@ -821,9 +818,6 @@ QUICPacketReceived = {
 
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
-
-Implementations SHOULD log the frames in the `frames` field in the order they
-appear in the packet.
 
 The `stateless_reset_token` field holds the Stateless Reset Token from a
 Stateless Reset ({{Section 10.3 of QUIC-TRANSPORT}}), and the
@@ -2077,6 +2071,12 @@ ECN = "Not-ECT" / "ECT(1)" / "ECT(0)" / "CE"
 The generic `$QuicFrame` is defined as a CDDL "type socket" extension
 point. Event schemas add QUIC frame types to it with the `/=` operator; see
 {{Section 9.2 of QLOG-MAIN}}.
+
+Implementations SHOULD log the frames of a packet in the order they appear in
+the packet. This applies to every event with a `frames` field: `packet_sent`,
+`packet_received`, `packet_lost`, `frames_created`, and `frames_parsed`. In
+`frames_created` and `frames_parsed`, frames that have the same packet number in
+`packet_numbers` therefore appear in the order they have in that packet.
 
 The QUIC frame types defined in this document are as follows:
 
