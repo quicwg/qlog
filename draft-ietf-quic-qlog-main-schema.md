@@ -1037,10 +1037,9 @@ extracted to common_fields:
 ~~~~~~~~
 {: #common-fields-ex title="CommonFields example"}
 
-The `common_fields` field is a generic dictionary of key-value pairs, where the
-key is always a string and the value can be of any type, but is typically also a
-string or number. Tools that do not recognize an entry can ignore it; see
-{{tooling}}.
+The `common_fields` field is a key-value map, where the key is always a string
+and the value can be of any type, but is typically also a string or number.
+Tools that do not recognize an entry can ignore it; see {{tooling}}.
 
 {{common-fields-def}} lists the qlog fields that are typically logged in
 `common_fields` rather than in each event:
