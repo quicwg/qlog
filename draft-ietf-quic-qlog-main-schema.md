@@ -1651,8 +1651,8 @@ on the protocol.
 ~~~ cddl
 RawInfo = {
 
-    ; the full byte length of the entity (e.g., packet or frame),
-    ; including possible headers and trailers
+    ; the full byte length of the entity (for example, a packet or
+    ; frame), including possible headers and trailers
     ? length: uint64
 
     ; the byte length of the entity's payload,
