@@ -149,8 +149,8 @@ as "82dc" or "4cdbfd9bf0". It is used instead of the CDDL byte string type
 An `identifier` is a field name, namespace identifier, or event type identifier,
 such as "packet_sent", "quic", or "http3"; see {{identifiers}}.
 
-All timestamps and time-related values (e.g., offsets) in qlog are
-logged as `float64` in milliseconds.
+All timestamps and time-related values (e.g., offsets) in qlog are in
+milliseconds.
 
 Other qlog documents can define their own CDDL-compatible (struct) types
 (e.g., separately for each Packet type that a protocol supports).
