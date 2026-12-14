@@ -2588,10 +2588,12 @@ $TransportError /= "no_error" /
                    "no_viable_path" /
                    "version_negotiation_error" /
                    "unknown"
-                   ; there is no value to reflect CRYPTO_ERROR
-                   ; use the CryptoError type instead
 ~~~
 {: #transporterror-def title="TransportError definition"}
+
+There is no value for CRYPTO_ERROR, because it is a range of error codes; see
+{{Section 20.1 of QUIC-TRANSPORT}}. A crypto error is logged as a CryptoError
+({{cryptoerror}}) instead.
 
 ## ApplicationError
 
@@ -2609,7 +2611,7 @@ An event schema for an application protocol that defines error strings MUST add
 them by extending the `$ApplicationError` socket; see
 {{Section 9.2 of QLOG-MAIN}}.
 
-## CryptoError
+## CryptoError {#cryptoerror}
 
 RFC 9001 converts a TLS alert into a QUIC error code by adding the alert's
 AlertDescription value to 0x0100; see {{Section 4.8 of QUIC-TLS}}.
