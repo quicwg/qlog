@@ -1733,43 +1733,33 @@ truncated, here to its first three bytes:
 
 # Serializing qlog {#concrete-formats}
 
-qlog schema definitions in this document are intentionally agnostic to
-serialization formats. The choice of format is an implementation decision.
+The schema definitions in this document do not depend on a serialization
+format. Implementations choose the format.
 
-Other documents related to qlog (for example event definitions for specific
-protocols), SHOULD be similarly agnostic to the employed serialization format
-and SHOULD clearly indicate this. If not, they MUST include an explanation on
-which serialization formats are supported and on how to employ them correctly.
+Other documents related to qlog, such as event schemas for specific protocols,
+SHOULD also be independent of serialization format and SHOULD state that they
+are. A document that depends on a serialization format MUST explain which
+formats it supports and how to use them.
 
-Serialization formats make certain tradeoffs between usability, flexibility,
-interoperability, and efficiency. Implementations should take these into
-consideration when choosing a format. Some examples of possible formats are
-JSON, CBOR, CSV, protocol buffers, flatbuffers, etc. which each have their own
-characteristics. For instance, a textual format like JSON can be more flexible
-than a binary format but more verbose, typically making it less efficient than a
-binary format. A plaintext readable (yet relatively large) format like JSON is
-potentially more usable for users operating on the logs directly, while a more
-optimized yet restricted format can better suit the constraints of a large scale
-operation. A custom or restricted format could be more efficient for analysis
-with custom tooling but might not be interoperable with general-purpose qlog
-tools.
+Serialization formats trade off usability, flexibility, interoperability, and
+efficiency. For example, a textual format such as JSON is easy to read and to
+process with general-purpose tools, while a binary format such as CBOR or
+protocol buffers is more compact. A custom format can be efficient with custom
+tooling, but general-purpose qlog tools might not support it.
 
-Considering these tradeoffs, JSON-based serialization formats provide features
-that make them a good starting point for qlog flexibility and interoperability.
-For these reasons, JSON is a recommended default and expanded considerations are
-given to how to map qlog to JSON ({{format-json}}), and its streaming counterpart
-JSON Text Sequences ({{format-json-seq}}). {{json-interop}} presents
-interoperability considerations for both formats, and {{other-formats}} covers
-file size and other formats.
+JSON-based formats offer flexibility and interoperability, so this document
+defines two. QlogFile uses JSON ({{format-json}}), and QlogFileSeq uses its
+streamable counterpart, JSON Text Sequences ({{format-json-seq}}).
+{{json-interop}} gives interoperability considerations for both, and
+{{other-formats}} covers file size and other formats.
 
 Both formats use UTF-8, as required by {{Section 8.1 of !RFC8259}} and
 {{Section 2 of RFC7464}}. When serializing to either format, the CDDL-to-JSON
 mapping defined in {{Appendix E of CDDL}} SHOULD be used, except that uint64
 values can be encoded as JSON strings; see {{json-interop}}.
 
-Serialization formats require appropriate deserializers/parsers. The
-`serialization_format` field ({{abstract-logfile}}) is used to indicate the
-chosen serialization format.
+The `serialization_format` field ({{abstract-logfile}}) of a log file holds the
+media type of its format, as given in {{format-json}} and {{format-json-seq}}.
 
 ## qlog to JSON Mapping {#format-json}
 
