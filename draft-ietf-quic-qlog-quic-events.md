@@ -180,7 +180,7 @@ event schema URI is `urn:ietf:params:qlog:events:quic`.
 
 Only implementations of the final, published RFC can use the events belonging to
 the event schema with the URI `urn:ietf:params:qlog:events:quic`. Until such an
-RFC exists, implementations MUST NOT identify themselves using this URI.
+RFC exists, implementations MUST NOT list this URI in `event_schemas`.
 
 Implementations of draft versions of the event schema MUST append the string
 "-" and the corresponding draft number to the URI. For example, draft 07 of this
