@@ -1507,7 +1507,6 @@ implementation. Implementers can add fields to this event through
 `$$quic-timerupdated-extension`, or add timer types through `$TimerType`.
 
 ~~~ cddl
-; a non-exhaustive list of typically employed timers
 $TimerType /= "ack" /
               "pto" /
               "loss_timeout" /
@@ -1517,12 +1516,7 @@ $TimerType /= "ack" /
 
 QUICTimerUpdated = {
     ? timer_type: $TimerType
-
-    ; to disambiguate in case there are multiple timers
-    ; of the same type
     ? timer_id: uint64
-
-    ; if used for recovery timers, this can be useful information
     ? packet_number_space: $PacketNumberSpace
     event_type: "set" /
                 "expired" /
@@ -1534,6 +1528,10 @@ QUICTimerUpdated = {
 }
 ~~~
 {: #quic-timerupdated-def title="QUICTimerUpdated definition"}
+
+The `timer_id` field distinguishes timers of the same type. For a recovery
+timer, the `packet_number_space` field gives the packet number space that the
+timer applies to.
 
 If `event_type` is "set", the `delta` field holds the time in milliseconds from
 this event's timestamp until the timer expires.
