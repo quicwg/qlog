@@ -63,7 +63,7 @@ This document defines a qlog event schema ({{Section 9 of QLOG-MAIN}})
 containing concrete events for the core QUIC protocol (see
 {{!QUIC-TRANSPORT=RFC9000}}, {{!QUIC-RECOVERY=RFC9002}}, and
 {{!QUIC-TLS=RFC9001}}) and some of its extensions (see
-{{!QUIC-DATAGRAM=RFC9221}}, {{!GREASEBIT=RFC9287}}, and
+{{!QUIC-DATAGRAM=RFC9221}}, {{!GREASEBIT=RFC9287}}, {{!QUIC-VN=RFC9368}}, and
 {{!RESET-STREAM-AT=I-D.ietf-quic-reliable-stream-reset}}).
 
 
@@ -601,7 +601,9 @@ packet.
 If the client then processes a Version Negotiation packet, it logs this event
 again with `client_versions`. The event also includes `server_versions`, which
 holds the versions from that packet. If the client selects one of them,
-`chosen_version` holds it; otherwise, `chosen_version` is absent.
+`chosen_version` holds it; otherwise, `chosen_version` is absent. A client that
+learns that the server negotiated a different version logs this event again with
+that version in `chosen_version`.
 
 A Version Negotiation packet can also list reserved versions, which an endpoint
 adds to check that its peer ignores unknown versions; see {{Section 6.3 of
@@ -610,7 +612,10 @@ it can include reserved versions.
 
 A server logs this event when it accepts a connection. The event includes
 `server_versions`, and `chosen_version` holds the version that the server uses
-for the connection.
+for the connection. With compatible version negotiation (see {{Section 2.3 of
+QUIC-VN}}), this version can differ from the client's, and a server that
+processes the client's Version Information can log its Available Versions in
+`client_versions`.
 
 A server that sends a Version Negotiation packet does not log this event.
 The `packet_sent` event ({{quic-packetsent}}) for its Version Negotiation
@@ -645,6 +650,10 @@ its previous value; settings that the event omits keep their values.
 
 The `grease_quic_bit` and `reset_stream_at` settings are true if the transport
 parameter is present, and default to false.
+
+The `version_information` setting holds the Chosen Version and Available
+Versions from the version_information transport parameter; see {{Section 3 of
+QUIC-VN}}.
 
 Implementations are not required to recognize, process, or support every
 parameter that they receive. For example, QUIC implementations ignore
@@ -689,10 +698,18 @@ QUICParametersSet = {
     ; RFC9287
     ? grease_quic_bit: bool
 
+    ; RFC9368
+    ? version_information: VersionInformationParameter
+
     ; draft-ietf-quic-reliable-stream-reset
     ? reset_stream_at: bool
 
     * $$quic-parametersset-extension
+}
+
+VersionInformationParameter = {
+    chosen_version: QuicVersion
+    available_versions: [* QuicVersion]
 }
 
 PreferredAddress = {
@@ -2544,6 +2561,7 @@ $TransportError /= "no_error" /
                  "key_update_error" /
                  "aead_limit_reached" /
                  "no_viable_path" /
+                 "version_negotiation_error" /
                  "unknown"
                  ; there is no value to reflect CRYPTO_ERROR
                  ; use the CryptoError type instead
