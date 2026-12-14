@@ -560,9 +560,6 @@ has Extra importance level.
 QUICMTUUpdated = {
     ? old: uint32
     new: uint32
-
-    ; at some point, MTU discovery stops, as a "good enough"
-    ; packet size has been found
     ? done: bool
 
     * $$quic-mtuupdated-extension
@@ -570,7 +567,8 @@ QUICMTUUpdated = {
 ~~~
 {: #quic-mtuupdated-def title="QUICMTUUpdated definition"}
 
-The `done` field defaults to false.
+The `done` field is true when Path MTU discovery has stopped, for example
+because it found a suitable packet size. It defaults to false.
 
 # Transport Events {#quic-ev}
 
