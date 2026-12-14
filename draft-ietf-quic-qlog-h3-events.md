@@ -654,14 +654,15 @@ HTTP3PushPromiseFrame = {
 ~~~ cddl
 HTTP3GoawayFrame = {
     frame_type: "goaway"
-
-    ; Either stream_id or push_id.
-    ; This is implicit from the sender of the frame
     id: uint64
     ? raw: RawInfo
 }
 ~~~
 {: #h3goawayframe-def title="HTTP3GoawayFrame definition"}
+
+The `id` field holds the Stream ID/Push ID field of the frame: a stream ID if
+the server sent the frame, or a push ID if the client sent it; see
+{{Section 7.2.6 of RFC9114}}.
 
 ### HTTP3MaxPushIDFrame
 
