@@ -1574,14 +1574,32 @@ QUICRecoveryParametersSet = {
 
 The `congestion_controller` field contains the name of the congestion control
 algorithm, for example "newreno" for the algorithm in {{Section 7 of
-QUIC-RECOVERY}}. This document does not define values for this field.
+QUIC-RECOVERY}}. This document does not define values for this field. Stacks can
+implement the same algorithm differently, so the same name in traces from two
+stacks does not mean that they behave the same.
+
+The congestion control fields of this event apply to any congestion controller
+that has a parameter with the same meaning. For example,
+`loss_reduction_factor` can hold the multiplicative decrease factor of CUBIC
+({{?CUBIC=RFC9438}}).
 
 Parameters that this document does not define, such as those of other loss
 detection and recovery algorithms, can be added through
 `$$quic-recoveryparametersset-extension`. Parameters of the congestion
 controller that have no field of their own can be logged in
-`congestion_controller_parameters`. Tools can display them together with
-`congestion_controller` without knowing what they mean.
+`congestion_controller_parameters`. A parameter that has a field of its own is
+not repeated there.
+
+The meaning of each entry in `congestion_controller_parameters` depends on the
+congestion controller and the implementation. Tools can display the entries
+together with `congestion_controller` without knowing what they mean. However,
+tools cannot assume that entries with the same name in traces from different
+implementations mean the same thing.
+
+If a later `recovery_parameters_set` event contains
+`congestion_controller_parameters`, its value replaces the earlier one. The
+field therefore lists every parameter of the congestion controller that is in
+effect.
 
 ## recovery_metrics_updated {#quic-recoverymetricsupdated}
 
