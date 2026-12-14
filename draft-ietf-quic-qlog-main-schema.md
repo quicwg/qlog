@@ -431,7 +431,7 @@ JSON serialization example:
     "title": "Name of this particular trace (short)",
     "description": "Description for this trace (long)",
     "common_fields": {
-        "odcid": "abcde1234",
+        "odcid": "5e1f0a8c3b2d4967",
         "time_format": "relative_to_epoch",
         "reference_time": {
             "clock_type": "system",
@@ -922,9 +922,9 @@ to one large, streamed qlog file. Tools then need a way to separate the events
 of different logical entities.
 
 To do this, each event can carry a "group id" that names the conceptual "group"
-it belongs to. A post-processing step can then extract the events of each
-group. A suitable identifier depends on the protocol and context. In the example
-above, the QUIC Original Destination Connection ID uniquely identifies a
+it belongs to. A post-processing step can then extract the events of each group.
+A suitable identifier depends on the protocol and context. In the example above,
+the QUIC Original Destination Connection ID stays the same for the whole
 connection, so the server might add an `odcid` field to each event. A service
 that offers different levels of Quality of Service (QoS) might instead group
 connections by QoS level, with a `qos` field.
@@ -1924,11 +1924,11 @@ file extension. The second, QLOGDIR, sets a general directory path in which qlog
 files should be placed. This path MUST include the directory separator character
 at the end.
 
-In general, QLOGDIR should be preferred over QLOGFILE if an endpoint is prone to
-generate multiple qlog files. For example, a QUIC server can log each QUIC
-connection to a separate qlog file. Alternatively, a QUIC server can use
-QLOGFILE to log all connections to a single file, and use the `group_id` field
-({{group-ids}}) to separate the events afterwards.
+In general, QLOGDIR should be preferred over QLOGFILE if an endpoint generates
+multiple qlog files. For example, a QUIC server can log each QUIC connection to
+a separate qlog file. Alternatively, a QUIC server can use QLOGFILE to log all
+connections to a single file, and use the `group_id` field ({{group-ids}}) to
+separate the events afterwards.
 
 Implementations SHOULD provide support for QLOGDIR and MAY provide support for
 QLOGFILE.
@@ -1936,8 +1936,9 @@ QLOGFILE.
 When QLOGDIR is used, the implementation chooses the naming scheme for the qlog
 files, typically based on the context or protocols in use. For example, a QUIC
 implementation can use the Original Destination Connection ID (ODCID), followed
-by the vantage point type of the logging endpoint; see
-{{Section 1.1 of QLOG-QUIC}}. {{qlogdir-example}} shows examples for QUIC.
+by the vantage point type of the logging endpoint and a locally generated random
+value; see {{Section 1.1 of QLOG-QUIC}} and {{file-naming}}. {{qlogdir-example}}
+shows examples for QUIC.
 
 ~~~~~~~~
 Command: QLOGFILE=/srv/qlogs/client.qlog quicclientbinary
@@ -1951,19 +1952,21 @@ Command: QLOGDIR=/srv/qlogs/ quicserverbinary
 
 Should result in the quicserverbinary executable generating
 several log files, one for each QUIC connection.
-Given two QUIC connections, with ODCID values "abcde" and
-"12345" respectively, this would result in two files:
-/srv/qlogs/abcde_server.qlog
-/srv/qlogs/12345_server.qlog
+Given two QUIC connections, with ODCID values
+"5e1f0a8c3b2d4967" and "c47a2e9d10f6b358" respectively, this would
+result in two files, each with a locally generated random value:
+/srv/qlogs/5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog
+/srv/qlogs/c47a2e9d10f6b358_server_3a9c0e7d52f18b46.qlog
 
 Command: QLOGFILE=/srv/qlogs/server.qlog quicserverbinary
 
 Should result in the quicserverbinary executable logging
 a single qlog file named server.qlog in the /srv/qlogs directory.
 Given that the server handled two QUIC connections before it was
-shut down, with ODCID values "abcde" and "12345" respectively,
-this would result in event instances in the qlog file being
-tagged with the "group_id" field with values "abcde" and "12345".
+shut down, with ODCID values "5e1f0a8c3b2d4967" and
+"c47a2e9d10f6b358" respectively, this would result in event
+instances in the qlog file being tagged with the "group_id" field
+with values "5e1f0a8c3b2d4967" and "c47a2e9d10f6b358".
 ~~~~~~~~
 {: #qlogdir-example title="Environment variable examples for a QUIC implementation"}
 
