@@ -283,7 +283,7 @@ Concrete log file schemas MUST identify themselves using a URI {{!RFC3986}}.
 Log file schemas defined by RFCs MUST register a URI in the "qlog log file
 schema URIs" registry and SHOULD use a URN of the form
 `urn:ietf:params:qlog:file:<schema-identifier>`, where `<schema-identifier>` is
-a globally-unique text name using only characters in the URI unreserved range;
+a globally unique text name using only characters in the URI unreserved range;
 see {{Section 2.3 of RFC3986}}. This document registers
 `urn:ietf:params:qlog:file:contained` ({{qlog-file-schema}}) and
 `urn:ietf:params:qlog:file:sequential` ({{qlog-file-seq-schema}}).
@@ -291,16 +291,16 @@ see {{Section 2.3 of RFC3986}}. This document registers
 Private or non-standard log file schemas MAY register a URI in the "qlog log
 file schema URIs" registry but MUST NOT use a URN of the form
 `urn:ietf:params:qlog:file:<schema-identifier>`. URIs that contain a domain name
-SHOULD also contain a month-date in the form mmyyyy. For example,
+SHOULD also contain a month-date in the form mmyyyy, for example
 "https://example.org/072024/globallyuniquelogfileschema". The definition of the
 log file schema and assignment of the URI MUST have been authorized by the owner
 of the domain name on or very close to that date. This avoids problems when
-domain names change ownership. The URI does not need to be dereferenceable,
-allowing for confidential use or to cover the case where the log file schema
-continues to be used after the organization that defined it ceases to exist.
+domain names change ownership. Because the URI does not need to be
+dereferenceable, the log file schema can be kept confidential, and it can stay
+in use after the organization that defined it ceases to exist.
 
 The "qlog log file schema URIs" registry operates under the Expert Review
-policy, per {{Section 4.5 of !RFC8126}}.  When reviewing requests, the expert
+policy, per {{Section 4.5 of !RFC8126}}. When reviewing requests, the expert
 MUST check that the URI is appropriate to the concrete log file schema and
 satisfies the requirements in this section. A request to register a private or
 non-standard log file schema URI using a URN of the form
@@ -1169,25 +1169,27 @@ use a URN of the form
 where the combination of `<namespace identifier>` and `<extension identifier>`
 is globally unique.
 
-Private or non-standard event schemas MAY be registered in the "qlog event
-schema URIs" registry but MUST NOT use a URN of the forms outlined above. URIs
-that contain a domain name SHOULD also contain a month-date in the form mmyyyy.
-For example, "https://example.org/072024/customeventschema#customextension". The
-definition of the event schema and assignment of the URI MUST have been
-authorized by the owner of the domain name on or very close to that date. This
-avoids problems when domain names change ownership. The URI does not need to be
-dereferenceable, allowing for confidential use or to cover the case where the
-event schemas continue to be used after the organization that defined them
-ceases to exist.
+Private or non-standard event schemas MAY register a URI in the "qlog event
+schema URIs" registry but MUST NOT use a URN of the form
+`urn:ietf:params:qlog:events:<namespace identifier>`, with or without an
+extension identifier. URIs that contain a domain name SHOULD also contain a
+month-date in the form mmyyyy, for example
+"https://example.org/072024/customeventschema#customextension". The definition
+of the event schema and assignment of the URI MUST have been authorized by the
+owner of the domain name on or very close to that date. This avoids problems
+when domain names change ownership. Because the URI does not need to be
+dereferenceable, the event schema can be kept confidential, and it can stay in
+use after the organization that defined it ceases to exist.
 
 The "qlog event schema URIs" registry operates under the Expert Review policy,
-per {{Section 4.5 of !RFC8126}}.  When reviewing requests, the expert MUST check
+per {{Section 4.5 of !RFC8126}}. When reviewing requests, the expert MUST check
 that the URI is appropriate to the event schema and satisfies the requirements
 in {{event-types-and-schema}} and this section. The expert MUST also check that
 the namespace identifier, each listed event type, and the field names in the
 referenced specification use the identifier syntax; see {{identifiers}}. A
-request to register a private or non-standard schema URI using a URN of the
-forms reserved for schemas defined by an RFC above MUST be rejected.
+request to register a private or non-standard event schema URI using a URN of
+the form `urn:ietf:params:qlog:events:<namespace identifier>`, with or without
+an extension identifier, MUST be rejected.
 
 Registration requests should use the template defined in {{iana}}.
 
