@@ -594,11 +594,13 @@ A server logs this event when it accepts a connection. The event includes
 `server_versions`, and `chosen_version` holds the version that the server uses
 for the connection.
 
-A server that does not support the client's version does not log this event.
+A server that sends a Version Negotiation packet does not log this event.
 The `packet_sent` event ({{quic-packetsent}}) for its Version Negotiation
-packet can list the server's versions in `supported_versions`, and an event for
-the packet that triggered it can record the client's version in
-`header.version`.
+packet can list the server's versions in `supported_versions`. A
+`packet_received` ({{quic-packetreceived}}) or `packet_dropped`
+({{quic-packetdropped}}) event for the packet that triggered it can record the
+client's version in `header.version`. The server logs these events before it
+creates connection state; see {{handling-unknown-connections}}.
 
 ## parameters_set {#quic-parametersset}
 
