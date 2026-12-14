@@ -1977,16 +1977,19 @@ TupleEndpointInfo = {
     ? address_v4: IPAddressPort
     ? address_v6: IPAddressPort
 
-    ; Even though usually only a single ConnectionID
-    ; is associated with a given tuple/path at a time,
-    ; there are situations where there can be an overlap
-    ; or a need to keep track of previous ConnectionIDs
     ? connection_ids: [+ ConnectionID]
 
     * $$quic-tupleendpointinfo-extension
 }
 ~~~
 {: #tupleendpointinfo-def title="TupleEndpointInfo definition"}
+
+Each half of a tuple usually uses one connection ID at a time. The
+`connection_ids` field is an array because a half can have several, for example
+when an endpoint still accepts an earlier connection ID that its peer has not
+yet retired ({{Section 5.1.2 of QUIC-TRANSPORT}}). The array can also hold
+earlier connection IDs, so that tools can link packets that used them to this
+tuple.
 
 ## PacketType
 
