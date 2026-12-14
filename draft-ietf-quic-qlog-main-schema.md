@@ -1650,21 +1650,18 @@ on the protocol.
 
 ~~~ cddl
 RawInfo = {
-
-    ; the full byte length of the entity (for example, a packet or
-    ; frame), including possible headers and trailers
     ? length: uint64
-
-    ; the byte length of the entity's payload,
-    ; excluding possible headers or trailers
     ? payload_length: uint64
-
-    ; the (potentially truncated) contents of the full entity,
-    ; including headers and possibly trailers
     ? data: hexstring
 }
 ~~~
 {: #raw-info-def title="RawInfo definition"}
+
+The `length` field holds the byte length of the full entity, such as a packet
+or frame, including any headers and trailers. The `payload_length` field holds
+the byte length of the entity's payload, excluding any headers and trailers. The
+`data` field holds the contents of the full entity, including any headers and
+trailers.
 
 All fields in RawInfo are defined as optional. It is acceptable to log any field
 without the others. Logging length related fields and omitting the `data` field
