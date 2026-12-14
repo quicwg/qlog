@@ -1620,16 +1620,17 @@ level.
 
 These parameters are typically set once and never change. Implementations that
 change them during the connection MAY emit the `recovery_parameters_set` event
-more than once.
+more than once. For example, `max_datagram_size` can change after Path MTU
+discovery, and the initial and minimum congestion windows depend on it; see
+{{Section 7.2 of QUIC-RECOVERY}}.
 
 The `reordering_threshold` field contains the packet threshold for loss detection,
 or "disabled" if packet-threshold loss detection is disabled.
 
 ~~~ cddl
 QUICRecoveryParametersSet = {
-
     ; Loss detection, see RFC 9002 Appendix A.2
-    ; in amount of packets
+    ; in packets
     ? reordering_threshold: uint16 / "disabled"
 
     ; as RTT multiplier
@@ -1639,16 +1640,15 @@ QUICRecoveryParametersSet = {
     timer_granularity: uint16
 
     ; in ms
-    ? initial_rtt:float32
+    ? initial_rtt: float32
 
-    ; congestion control, see RFC 9002 Appendix B.2
-    ; in bytes. Note that this could be updated after pmtud
+    ; Congestion control, see RFC 9002 Appendix B.2
+    ; in bytes
     ? max_datagram_size: uint32
 
     ; in bytes
     ? initial_congestion_window: uint64
 
-    ; Note that this could change when max_datagram_size changes
     ; in bytes
     ? minimum_congestion_window: uint64
     ? loss_reduction_factor: float32
@@ -1715,7 +1715,7 @@ QUICRecoveryMetricsUpdated = {
     ? rtt_variance: float32
     ? pto_count: uint16
 
-    ; Congestion control, see RFC 9002 Appendix B.2.
+    ; Congestion control, see RFC 9002 Appendix B.2
     ; in bytes
     ? congestion_window: uint64
     ? bytes_in_flight: uint64
