@@ -608,11 +608,17 @@ adds to check that its peer ignores unknown versions; see {{Section 6.3 of
 QUIC-TRANSPORT}}. Because `server_versions` holds the versions from the packet,
 it can include reserved versions.
 
-A server logs this event when it receives a client's first Initial packet. The
-event includes `server_versions`. If the server supports the client's version,
-`chosen_version` holds the version that the server uses for the connection.
-Otherwise, `chosen_version` is absent, and `client_versions` holds the version
-the client used.
+A server logs this event when it accepts a connection. The event includes
+`server_versions`, and `chosen_version` holds the version that the server uses
+for the connection.
+
+A server that sends a Version Negotiation packet does not log this event.
+The `packet_sent` event ({{quic-packetsent}}) for its Version Negotiation
+packet can list the server's versions in `supported_versions`. A
+`packet_received` ({{quic-packetreceived}}) or `packet_dropped`
+({{quic-packetdropped}}) event for the packet that triggered it can record the
+client's version in `header.version`. The server logs these events before it
+creates connection state; see {{handling-unknown-connections}}.
 
 ## parameters_set {#quic-parametersset}
 
