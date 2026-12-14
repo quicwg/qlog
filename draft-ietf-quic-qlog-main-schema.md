@@ -449,13 +449,14 @@ add a TraceError to the `traces` array. TraceError is defined in
 ~~~ cddl
 TraceError = {
     error_description: text
-
-    ; the original URI used in the attempt to find the file
     ? uri: text
     ? vantage_point: VantagePoint
 }
 ~~~
 {: #trace-error-def title="TraceError definition"}
+
+The `uri` field holds the URI that the aggregator used when it tried to find the
+file.
 
 JSON serialization example:
 
