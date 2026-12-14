@@ -535,7 +535,7 @@ Table of Contents
        "title": "Name of this particular trace (short)",
        "description": "Description for this trace (long)",
        "common_fields": {
-           "odcid": "abcde1234",
+           "odcid": "5e1f0a8c3b2d4967",
            "time_format": "relative_to_epoch",
            "reference_time": {
                "clock_type": "system",
@@ -1027,10 +1027,10 @@ Table of Contents
    conceptual "group" it belongs to.  A post-processing step can then
    extract the events of each group.  A suitable identifier depends on
    the protocol and context.  In the example above, the QUIC Original
-   Destination Connection ID uniquely identifies a connection, so the
-   server might add an odcid field to each event.  A service that offers
-   different levels of Quality of Service (QoS) might instead group
-   connections by QoS level, with a qos field.
+   Destination Connection ID stays the same for the whole connection, so
+   the server might add an odcid field to each event.  A service that
+   offers different levels of Quality of Service (QoS) might instead
+   group connections by QoS level, with a qos field.
 
    For consistency across protocols and contexts, and to simplify
    tooling, qlog instead defines the common group_id field, which
@@ -2061,10 +2061,9 @@ Table of Contents
 
 13.  Methods of Access and Generation
 
-   Different implementations will have different ways of generating and
-   storing qlogs.  However, there is still value in defining a few
-   default ways in which to steer this generation and access of the
-   results.
+   Implementations generate and store qlog files in different ways.
+   This section defines a common way for users to control where qlog
+   files are created.
 
 13.1.  Set File Output Destination via an Environment Variable
 
@@ -2077,23 +2076,22 @@ Table of Contents
    the end.
 
    In general, QLOGDIR should be preferred over QLOGFILE if an endpoint
-   is prone to generate multiple qlog files.  This can for example be
-   the case for a QUIC server implementation that logs each QUIC
-   connection in a separate qlog file.  An alternative that uses
-   QLOGFILE would be a QUIC server that logs all connections in a single
-   file and uses the group_id field (Section 8.2) to allow post-hoc
-   separation of events.
+   generates multiple qlog files.  For example, a QUIC server can log
+   each QUIC connection to a separate qlog file.  Alternatively, a QUIC
+   server can use QLOGFILE to log all connections to a single file, and
+   use the group_id field (Section 8.2) to separate the events
+   afterwards.
 
    Implementations SHOULD provide support for QLOGDIR and MAY provide
    support for QLOGFILE.
 
-   When using QLOGDIR, it is up to the implementation to choose an
-   appropriate naming scheme for the qlog files themselves.  The chosen
-   scheme will typically depend on the context or protocols used.  For
-   example, a QUIC implementation can use the Original Destination
-   Connection ID (ODCID), followed by the vantage point type of the
-   logging endpoint; see Section 1.1 of [QLOG-QUIC].  Examples of all
-   options for QUIC are shown in Figure 45.
+   When QLOGDIR is used, the implementation chooses the naming scheme
+   for the qlog files, typically based on the context or protocols in
+   use.  For example, a QUIC implementation can use the Original
+   Destination Connection ID (ODCID), followed by the vantage point type
+   of the logging endpoint and a locally generated random value; see
+   Section 1.1 of [QLOG-QUIC] and Section 15.3.  Figure 45 shows
+   examples for QUIC.
 
    Command: QLOGFILE=/srv/qlogs/client.qlog quicclientbinary
 
@@ -2106,19 +2104,21 @@ Table of Contents
 
    Should result in the quicserverbinary executable generating
    several log files, one for each QUIC connection.
-   Given two QUIC connections, with ODCID values "abcde" and
-   "12345" respectively, this would result in two files:
-   /srv/qlogs/abcde_server.qlog
-   /srv/qlogs/12345_server.qlog
+   Given two QUIC connections, with ODCID values
+   "5e1f0a8c3b2d4967" and "c47a2e9d10f6b358" respectively, this would
+   result in two files, each with a locally generated random value:
+   /srv/qlogs/5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog
+   /srv/qlogs/c47a2e9d10f6b358_server_3a9c0e7d52f18b46.qlog
 
    Command: QLOGFILE=/srv/qlogs/server.qlog quicserverbinary
 
    Should result in the quicserverbinary executable logging
    a single qlog file named server.qlog in the /srv/qlogs directory.
    Given that the server handled two QUIC connections before it was
-   shut down, with ODCID values "abcde" and "12345" respectively,
-   this would result in event instances in the qlog file being
-   tagged with the "group_id" field with values "abcde" and "12345".
+   shut down, with ODCID values "5e1f0a8c3b2d4967" and
+   "c47a2e9d10f6b358" respectively, this would result in event
+   instances in the qlog file being tagged with the "group_id" field
+   with values "5e1f0a8c3b2d4967" and "c47a2e9d10f6b358".
 
      Figure 45: Environment variable examples for a QUIC implementation
 
@@ -2350,8 +2350,8 @@ Table of Contents
 
    Reference:  [to a specification defining the log file schema]
 
-   This document furthermore adds the following two new entries to the
-   "qlog log file schema URIs" registry:
+   This document adds the following two entries to the "qlog log file
+   schema URIs" registry:
 
    +======================================+================+===========+
    | Log File Schema URI                  | Description    | Reference |
@@ -2398,8 +2398,8 @@ Table of Contents
 
    Reference:  [to a specification defining the event schema definition]
 
-   This document furthermore adds the following two new entries to the
-   "qlog event schema URIs" registry:
+   This document adds the following two entries to the "qlog event
+   schema URIs" registry:
 
    Event schema URI:  urn:ietf:params:qlog:events:loglevel
 

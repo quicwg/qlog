@@ -1884,7 +1884,7 @@ context.<a href="#section-4.2-10" class="pilcrow">¶</a></p>
     "title": "Name of this particular trace (short)",
     "description": "Description for this trace (long)",
     "common_fields": {
-        "odcid": "abcde1234",
+        "odcid": "5e1f0a8c3b2d4967",
         "time_format": "relative_to_epoch",
         "reference_time": {
             "clock_type": "system",
@@ -2485,9 +2485,9 @@ sources. For example, a server might log the events of all incoming connections
 to one large, streamed qlog file. Tools then need a way to separate the events
 of different logical entities.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 <p id="section-8.2-2">To do this, each event can carry a "group id" that names the conceptual "group"
-it belongs to. A post-processing step can then extract the events of each
-group. A suitable identifier depends on the protocol and context. In the example
-above, the QUIC Original Destination Connection ID uniquely identifies a
+it belongs to. A post-processing step can then extract the events of each group.
+A suitable identifier depends on the protocol and context. In the example above,
+the QUIC Original Destination Connection ID stays the same for the whole
 connection, so the server might add an <code>odcid</code> field to each event. A service
 that offers different levels of Quality of Service (QoS) might instead group
 connections by QoS level, with a <code>qos</code> field.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
@@ -3673,9 +3673,8 @@ information or to rely on heuristic fallbacks; see <a href="#tooling" class="aut
       <h2 id="name-methods-of-access-and-gener">
 <a href="#section-13" class="section-number selfRef">13. </a><a href="#name-methods-of-access-and-gener" class="section-name selfRef">Methods of Access and Generation</a>
       </h2>
-<p id="section-13-1">Different implementations will have different ways of generating and storing
-qlogs. However, there is still value in defining a few default ways in which to
-steer this generation and access of the results.<a href="#section-13-1" class="pilcrow">¶</a></p>
+<p id="section-13-1">Implementations generate and store qlog files in different ways. This section
+defines a common way for users to control where qlog files are created.<a href="#section-13-1" class="pilcrow">¶</a></p>
 <div id="set-file-output-destination-via-an-environment-variable">
 <section id="section-13.1">
         <h3 id="name-set-file-output-destination">
@@ -3687,20 +3686,19 @@ where an individual qlog file should be stored. This path <span class="bcp14">MU
 file extension. The second, QLOGDIR, sets a general directory path in which qlog
 files should be placed. This path <span class="bcp14">MUST</span> include the directory separator character
 at the end.<a href="#section-13.1-1" class="pilcrow">¶</a></p>
-<p id="section-13.1-2">In general, QLOGDIR should be preferred over QLOGFILE if an endpoint is prone to
-generate multiple qlog files. This can for example be the case for a QUIC server
-implementation that logs each QUIC connection in a separate qlog file. An
-alternative that uses QLOGFILE would be a QUIC server that logs all connections in
-a single file and uses the <code>group_id</code> field (<a href="#group-ids" class="auto internal xref">Section 8.2</a>) to allow post-hoc
-separation of events.<a href="#section-13.1-2" class="pilcrow">¶</a></p>
+<p id="section-13.1-2">In general, QLOGDIR should be preferred over QLOGFILE if an endpoint generates
+multiple qlog files. For example, a QUIC server can log each QUIC connection to
+a separate qlog file. Alternatively, a QUIC server can use QLOGFILE to log all
+connections to a single file, and use the <code>group_id</code> field (<a href="#group-ids" class="auto internal xref">Section 8.2</a>) to
+separate the events afterwards.<a href="#section-13.1-2" class="pilcrow">¶</a></p>
 <p id="section-13.1-3">Implementations <span class="bcp14">SHOULD</span> provide support for QLOGDIR and <span class="bcp14">MAY</span> provide support for
 QLOGFILE.<a href="#section-13.1-3" class="pilcrow">¶</a></p>
-<p id="section-13.1-4">When using QLOGDIR, it is up to the implementation to choose an appropriate naming
-scheme for the qlog files themselves. The chosen scheme will typically depend on
-the context or protocols used. For example, a QUIC implementation can use the
-Original Destination Connection ID (ODCID), followed by the vantage point type
-of the logging endpoint; see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-quic-events-14#section-1.1" class="relref">Section 1.1</a> of [<a href="#QLOG-QUIC" class="cite xref">QLOG-QUIC</a>]</span>. Examples of all
-options for QUIC are shown in <a href="#qlogdir-example" class="auto internal xref">Figure 45</a>.<a href="#section-13.1-4" class="pilcrow">¶</a></p>
+<p id="section-13.1-4">When QLOGDIR is used, the implementation chooses the naming scheme for the qlog
+files, typically based on the context or protocols in use. For example, a QUIC
+implementation can use the Original Destination Connection ID (ODCID), followed
+by the vantage point type of the logging endpoint and a locally generated random
+value; see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-qlog-quic-events-14#section-1.1" class="relref">Section 1.1</a> of [<a href="#QLOG-QUIC" class="cite xref">QLOG-QUIC</a>]</span> and <a href="#file-naming" class="auto internal xref">Section 15.3</a>. <a href="#qlogdir-example" class="auto internal xref">Figure 45</a>
+shows examples for QUIC.<a href="#section-13.1-4" class="pilcrow">¶</a></p>
 <span id="name-environment-variable-exampl"></span><div id="qlogdir-example">
 <figure id="figure-45">
           <div class="alignLeft art-text artwork" id="section-13.1-5.1">
@@ -3716,19 +3714,21 @@ Command: QLOGDIR=/srv/qlogs/ quicserverbinary
 
 Should result in the quicserverbinary executable generating
 several log files, one for each QUIC connection.
-Given two QUIC connections, with ODCID values "abcde" and
-"12345" respectively, this would result in two files:
-/srv/qlogs/abcde_server.qlog
-/srv/qlogs/12345_server.qlog
+Given two QUIC connections, with ODCID values
+"5e1f0a8c3b2d4967" and "c47a2e9d10f6b358" respectively, this would
+result in two files, each with a locally generated random value:
+/srv/qlogs/5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog
+/srv/qlogs/c47a2e9d10f6b358_server_3a9c0e7d52f18b46.qlog
 
 Command: QLOGFILE=/srv/qlogs/server.qlog quicserverbinary
 
 Should result in the quicserverbinary executable logging
 a single qlog file named server.qlog in the /srv/qlogs directory.
 Given that the server handled two QUIC connections before it was
-shut down, with ODCID values "abcde" and "12345" respectively,
-this would result in event instances in the qlog file being
-tagged with the "group_id" field with values "abcde" and "12345".
+shut down, with ODCID values "5e1f0a8c3b2d4967" and
+"c47a2e9d10f6b358" respectively, this would result in event
+instances in the qlog file being tagged with the "group_id" field
+with values "5e1f0a8c3b2d4967" and "c47a2e9d10f6b358".
 </pre>
 </div>
 <figcaption><a href="#figure-45" class="selfRef">Figure 45</a>:
@@ -4002,8 +4002,8 @@ the following format/template:<a href="#section-16-3" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
-<p id="section-16-5">This document furthermore adds the following two new entries to the "qlog log
-file schema URIs" registry:<a href="#section-16-5" class="pilcrow">¶</a></p>
+<p id="section-16-5">This document adds the following two entries to the "qlog log file schema
+URIs" registry:<a href="#section-16-5" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
         <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
@@ -4064,8 +4064,8 @@ a private or non-standard event schema need not list them]<a href="#section-16-8
 </dd>
       <dd class="break"></dd>
 </dl>
-<p id="section-16-9">This document furthermore adds the following two new entries to the "qlog event
-schema URIs" registry:<a href="#section-16-9" class="pilcrow">¶</a></p>
+<p id="section-16-9">This document adds the following two entries to the "qlog event schema URIs"
+registry:<a href="#section-16-9" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-16-10">
         <dt id="section-16-10.1">Event schema URI:</dt>
         <dd style="margin-left: 1.5em" id="section-16-10.2">
