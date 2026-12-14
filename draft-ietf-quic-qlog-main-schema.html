@@ -2261,7 +2261,7 @@ It is defined as:<a href="#section-8.1-4" class="pilcrow">¶</a></p>
           <div class="lang-cddl sourcecode" id="section-8.1-5.1">
 <pre>
 ReferenceTime = {
-    clock_type: "system" / "monotonic" / text
+    clock_type: "system" / "monotonic" / "unknown" / text
     epoch: RFC3339DateTime / "unknown"
 
     ? wall_clock_time: RFC3339DateTime
@@ -2278,7 +2278,8 @@ RFC3339DateTime = text
 measurements. The value "system" represents a clock that uses system time,
 commonly measured from a chosen or well-known epoch. System time can jump
 forward or back. The value "monotonic" represents a monotonic clock, which is
-generally guaranteed never to go backwards.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
+generally guaranteed never to go backwards. The value "unknown" means that the
+type of clock is not known.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
 <p id="section-8.1-7">The required <code>epoch</code> field is the start of the ReferenceTime. When using the
 "system" clock type, the <code>epoch</code> field <span class="bcp14">SHOULD</span> have a date/time value using the
 format defined in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span>. However, the value "unknown" <span class="bcp14">MAY</span> be used.<a href="#section-8.1-7" class="pilcrow">¶</a></p>
@@ -2288,11 +2289,13 @@ format defined in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span
 approximate date and time at which logging started, in the format defined in
 <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span>. Converting timestamps to calendar time based on <code>wall_clock_time</code>
 is not reliable.<a href="#section-8.1-9" class="pilcrow">¶</a></p>
-<p id="section-8.1-10">The time format details how <code>time</code> values are encoded relative to the reference
-time and is defined as:<a href="#section-8.1-10" class="pilcrow">¶</a></p>
+<p id="section-8.1-10">A trace without a <code>reference_time</code> has a <code>clock_type</code> and an <code>epoch</code> of
+"unknown".<a href="#section-8.1-10" class="pilcrow">¶</a></p>
+<p id="section-8.1-11">The time format details how <code>time</code> values are encoded relative to the reference
+time and is defined as:<a href="#section-8.1-11" class="pilcrow">¶</a></p>
 <span id="name-timeformat-definition"></span><div id="time-format-def">
 <figure id="figure-19">
-          <div class="lang-cddl sourcecode" id="section-8.1-11.1">
+          <div class="lang-cddl sourcecode" id="section-8.1-12.1">
 <pre>
 TimeFormat = "relative_to_epoch" /
              "relative_to_previous_event"
@@ -2302,45 +2305,45 @@ TimeFormat = "relative_to_epoch" /
 <a href="#name-timeformat-definition" class="selfRef">TimeFormat definition</a>
           </figcaption></figure>
 </div>
-<span class="break"></span><dl class="dlParallel" id="section-8.1-12">
-          <dt id="section-8.1-12.1">relative_to_epoch:</dt>
-          <dd style="margin-left: 1.5em" id="section-8.1-12.2">
-            <p id="section-8.1-12.2.1">A duration relative to the ReferenceTime <code>epoch</code> field. This approach produces
+<span class="break"></span><dl class="dlParallel" id="section-8.1-13">
+          <dt id="section-8.1-13.1">relative_to_epoch:</dt>
+          <dd style="margin-left: 1.5em" id="section-8.1-13.2">
+            <p id="section-8.1-13.2.1">A duration relative to the ReferenceTime <code>epoch</code> field. This approach produces
 the largest values. It is suitable for stateless loggers. The <code>time_format</code>
-field defaults to this value.<a href="#section-8.1-12.2.1" class="pilcrow">¶</a></p>
+field defaults to this value.<a href="#section-8.1-13.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-8.1-12.3">relative_to_previous_event:</dt>
-          <dd style="margin-left: 1.5em" id="section-8.1-12.4">
-            <p id="section-8.1-12.4.1">A delta-encoded value: the duration since the time of the previously logged
+<dt id="section-8.1-13.3">relative_to_previous_event:</dt>
+          <dd style="margin-left: 1.5em" id="section-8.1-13.4">
+            <p id="section-8.1-13.4.1">A delta-encoded value: the duration since the time of the previously logged
 event. The first event in a trace is always relative to the ReferenceTime.
 This approach produces the smallest values. It is suitable for stateful
-loggers.<a href="#section-8.1-12.4.1" class="pilcrow">¶</a></p>
+loggers.<a href="#section-8.1-13.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-8.1-13">Events in each individual trace <span class="bcp14">SHOULD</span> be logged in time order, so that no event
+<p id="section-8.1-14">Events in each individual trace <span class="bcp14">SHOULD</span> be logged in time order, so that no event
 has an earlier time than the event logged before it. With the
 "relative_to_previous_event" format, this means that no logged <code>time</code> value is
 negative. Loggers could choose to log events out of order for reasons such as
-supporting multi-threaded or streaming implementations.<a href="#section-8.1-13" class="pilcrow">¶</a></p>
-<p id="section-8.1-14">Tools cannot rely on logs containing traces with events in time order. A qlog
+supporting multi-threaded or streaming implementations.<a href="#section-8.1-14" class="pilcrow">¶</a></p>
+<p id="section-8.1-15">Tools cannot rely on logs containing traces with events in time order. A qlog
 trace can be sorted, for example, as a post-processing step by the logger, or a
-pre-processing step for a tool.<a href="#section-8.1-14" class="pilcrow">¶</a></p>
-<p id="section-8.1-15">Several events can have the same time, for example when one received packet
+pre-processing step for a tool.<a href="#section-8.1-15" class="pilcrow">¶</a></p>
+<p id="section-8.1-16">Several events can have the same time, for example when one received packet
 leads to several events, or when the clock has a low resolution. The logged
 order of these events can still matter, for example to show a packet before the
 events it caused. A stable sort, which keeps events with the same time in their
-logged order, preserves it.<a href="#section-8.1-15" class="pilcrow">¶</a></p>
-<p id="section-8.1-16">An event's calendar time is known only when <code>clock_type</code> is "system" and <code>epoch</code>
+logged order, preserves it.<a href="#section-8.1-16" class="pilcrow">¶</a></p>
+<p id="section-8.1-17">An event's calendar time is known only when <code>clock_type</code> is "system" and <code>epoch</code>
 is not "unknown", and even then a system clock can jump. Traces, even from one
 endpoint, can have different <code>reference_time</code> values, so their times are not
 directly comparable. For reasons of privacy, the reference time <span class="bcp14">MAY</span> have
-minimization or anonymization applied.<a href="#section-8.1-16" class="pilcrow">¶</a></p>
-<p id="section-8.1-17">Example of a log using the relative_to_epoch format:<a href="#section-8.1-17" class="pilcrow">¶</a></p>
+minimization or anonymization applied.<a href="#section-8.1-17" class="pilcrow">¶</a></p>
+<p id="section-8.1-18">Example of a log using the relative_to_epoch format:<a href="#section-8.1-18" class="pilcrow">¶</a></p>
 <span id="name-relative-to-epoch-timestamp"></span><div id="rel-epoch-time-ex">
 <figure id="figure-20">
-          <div class="alignLeft art-text artwork" id="section-8.1-18.1">
+          <div class="alignLeft art-text artwork" id="section-8.1-19.1">
 <pre>
 "common_fields": {
     "time_format": "relative_to_epoch",
@@ -2377,10 +2380,10 @@ minimization or anonymization applied.<a href="#section-8.1-16" class="pilcrow">
 <a href="#name-relative-to-epoch-timestamp" class="selfRef">Relative to epoch timestamps</a>
           </figcaption></figure>
 </div>
-<p id="section-8.1-19">Example of a log using the relative_to_previous_event format:<a href="#section-8.1-19" class="pilcrow">¶</a></p>
+<p id="section-8.1-20">Example of a log using the relative_to_previous_event format:<a href="#section-8.1-20" class="pilcrow">¶</a></p>
 <span id="name-relative-to-previous-event-"></span><div id="rel-last-event-time-ex">
 <figure id="figure-21">
-          <div class="alignLeft art-text artwork" id="section-8.1-20.1">
+          <div class="alignLeft art-text artwork" id="section-8.1-21.1">
 <pre>
 "common_fields": {
     "time_format": "relative_to_previous_event",
@@ -2417,10 +2420,10 @@ minimization or anonymization applied.<a href="#section-8.1-16" class="pilcrow">
 <a href="#name-relative-to-previous-event-" class="selfRef">Relative-to-previous-event timestamps</a>
           </figcaption></figure>
 </div>
-<p id="section-8.1-21">Example of a monotonic log using the relative_to_epoch format:<a href="#section-8.1-21" class="pilcrow">¶</a></p>
+<p id="section-8.1-22">Example of a monotonic log using the relative_to_epoch format:<a href="#section-8.1-22" class="pilcrow">¶</a></p>
 <span id="name-monotonic-timestamps"></span><div id="mono-time-ex">
 <figure id="figure-22">
-          <div class="alignLeft art-text artwork" id="section-8.1-22.1">
+          <div class="alignLeft art-text artwork" id="section-8.1-23.1">
 <pre>
 "common_fields": {
     "time_format": "relative_to_epoch",
