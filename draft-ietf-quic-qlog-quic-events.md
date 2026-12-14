@@ -969,7 +969,7 @@ to the operating system. It has Extra importance level.
 ~~~ cddl
 QUICUDPDatagramsSent = {
 
-    ; to support passing multiple at once
+    ; number of datagrams that this event covers
     ? count: uint16
 
     ? raw: [+ RawInfo]
@@ -1001,7 +1001,7 @@ passes datagrams to the user-space stack. It has Extra importance level.
 ~~~ cddl
 QUICUDPDatagramsReceived = {
 
-    ; to support passing multiple at once
+    ; number of datagrams that this event covers
     ? count: uint16
 
     ? raw: [+ RawInfo]
