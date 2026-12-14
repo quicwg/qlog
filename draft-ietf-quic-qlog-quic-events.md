@@ -2077,7 +2077,7 @@ Token = {
 }
 
 $TokenType /= "retry" /
-              "resumption"
+              "new_token"
 ~~~
 {: #token-def title="Token definition"}
 
@@ -2088,6 +2088,11 @@ Both kinds typically encode metadata that the server uses to check the token,
 but the metadata and its format are implementation-specific. The `details`
 field can log that metadata after decoding it, such as the client's IP address
 or the time the token was created.
+
+The `type` field is "retry" for a token from a Retry packet, and "new_token" for
+a token from a NEW_TOKEN frame. A Retry packet or a NEW_TOKEN frame implies the
+type of the token it carries. A token in an Initial packet can be of either
+type, which only the server can determine.
 
 ## StatelessResetToken
 
