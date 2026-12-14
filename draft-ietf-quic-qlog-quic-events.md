@@ -2431,9 +2431,6 @@ NewConnectionIDFrame = {
   frame_type: "new_connection_id"
   sequence_number: uint64
   retire_prior_to: uint64
-
-  ; mainly used if e.g., for privacy reasons the full
-  ; connection_id cannot be logged
   ? connection_id_length: uint8
   connection_id: ConnectionID
   ? stateless_reset_token: StatelessResetToken
@@ -2441,6 +2438,11 @@ NewConnectionIDFrame = {
 }
 ~~~
 {: #newconnectionidframe-def title="NewConnectionIDFrame definition"}
+
+The `connection_id_length` field holds the Length field of the frame; see
+{{Section 19.15 of QUIC-TRANSPORT}}. It keeps the original length when
+`connection_id` is truncated, for example for privacy reasons; see
+{{Section 11.1 of QLOG-MAIN}}.
 
 ### RetireConnectionIDFrame
 
