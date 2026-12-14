@@ -1102,7 +1102,7 @@ GranularStreamStates =
     ; both-side states
     "data_received" /
     "reset_received" /
-    ; qlog-defined: memory actually freed
+    ; defined by qlog: the implementation freed the stream's state
     "destroyed"
 
 $StreamState /= BaseStreamStates / GranularStreamStates
@@ -1656,7 +1656,6 @@ QUICRecoveryParametersSet = {
     ; as PTO multiplier
     ? persistent_congestion_threshold: uint16
 
-    ; qlog defined
     ? congestion_controller: text
     ? congestion_controller_parameters: {* identifier => any}
 
@@ -1724,8 +1723,7 @@ QUICRecoveryMetricsUpdated = {
     ; in bytes
     ? ssthresh: uint64
 
-    ; qlog defined
-    ; sum of all packet number spaces
+    ; sum over all packet number spaces
     ? packets_in_flight: uint64
 
     ; in bits per second
