@@ -1130,14 +1130,14 @@ Registration guidance and requirements for event schema URIs are provided in
 or fields MUST be defined in a new event schema with its own URI.
 
 Implementations that record concrete event types SHOULD list all event schemas
-in use in a specific trace. This is achieved by including the appropriate URIs
-in the `event_schemas` field of the Trace ({{trace}}) and TraceSeq
-({{traceseq}}) types. The `event_schemas` field is a hint to tools about which
-event namespaces, extensions, event types, and data types a trace might contain.
-The trace MAY still contain event types that do not belong to a listed event
-schema. Conversely, not all event types associated with an event schema listed
-in `event_schemas` are guaranteed to be logged in a qlog trace. Tools MUST NOT
-treat either of these as an error; see {{tooling}}.
+in use in a trace, by including their URIs in the `event_schemas` field of the
+Trace ({{trace}}) and TraceSeq ({{traceseq}}) types. The `event_schemas` field
+is a hint to tools about which event namespaces, extensions, event types, and
+data types a trace might contain. The trace MAY still contain event types that
+do not belong to a listed event schema. Conversely, not all event types
+associated with an event schema listed in `event_schemas` are guaranteed to be
+logged in a qlog trace. Tools MUST NOT treat either of these as an error; see
+{{tooling}}.
 
 In the following hypothetical example, a qlog trace contains events belonging to:
 
@@ -1207,20 +1207,20 @@ Registration requests should use the template defined in {{iana}}.
 ## Extending the Data Field {#data-field}
 
 An event's `data` field is a generic key-value map (e.g., JSON object). It
-defines the per-event metadata that is to be logged. Its specific subfields and
-their semantics are defined per concrete event type. For example, data field
-definitions for QUIC and HTTP/3 can be found in {{QLOG-QUIC}} and {{QLOG-H3}}.
+contains the details of the event. Its specific subfields and their semantics
+are defined per concrete event type. For example, data field definitions for
+QUIC and HTTP/3 can be found in {{QLOG-QUIC}} and {{QLOG-H3}}.
 
 To keep qlog fully extensible, data fields are defined using two kinds of CDDL
 extension point, called "sockets", which other definitions extend with "plugs";
 see {{Section 3.9 of CDDL}}.
 
-Firstly, a "group socket" allows existing event data definitions to be extended,
-for example with a field needed for a new protocol feature. An event data
-definition includes the socket as an entry of the form
-`* $$NAMESPACE-EVENTTYPE-extension`. Other event schemas add fields to it with
-plugs that use the `//=` operator, and several plugs can extend the same socket.
-An example is shown in {{groupsocket-extension-example}}.
+A "group socket" allows existing event data definitions to be extended, for
+example with a field needed for a new protocol feature. An event data definition
+includes the socket as an entry of the form `* $$NAMESPACE-EVENTTYPE-extension`.
+Other event schemas add fields to it with plugs that use the `//=` operator, and
+several plugs can extend the same socket. An example is shown in
+{{groupsocket-extension-example}}.
 
 By convention, the socket name is the namespace identifier, a hyphen, the event
 type identifier with each "_" removed, and the suffix `-extension`. For example,
@@ -1260,13 +1260,13 @@ MyNSEventX = {
 ~~~~~~~~
 {: #groupsocket-extension-example title="Example of using a generic CDDL group socket to extend an existing event data definition"}
 
-Secondly, a "type socket" allows documents to define entirely new event data
-definitions. The type of the `data` field in the qlog Event type (see
-{{event-def}}) is the type socket `$ProtocolEventData`, which acts as an open
-enum of the types allowed for the `data` field. Each new event data definition
-is its own CDDL type, added to `$ProtocolEventData` with a plug that uses the
-`/=` operator. Any generic key-value map type can be added this way. The example
-in {{protocoleventdata-def}} shows `$ProtocolEventData` extended with two types.
+A "type socket" allows documents to define entirely new event data definitions.
+The type of the `data` field in the qlog Event type (see {{event-def}}) is the
+type socket `$ProtocolEventData`, which acts as an open enum of the types
+allowed for the `data` field. Each new event data definition is its own CDDL
+type, added to `$ProtocolEventData` with a plug that uses the `/=` operator. Any
+generic key-value map type can be added this way. The example in
+{{protocoleventdata-def}} shows `$ProtocolEventData` extended with two types.
 
 ~~~~~~~~
 ; We define two new concrete events in a new event schema
@@ -1291,14 +1291,14 @@ $ProtocolEventData /= MyNSEvent1 / MyNSEvent2
 ~~~~~~~~
 {: #protocoleventdata-def title="ProtocolEventData extension"}
 
-Event schemas defining new qlog events MUST properly extend `$ProtocolEventData`
-when defining data fields to enable automated validation of aggregated qlog
-schemas. Furthermore, they SHOULD add a `* $$NAMESPACE-EVENTTYPE-extension`
-extension field to newly defined event data to allow the new events to be
-properly extended by other event schemas.
+Event schemas defining new qlog events MUST extend `$ProtocolEventData` with
+their event data types, so that aggregated qlog schemas can be validated
+automatically. They SHOULD also add a `* $$NAMESPACE-EVENTTYPE-extension` group
+socket to each new event data definition, so that other event schemas can extend
+it.
 
-A combined but purely illustrative example of the use of both extension points
-for a conceptual QUIC `packet_sent` event is shown in {{data-ex}}:
+{{data-ex}} shows an illustrative example of both extension points, for a
+conceptual QUIC `packet_sent` event:
 
 ~~~~~~~~
 ; defined in the main QUIC event schema
@@ -1352,18 +1352,15 @@ $$quic-packetsent-extension //= (
 
 ### Triggers {#trigger-field}
 
-It can be useful to understand the cause or trigger of an event. Sometimes,
-events are caused by a variety of other events and additional information is
-needed to identify the exact details. Commonly, the context of the surrounding
-log messages gives a hint about the cause. However, in highly-parallel and
-optimized implementations, corresponding log messages might be separated in
-time, making it difficult to build an accurate context.
+The cause of an event is not always clear from the event alone. The surrounding
+log messages often hint at the cause. However, in highly parallel and optimized
+implementations, related log messages can be far apart in time, which makes the
+context hard to reconstruct.
 
-Including a `trigger` as part of the event itself is one method for providing
-fine-grained information without much additional overhead. In circumstances
-where a trigger is useful, it is RECOMMENDED for the purpose of consistency that
-the event data definition contains an optional field named `trigger`, holding a
-string value.
+A `trigger` field in the event itself records the cause with little overhead.
+Where a trigger is useful, it is RECOMMENDED, for consistency, that the event
+data definition contain an optional field named `trigger` that holds a string
+value.
 
 For example, the QUIC `packet_dropped` event ({{Section 5.6 of QLOG-QUIC}})
 includes a trigger field that identifies the general reason category for
@@ -1510,12 +1507,10 @@ cases.
 
 ## Loglevel Events {#loglevel-events}
 
-In typical logging setups, users utilize a discrete number of well-defined
-logging categories, levels or severities to log freeform (string) data. The
-loglevel event namespace replicates this approach to allow implementations to
-fully replace their existing text-based logging by qlog. This is done by
-providing events to log generic strings for the typical well-known logging
-levels (error, warning, info, debug, verbose). The namespace identifier is
+Text-based logging typically uses a small set of well-known levels or severities
+to log free-form strings. The loglevel event namespace provides events for the
+levels error, warning, info, debug, and verbose, so that implementations can
+replace their text-based logging with qlog. The namespace identifier is
 "loglevel". The event schema URI is `urn:ietf:params:qlog:events:loglevel`.
 
 ~~~ cddl
@@ -1529,12 +1524,12 @@ $ProtocolEventData /= LogLevelEventData
 ~~~
 {: #loglevel-events-def title="LogLevelEventData and ProtocolEventData extension"}
 
-The event types are further defined below, their identifier is the heading name.
+The event types are defined below; each identifier is the heading name.
 
 ### error
 
-Used to log details of an internal error that might not get reflected on the
-wire. It has Core importance level.
+Logs details of an internal error that might not be reflected on the wire. It
+has Core importance level.
 
 ~~~ cddl
 LogLevelError = {
@@ -1548,8 +1543,8 @@ LogLevelError = {
 
 ### warning
 
-Used to log details of an internal warning that might not get reflected on the
-wire. It has Base importance level.
+Logs details of an internal warning that might not be reflected on the wire. It
+has Base importance level.
 
 ~~~ cddl
 LogLevelWarning = {
@@ -1563,9 +1558,8 @@ LogLevelWarning = {
 
 ### info
 
-Used mainly for implementations that want to use qlog as their one and only
-logging format but still want to support unstructured string messages. The event
-has Extra importance level.
+Logs an unstructured string message, mainly for implementations that use qlog as
+their only logging format. The event has Extra importance level.
 
 ~~~ cddl
 LogLevelInfo = {
@@ -1578,9 +1572,8 @@ LogLevelInfo = {
 
 ### debug
 
-Used mainly for implementations that want to use qlog as their one and only
-logging format but still want to support unstructured string messages. The event
-has Extra importance level.
+Logs an unstructured string message, mainly for implementations that use qlog as
+their only logging format. The event has Extra importance level.
 
 ~~~ cddl
 LogLevelDebug = {
@@ -1593,9 +1586,8 @@ LogLevelDebug = {
 
 ### verbose
 
-Used mainly for implementations that want to use qlog as their one and only
-logging format but still want to support unstructured string messages. The event
-has Extra importance level.
+Logs an unstructured string message, mainly for implementations that use qlog as
+their only logging format. The event has Extra importance level.
 
 ~~~ cddl
 LogLevelVerbose = {
@@ -1608,14 +1600,12 @@ LogLevelVerbose = {
 
 ## Simulation Events {#sim-events}
 
-When evaluating a protocol implementation, one typically sets up a series of
-interoperability or benchmarking tests, in which the test situations can change
-over time. For example, the network bandwidth or latency can vary during the
-test, or the network can be fully disabled for a short time. In these setups, it
-is useful to know when exactly these conditions are triggered, to allow for
-proper correlation with other events. This namespace defines event types to
-allow logging of such simulation metadata and its identifier is "simulation".
-The event schema URI is `urn:ietf:params:qlog:events:simulation`.
+Interoperability and benchmarking tests of a protocol implementation can change
+the test conditions over time. For example, the network bandwidth or latency can
+vary during the test, or the network can be disabled for a short time. The
+simulation namespace defines events that log when these conditions change, so
+that they can be correlated with other events. The namespace identifier is
+"simulation". The event schema URI is `urn:ietf:params:qlog:events:simulation`.
 
 ~~~ cddl
 SimulationEventData = SimulationScenario /
@@ -1625,13 +1615,13 @@ $ProtocolEventData /= SimulationEventData
 ~~~
 {: #sim-events-def title="SimulationEventData and ProtocolEventData extension"}
 
-The event types are further defined below, their identifier is the heading name.
+The event types are defined below; each identifier is the heading name.
 
 ### scenario
 
-Used to specify which specific scenario is being tested at this particular
-instance. This supports, for example, aggregation of several simulations into
-one trace (e.g., split by `group_id`). It has Extra importance level.
+Indicates which scenario is being tested. This supports, for example,
+aggregation of several simulations into one trace (e.g., split by `group_id`).
+It has Extra importance level.
 
 ~~~ cddl
 SimulationScenario = {
@@ -1645,9 +1635,9 @@ SimulationScenario = {
 
 ### marker
 
-Used to indicate when specific test conditions are triggered at set times
-(e.g., at 3 seconds, 2% packet loss is introduced; at 10 seconds, a NAT
-rebinding is triggered). It has Extra importance level.
+Indicates when specific test conditions are triggered at set times (e.g., at 3
+seconds, 2% packet loss is introduced; at 10 seconds, a NAT rebinding is
+triggered). It has Extra importance level.
 
 ~~~ cddl
 SimulationMarker = {
@@ -1662,11 +1652,10 @@ SimulationMarker = {
 
 # Raw Packet and Frame Information {#raw-info}
 
-While qlog is a high-level logging format, it also allows the inclusion of most
-raw wire image information, such as byte lengths and byte values. This is useful
-when for example investigating or tuning packetization behavior or determining
-encoding/framing overheads. However, these fields are not always necessary, can
-take up considerable space, and can have a considerable privacy and security
+Event definitions can include most of the raw wire image, such as byte lengths
+and byte values, for example to investigate or tune packetization behavior, or
+to measure encoding and framing overhead. These fields are not always needed,
+can take up considerable space, and can have a considerable privacy and security
 impact (see {{privacy}}). Where applicable, these fields are grouped in a
 separate, optional, field named `raw` of type RawInfo. The exact definition of
 entities, headers, trailers and payloads depends on the protocol used.
@@ -1993,12 +1982,11 @@ example, a tool can mark unknown events on a timeline so the user can read them
 directly.
 
 Tool authors should be aware that, depending on the logging implementation, some
-events will not always be present in all traces. For example, using a circular
-logging buffer of a fixed size, it could be that the earliest events (e.g.,
-connection setup events) are later overwritten by "newer" events. Alternatively,
-some events can be intentionally omitted out of privacy or file size
-considerations. Tool authors are encouraged to make their tools robust enough to
-still provide adequate output for incomplete logs.
+events will not always be present in all traces. For example, a logger with a
+fixed-size circular buffer can overwrite the earliest events, such as connection
+setup events, with newer ones. Events can also be omitted on purpose, for
+privacy or to reduce file size. Tool authors are encouraged to make their tools
+produce useful output for incomplete logs.
 
 Tool authors should also be aware that events reflect the view of the logging
 implementation; see {{on-the-wire}}. A trace can therefore disagree with a
