@@ -1804,12 +1804,10 @@ probe. The loss of such a packet is not a reliable sign of congestion; see
 The `trigger` field SHOULD be logged. Its value shows how loss detection
 declared the packet lost:
 
-- `reordering_threshold`: the packet threshold was exceeded; see {{Section
-  6.1.1 of QUIC-RECOVERY}}.
-- `time_threshold`: the time threshold was exceeded; see {{Section 6.1.2 of
-  QUIC-RECOVERY}}.
-- `pto_expired`: the probe timeout expired, and the sender declared the packet
-  lost instead of sending a probe; see {{Section 6.2.4 of QUIC-RECOVERY}}.
+- "reordering_threshold": {{Section 6.1.1 of QUIC-RECOVERY}}
+- "time_threshold": {{Section 6.1.2 of QUIC-RECOVERY}}
+- "pto_expired": the probe timeout expired, and the sender declared the packet
+  lost instead of sending a probe; see {{Section 6.2.4 of QUIC-RECOVERY}}
 
 ## marked_for_retransmit {#quic-markedforretransmit}
 
