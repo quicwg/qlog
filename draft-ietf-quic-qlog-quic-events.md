@@ -972,8 +972,6 @@ QUICUDPDatagramsSent = {
     ; to support passing multiple at once
     ? count: uint16
 
-    ; The RawInfo fields do not include the UDP headers,
-    ; only the UDP payload
     ? raw: [+ RawInfo]
 
     ; ECN bits in the IP header
@@ -1006,8 +1004,6 @@ QUICUDPDatagramsReceived = {
     ; to support passing multiple at once
     ? count: uint16
 
-    ; The RawInfo fields do not include the UDP headers,
-    ; only the UDP payload
     ? raw: [+ RawInfo]
 
     ; ECN bits in the IP header
@@ -1019,6 +1015,9 @@ QUICUDPDatagramsReceived = {
 }
 ~~~
 {: #quic-udpdatagramsreceived-def title="QUICUDPDatagramsReceived definition"}
+
+The RawInfo fields exclude UDP headers, as in `udp_datagrams_sent`
+({{quic-udpdatagramssent}}).
 
 If an event omits the `ecn` field, the ECN bits are the same as on the last
 `udp_datagrams_received` event.
@@ -1035,15 +1034,15 @@ importance level.
 
 ~~~ cddl
 QUICUDPDatagramDropped = {
-
-    ; The RawInfo fields do not include the UDP headers,
-    ; only the UDP payload
     ? raw: RawInfo
 
     * $$quic-udpdatagramdropped-extension
 }
 ~~~
 {: #quic-udpdatagramdropped-def title="QUICUDPDatagramDropped definition"}
+
+The RawInfo fields exclude UDP headers, as in `udp_datagrams_sent`
+({{quic-udpdatagramssent}}).
 
 ## stream_state_updated {#quic-streamstateupdated}
 
