@@ -207,16 +207,14 @@ is the heading name.
 
 ## parameters_set {#h3-parametersset}
 
-The `parameters_set` event contains HTTP/3 and QPACK-level settings, mostly
-those received from the HTTP/3 SETTINGS frame. It has Base importance level.
+The `parameters_set` event logs HTTP/3 and QPACK settings, mostly those carried
+in SETTINGS frames. It has Base importance level.
 
-All these parameters are typically set once and never change. However, they
-might be set at different times during the connection, so a trace can contain
-multiple instances of `parameters_set` with different fields set.
-
-The `initiator` field is "local" for settings that this endpoint sent, and
-"remote" for settings that it received.
-The `initiator` field is required.
+Each endpoint sends one SETTINGS frame, so each setting is set once and never
+changes; see {{Section 7.2.4 of RFC9114}}. A trace therefore typically contains
+two `parameters_set` events: one with `initiator` "local" for the settings that
+this endpoint sent, and one with `initiator` "remote" for the settings that it
+received. The `initiator` field is required.
 
 ~~~ cddl
 HTTP3ParametersSet = {
@@ -257,9 +255,10 @@ identifier. Settings defined by extensions can instead be added through
 
 ## parameters_restored {#h3-parametersrestored}
 
-The `parameters_restored` event indicates which of the server's settings a
-client restored from a previous connection to use for 0-RTT, and their values;
-see {{Section 7.2.4.2 of RFC9114}}. It has Base importance level.
+The `parameters_restored` event indicates which settings an endpoint restored
+from a previous connection for 0-RTT, and their values; see
+{{Section 7.2.4.2 of RFC9114}}. The restored values are always the server's,
+because only the client sends 0-RTT data. It has Base importance level.
 
 When the server's SETTINGS frame arrives, the settings it carries can be logged
 with the `parameters_set` event ({{h3-parametersset}}).

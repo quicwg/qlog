@@ -729,8 +729,9 @@ UnknownParameter = {
 ## parameters_restored {#quic-parametersrestored}
 
 The `parameters_restored` event indicates which transport parameters an
-endpoint restored from a previous connection for 0-RTT, and their values. It has
-Base importance level.
+endpoint restored from a previous connection for 0-RTT, and their values. The
+restored values are always the server's, because only the client sends 0-RTT
+data. It has Base importance level.
 
 The event includes only transport parameters that can be restored for 0-RTT.
 {{Section 7.4.1 of QUIC-TRANSPORT}} lists the QUIC version 1 parameters that
@@ -739,7 +740,6 @@ whether it can.
 
 ~~~ cddl
 QUICParametersRestored = {
-
     ; RFC 9000
     ? disable_active_migration: bool
     ? max_idle_timeout: uint64
