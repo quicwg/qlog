@@ -310,9 +310,6 @@ QUICServerListening = {
 ~~~
 {: #quic-serverlistening-def title="QUICServerListening definition"}
 
-Some QUIC stacks do not handle sockets directly, so they cannot log IP
-addresses or ports.
-
 The `retry_required` field is true if the server validates every client address
 with a Retry packet before it completes a handshake; see
 {{Section 8.1.2 of QUIC-TRANSPORT}}. It defaults to false.
@@ -334,10 +331,9 @@ QUICConnectionStarted = {
 ~~~
 {: #quic-connectionstarted-def title="QUICConnectionStarted definition"}
 
-Some QUIC stacks do not handle sockets directly, so they cannot log IP
-addresses or ports. All fields of TupleEndpointInfo
-({{tupleendpointinfo-def}}) are optional, so such a stack can log `local` and
-`remote` with only the fields it knows, such as `connection_ids`.
+All fields of TupleEndpointInfo ({{tupleendpointinfo}}) are optional, so a
+stack that cannot log IP addresses or ports ({{ipaddressport}}) can log
+`local` and `remote` with only the fields it knows, such as `connection_ids`.
 
 ## connection_closed {#quic-connectionclosed}
 
@@ -1937,7 +1933,7 @@ Initiator = "local" /
 ~~~
 {: #initiator-def title="Initiator definition"}
 
-## IPAddressPort
+## IPAddressPort {#ipaddressport}
 
 ~~~ cddl
 IPAddressPort = {
@@ -1947,6 +1943,9 @@ IPAddressPort = {
 ~~~
 {: #ipaddressport-def title="IPAddressPort definition"}
 
+Some QUIC stacks do not handle sockets directly, so they cannot log IP
+addresses or ports.
+
 The `ip` field holds the IP address as text, such as "192.0.2.1" for IPv4 or
 "2001:db8::1" for IPv6, or as raw bytes in a `hexstring`. Raw bytes avoid
 ambiguity, because one address can have several text forms.
@@ -1954,7 +1953,7 @@ ambiguity, because one address can have several text forms.
 For privacy or security reasons, an IPAddressPort can instead be an
 application-defined string that redacts the IP address and port.
 
-## TupleEndpointInfo
+## TupleEndpointInfo {#tupleendpointinfo}
 
 TupleEndpointInfo describes one half, or direction, of a four-tuple. A full
 tuple has two halves: the server sends to the client's IP address and port,
