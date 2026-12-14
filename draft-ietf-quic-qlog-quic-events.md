@@ -797,9 +797,6 @@ QUICPacketSent = {
 The `frames` field lists the frames that the packet carries, in the order
 described in {{quic-frames}}.
 
-The encryption level and packet number space are not logged explicitly,
-because `header.packet_type` implies them for the packet types that have them.
-
 The `stateless_reset_token` field holds the Stateless Reset Token from a
 Stateless Reset ({{Section 10.3 of QUIC-TRANSPORT}}), and the
 `supported_versions` field holds the Supported Version fields from a Version
@@ -845,9 +842,6 @@ QUICPacketReceived = {
 
 The `frames` field lists the frames that the packet carries, in the order
 described in {{quic-frames}}.
-
-The encryption level and packet number space are not logged explicitly,
-because `header.packet_type` implies them for the packet types that have them.
 
 The `stateless_reset_token` field holds the Stateless Reset Token from a
 Stateless Reset ({{Section 10.3 of QUIC-TRANSPORT}}), and the
@@ -2045,6 +2039,9 @@ PacketHeader = {
 }
 ~~~
 {: #packetheader-def title="PacketHeader definition"}
+
+PacketHeader has no fields for the encryption level or the packet number space,
+because `packet_type` implies them for the packet types that have them.
 
 The `spin_bit` field holds the Spin Bit from the header of a 1-RTT packet
 ({{Section 17.3.1 of QUIC-TRANSPORT}}).
