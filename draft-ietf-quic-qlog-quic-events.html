@@ -3013,7 +3013,7 @@ GranularStreamStates =
     ; both-side states
     "data_received" /
     "reset_received" /
-    ; qlog-defined: memory actually freed
+    ; defined by qlog: the implementation freed the stream's state
     "destroyed"
 
 $StreamState /= BaseStreamStates / GranularStreamStates
@@ -3668,7 +3668,9 @@ detection and congestion control into a single event. It has Base importance
 level.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 <p id="section-7.1-2">These parameters are typically set once and never change. Implementations that
 change them during the connection <span class="bcp14">MAY</span> emit the <code>recovery_parameters_set</code> event
-more than once.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+more than once. For example, <code>max_datagram_size</code> can change after Path MTU
+discovery, and the initial and minimum congestion windows depend on it; see
+<span><a href="https://rfc-editor.org/rfc/rfc9002#section-7.2" class="relref">Section 7.2</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 <p id="section-7.1-3">The <code>reordering_threshold</code> field contains the packet threshold for loss detection,
 or "disabled" if packet-threshold loss detection is disabled.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
 <span id="name-quicrecoveryparametersset-d"></span><div id="quic-recoveryparametersset-def">
@@ -3676,9 +3678,8 @@ or "disabled" if packet-threshold loss detection is disabled.<a href="#section-7
           <div class="lang-cddl sourcecode" id="section-7.1-4.1">
 <pre>
 QUICRecoveryParametersSet = {
-
     ; Loss detection, see RFC 9002 Appendix A.2
-    ; in amount of packets
+    ; in packets
     ? reordering_threshold: uint16 / "disabled"
 
     ; as RTT multiplier
@@ -3688,16 +3689,15 @@ QUICRecoveryParametersSet = {
     timer_granularity: uint16
 
     ; in ms
-    ? initial_rtt:float32
+    ? initial_rtt: float32
 
-    ; congestion control, see RFC 9002 Appendix B.2
-    ; in bytes. Note that this could be updated after pmtud
+    ; Congestion control, see RFC 9002 Appendix B.2
+    ; in bytes
     ? max_datagram_size: uint32
 
     ; in bytes
     ? initial_congestion_window: uint64
 
-    ; Note that this could change when max_datagram_size changes
     ; in bytes
     ? minimum_congestion_window: uint64
     ? loss_reduction_factor: float32
@@ -3705,7 +3705,6 @@ QUICRecoveryParametersSet = {
     ; as PTO multiplier
     ? persistent_congestion_threshold: uint16
 
-    ; qlog defined
     ? congestion_controller: text
     ? congestion_controller_parameters: {* identifier =&gt; any}
 
@@ -3768,7 +3767,7 @@ QUICRecoveryMetricsUpdated = {
     ? rtt_variance: float32
     ? pto_count: uint16
 
-    ; Congestion control, see RFC 9002 Appendix B.2.
+    ; Congestion control, see RFC 9002 Appendix B.2
     ; in bytes
     ? congestion_window: uint64
     ? bytes_in_flight: uint64
@@ -3776,8 +3775,7 @@ QUICRecoveryMetricsUpdated = {
     ; in bytes
     ? ssthresh: uint64
 
-    ; qlog defined
-    ; sum of all packet number spaces
+    ; sum over all packet number spaces
     ? packets_in_flight: uint64
 
     ; in bits per second
