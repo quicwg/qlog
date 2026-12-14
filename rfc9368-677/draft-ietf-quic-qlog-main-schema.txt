@@ -5,12 +5,12 @@
 QUIC                                                             R. Marx
 Internet-Draft                                                    Akamai
 Intended status: Standards Track                            L. Niccolini
-Expires: 9 June 2027                                                Meta
+Expires: 17 June 2027                                               Meta
                                                               M. Seemann
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                         6 December 2026
+                                                        14 December 2026
 
 
              qlog: Structured Logging for Network Protocols
@@ -52,7 +52,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 9 June 2027.
+   This Internet-Draft will expire on 17 June 2027.
 
 Copyright Notice
 
@@ -98,8 +98,7 @@ Table of Contents
        9.2.2.  Tuples
      9.3.  Event Importance Levels
      9.4.  Relationship to On-the-Wire Data
-     9.5.  Tooling Expectations
-     9.6.  Further Design Guidance
+     9.5.  Further Design Guidance
    10. The Generic Event Schemas
      10.1.  Loglevel Events
        10.1.1.  error
@@ -120,7 +119,7 @@ Table of Contents
      12.5.  Optimization of Serialized Data
    13. Methods of Access and Generation
      13.1.  Set File Output Destination via an Environment Variable
-   14. Tooling Requirements
+   14. Tooling Considerations
    15. Security and Privacy Considerations
      15.1.  Data at Risk
      15.2.  Operational Implications and Recommendations
@@ -237,7 +236,7 @@ Table of Contents
                  Figure 1: Additional CDDL type definitions
 
    All timestamps and time-related values (e.g., offsets) in qlog are
-   logged as float64 in the millisecond resolution.
+   logged as float64 in milliseconds.
 
    Other qlog documents can define their own CDDL-compatible (struct)
    types (e.g., separately for each Packet type that a protocol
@@ -246,10 +245,10 @@ Table of Contents
    The ordering of member fields in qlog CDDL type definitions is not
    significant.  The ordering of member fields in the serialization
    formats defined in this document, JSON (Section 12.1) and JSON Text
-   Sequences (Section 12.2), is also not significant, and qlog tools
-   MUST NOT depend on it.  Other qlog serialization formats MAY define
-   field order as significant; if they do, they MUST define requirements
-   for qlog tools supporting those formats.
+   Sequences (Section 12.2), is also not significant, and tools MUST NOT
+   depend on it.  Other qlog serialization formats MAY define field
+   order as significant; if they do, they MUST define requirements for
+   tools that support those formats.
 
       Note to RFC editor: Please remove the following text in this
       section before publication.
@@ -302,7 +301,7 @@ Table of Contents
    *  Streamable, event-based logging
 
    *  A flexible format that can reduce log producer overhead, at the
-      cost of increased complexity for consumers (e.g. tools)
+      cost of increased complexity for tools
 
    *  Extensible and pragmatic
 
@@ -707,12 +706,12 @@ Table of Contents
 
                       Figure 13: VantagePoint example
 
-   The flow field is only required if the type is "network" (for
-   example, the trace is generated from a packet capture).  It is used
-   to disambiguate events like "packet sent" and "packet received".
-   This is indicated explicitly because for multiple reasons (e.g.,
-   privacy) data from which the flow direction can be otherwise inferred
-   (e.g., IP addresses) might not be present in the logs.
+   For a "network" vantage point, such as a packet capture, the flow
+   field says which endpoint's perspective the events follow.  This
+   gives events such as "packet sent" and "packet received" a direction.
+   A "client" or "server" vantage point implies the flow.  The flow is
+   logged explicitly because a trace might omit the data that would
+   otherwise reveal it, such as IP addresses removed for privacy.
 
    Meaning of the different values for the flow field:
 
@@ -818,11 +817,12 @@ Table of Contents
 
 8.1.  Timestamps
 
-   The time field indicates when the event occurred.  It is a duration
-   measured from some point in time; its units depend on the type of
-   clock chosen and system used.  The time field is a float64 and it is
-   typically used to represent a duration in milliseconds, with a
-   fractional component to microsecond or nanosecond resolution.
+   The time field indicates when the event occurred.  It is a float64
+   duration in milliseconds, measured from some point in time.  A
+   fractional component can represent sub-millisecond resolution.  The
+   resolution that a float64 can carry decreases as the value grows; for
+   example, a duration measured from the Unix epoch can represent
+   microseconds but not nanoseconds.
 
    There are several options for generating and logging timestamps,
    these are governed by the ReferenceTime type (optionally included in
@@ -908,11 +908,12 @@ Table of Contents
    which keeps events with the same time in their logged order,
    preserves it.
 
-   Tools SHOULD NOT assume the ability to derive the absolute calendar
-   timestamp of an event from qlog traces.  Tools should not rely on
-   timestamps to be consistent across traces, even those generated by
-   the same logging endpoint.  For reasons of privacy, the reference
-   time MAY have minimization or anonymization applied.
+   An event's calendar time is known only when clock_type is "system"
+   and epoch is not "unknown", and even then a system clock can jump.
+   Traces, even from one endpoint, can have different reference_time
+   values, so their times are not directly comparable.  For reasons of
+   privacy, the reference time MAY have minimization or anonymization
+   applied.
 
    Example of a log using the relative_to_epoch format:
 
@@ -1172,9 +1173,8 @@ Table of Contents
 
    The common_fields field is a generic dictionary of key-value pairs,
    where the key is always a string and the value can be of any type,
-   but is typically also a string or number.  As such, unknown entries
-   in this dictionary MUST be disregarded by the user and tools (i.e.,
-   the presence of an unknown field is explicitly NOT an error).
+   but is typically also a string or number.  Tools that do not
+   recognize an entry can ignore it; see Section 14.
 
    The list of default qlog fields that are typically logged in
    common_fields (as opposed to as individual fields per event instance)
@@ -1615,20 +1615,24 @@ Table of Contents
    already shows.  For example, the QUIC packet_sent event does not log
    the encryption level, because the packet type implies it [QLOG-QUIC].
 
-9.5.  Tooling Expectations
+   Some fields log a protocol codepoint, such as a frame type or an
+   error code, as a string.  The codepoint is named by the protocol or
+   by an event schema.  The string "unknown" allows a logger to capture
+   a codepoint that it does not recognize.  An event schema can pair the
+   field with a second field that holds the protocol codepoint value,
+   not its encoding on the wire.  Without that second field, an
+   "unknown" string does not identify the codepoint.
 
-   qlog is an extensible format and it is expected that new event
-   schemas will emerge that define new namespaces, event types, event
-   fields (e.g., a field indicating an event's privacy properties), as
-   well as values for the trigger property within the data field, or
-   other member fields of the data field, as they see fit.
+   The second field uses the protocol's name for the value where one
+   exists, such as error_code.  Otherwise, it is named after the string
+   field with a _value suffix, such as frame_type_value for frame_type.
 
-   It SHOULD NOT be expected that general-purpose tools will recognize
-   or visualize all forms of qlog extension.  Tools SHOULD allow for the
-   presence of unknown event fields and make an effort to visualize even
-   unknown data if possible, otherwise they MUST ignore it.
+   Some fields log a protocol byte sequence, such as a reason phrase, as
+   text.  An event schema can pair the field with a second field of type
+   hexstring that holds the raw bytes.  That second field is named after
+   the text field with a _bytes suffix, such as reason_bytes for reason.
 
-9.6.  Further Design Guidance
+9.5.  Further Design Guidance
 
    There are several ways of defining concrete event types.  In
    practice, two main approaches have been observed.  In the first,
@@ -1840,14 +1844,17 @@ Table of Contents
    omitting the data field permits protocol debugging without the risk
    of logging potentially sensitive data.  The data field, if logged, is
    not required to contain the contents of a full entity and can be
-   truncated, see Section 12.4.  The length fields, if logged, should
+   truncated, see Section 12.4.  The length fields, if logged, SHOULD
    indicate the actual lengths as defined above, even if the data field
    is omitted or truncated.
 
-   Protocol entities containing an on-the-wire length field (for example
-   a packet header or QUIC's stream frame) are strongly recommended to
-   re-use the raw.length field instead of defining a separate length
-   field, to maintain consistency and prevent data duplication.
+   If an entity has an on-the-wire field that gives its length or the
+   length of its payload, documents that define event schemas SHOULD log
+   that value in RawInfo instead of defining a separate length field, to
+   maintain consistency and prevent data duplication.  The RawInfo field
+   to use depends on what the on-the-wire length counts.  For example,
+   on the wire, the Length field of a QUIC STREAM frame counts only the
+   stream data, so it is logged in raw.payload_length.
 
    This document does not specify explicit header_length or
    trailer_length fields.  In protocols without trailers, header_length
@@ -1986,7 +1993,7 @@ Table of Contents
    recommends JSON strings, which requires that the receiver know the
    intended type of the value.  In qlog, the CDDL definitions provide
    this.  Therefore, serializers MAY encode a uint64 value as a JSON
-   string that contains its decimal representation. qlog parsers SHOULD
+   string that contains its decimal representation.  Tools SHOULD
    support parsing uint64 values from both JSON strings and JSON
    numbers.  String-encoded values need converting to numbers before a
    log can be validated against the CDDL.
@@ -2133,26 +2140,28 @@ Table of Contents
 
      Figure 45: Environment variable examples for a QUIC implementation
 
-14.  Tooling Requirements
+14.  Tooling Considerations
 
-   Tools ingesting qlog MUST indicate which serialization format(s),
-   qlog file and event schema(s), compression methods and potentially
-   other input file formats (for example .pcap) they support.  Tools
-   SHOULD at least support .qlog files in the JSON format
-   (Section 12.1).  Additionally, they SHOULD indicate exactly which
-   values for and properties of the name (namespace:event_type) and data
-   fields they look for to execute their logic.  Tools SHOULD perform a
-   (high-level) check if an input qlog file adheres to the expected qlog
-   file and event schemas.  If a tool determines a qlog file does not
-   contain enough supported information to correctly execute the tool's
-   logic, it SHOULD generate a clear error message to this effect.
+   This document maps qlog to two serialization formats: JSON
+   (Section 12.1) and JSON Text Sequences (Section 12.2).  A tool that
+   reads both can parse any log that uses them.
 
-   Tools MUST NOT produce breaking errors for any field names and/or
-   values in the qlog format that they do not recognize.  Tools SHOULD
-   indicate even unknown event occurrences within their context (e.g.,
-   marking unknown events on a timeline for manual interpretation by the
-   user).  Tools MUST treat an event with a malformed name (Section 9)
-   as an unknown event.
+   Tool authors can document which serialization formats, qlog file and
+   event schemas, compression methods, and other input formats (for
+   example, pcap) a tool supports, and which event types and fields its
+   logic uses.  A tool can also check whether an input file matches the
+   qlog file and event schemas that it expects, and report clearly when
+   a file lacks information that the tool needs.
+
+   Tools MUST NOT fail on field names or values that they do not
+   recognize, such as those added by an event schema (Section 9) that
+   the tool does not support.  Tools MUST treat an event with a
+   malformed name as an unknown event.
+
+   A tool can ignore data it does not recognize.  Showing it can still
+   help the user, because it reveals that the trace holds more than the
+   tool interprets; for example, a tool can mark unknown events on a
+   timeline so the user can read them directly.
 
    Tool authors should be aware that, depending on the logging
    implementation, some events will not always be present in all traces.
@@ -2187,7 +2196,7 @@ Table of Contents
 
 15.1.  Data at Risk
 
-   qlog operators and implementers need to consider security and privacy
+   Operators and implementers need to consider security and privacy
    risks when handling qlog data, including logging, storage, usage, and
    more.  The data types listed in this section can pose different
    levels of risk, depending on the data itself and how it is handled.
@@ -2309,8 +2318,8 @@ Table of Contents
    operational needs, from users with whom they have no relationship.
 
    The most extreme form of minimization or anonymization is deleting a
-   field, equivalent to not logging it. qlog implementations are advised
-   to offer fine-grained control over this on a per-use-case or per-
+   field, equivalent to not logging it.  Implementations are advised to
+   offer fine-grained control over this on a per-use-case or per-
    connection basis.
 
    Data can undergo anonymization, pseudonymization, permutation,
@@ -2331,7 +2340,7 @@ Table of Contents
    Some of the most sensitive data in qlog is contained in RawInfo
    fields (see Section 11), which can hold full packet and frame
    contents, and in fields that log keys or plaintext application data;
-   see Section 15.1. qlog users are advised to include such fields only
+   see Section 15.1.  Operators are advised to include such fields only
    when a use case needs them.
 
 16.  IANA Considerations

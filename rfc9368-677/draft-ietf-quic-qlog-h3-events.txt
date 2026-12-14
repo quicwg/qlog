@@ -5,12 +5,12 @@
 QUIC                                                             R. Marx
 Internet-Draft                                                    Akamai
 Intended status: Standards Track                            L. Niccolini
-Expires: 9 June 2027                                                Meta
+Expires: 17 June 2027                                               Meta
                                                               M. Seemann
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                         6 December 2026
+                                                        14 December 2026
 
 
                      HTTP/3 qlog event definitions
@@ -46,7 +46,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 9 June 2027.
+   This Internet-Draft will expire on 17 June 2027.
 
 Copyright Notice
 
@@ -215,6 +215,9 @@ Table of Contents
    namespace and event type concepts; the name, data, group_id, and
    time-related fields; and the RawInfo type.
 
+   Unless otherwise stated, a protocol codepoint value (Section 9.4 of
+   [QLOG-MAIN]) is logged without variable-length integer encoding.
+
    Events are defined with an importance level as described in
    Section 9.3 of [QLOG-MAIN].
 
@@ -334,7 +337,7 @@ Table of Contents
    The unknown_settings field can log settings that the implementation
    does not recognize, including reserved settings (Section 7.2.4.1 of
    [HTTP/3]).  Each entry's name is "unknown" or "reserved", and
-   name_bytes holds the setting identifier.  Settings defined by
+   identifier holds the setting identifier.  Settings defined by
    extensions can instead be added through $$http3-parametersset-
    extension.
 
@@ -378,10 +381,10 @@ Table of Contents
    although extensions could change that.
 
    Unidirectional streams in either direction begin with a variable-
-   length integer type.  If the type has no known string, stream_type
-   can be "unknown"; for a reserved type (Section 6.2.3 of [HTTP/3]), it
-   can be "reserved".  In both cases, stream_type_bytes then holds the
-   numerical value without variable-length integer encoding.
+   length integer type.  If the logger does not recognize the type,
+   stream_type can be "unknown"; for a reserved type (Section 6.2.3 of
+   [HTTP/3]), it can be "reserved".  In both cases, stream_type_value
+   then holds the numerical value; see Section 9.4 of [QLOG-MAIN].
 
    The generic $HTTP3StreamType is defined here as a CDDL "type socket"
    extension point.  It can be extended to support additional HTTP/3
@@ -391,7 +394,7 @@ Table of Contents
        ? initiator: Initiator
        stream_id: uint64
        stream_type: $HTTP3StreamType
-       ? stream_type_bytes: uint64
+       ? stream_type_value: uint64
        ? associated_push_id: uint64
 
        * $$http3-streamtypeset-extension
@@ -407,9 +410,8 @@ Table of Contents
 
                   Figure 4: HTTP3StreamTypeSet definition
 
-   The associated_push_id field is logged only for push streams.  It
-   holds the Push ID that follows the stream type; see Section 6.2.2 of
-   [HTTP/3].
+   For a push stream, the associated_push_id field holds the Push ID
+   that follows the stream type; see Section 6.2.2 of [HTTP/3].
 
 3.4.  priority_updated
 
@@ -444,8 +446,8 @@ Table of Contents
 
                  Figure 5: HTTP3PriorityUpdated definition
 
-   The stream_id field is logged if the prioritized element is a request
-   stream, and the push_id field if it is a push stream.
+   For a request stream, the stream_id field holds the stream ID; for a
+   push stream, the push_id field holds the Push ID.
 
 3.5.  frame_created
 
@@ -571,6 +573,11 @@ Table of Contents
    point.  Event schemas add HTTP/3 frame types to it with the /=
    operator; see Section 9.2 of [QLOG-MAIN].
 
+   On the wire, the Length field of an HTTP/3 frame counts only the
+   Frame Payload (Section 7.1 of [HTTP/3]).  This value is logged in the
+   raw.payload_length field, and raw.length holds the size of the whole
+   frame.
+
    The HTTP/3 frame types defined in this document are as follows:
 
    HTTP3BaseFrames = HTTP3DataFrame /
@@ -684,9 +691,10 @@ Table of Contents
    maintained at https://www.iana.org/assignments/http3-parameters
    (https://www.iana.org/assignments/http3-parameters).
 
-   If a setting has no known name, name can be "unknown"; for a reserved
-   setting, it can be "reserved".  In both cases, name_bytes then holds
-   the numerical value without variable-length integer encoding.
+   If the logger does not recognize a setting, name can be "unknown";
+   for a reserved setting, it can be "reserved".  In both cases,
+   identifier then holds the setting identifier; see Section 9.4 of
+   [QLOG-MAIN].
 
    HTTP3SettingsFrame = {
        frame_type: "settings"
@@ -696,7 +704,7 @@ Table of Contents
 
    HTTP3Setting = {
        ? name: $HTTP3SettingsName
-       ? name_bytes: uint64
+       ? identifier: uint64
 
        value: uint64
    }
@@ -747,12 +755,12 @@ Table of Contents
 
 4.2.8.  HTTP3ReservedFrame
 
-   The frame_type_bytes field holds the numerical value of the frame
-   type without variable-length integer encoding.
+   The frame_type_value field holds the numerical value of the frame
+   type.
 
    HTTP3ReservedFrame = {
        frame_type: "reserved"
-       frame_type_bytes: uint64
+       frame_type_value: uint64
        ? raw: RawInfo
    }
 
@@ -760,12 +768,12 @@ Table of Contents
 
 4.2.9.  HTTP3UnknownFrame
 
-   The frame_type_bytes field holds the numerical value of the frame
-   type without variable-length integer encoding.
+   The frame_type_value field holds the numerical value of the frame
+   type.
 
    HTTP3UnknownFrame = {
        frame_type: "unknown"
-       frame_type_bytes: uint64
+       frame_type_value: uint64
        ? raw: RawInfo
    }
 
@@ -792,8 +800,9 @@ Table of Contents
 
                Figure 24: HTTP3PriorityUpdateFrame definition
 
-   The stream_id field is logged if the prioritized element is a request
-   stream, and the push_id field if it is a push stream.
+   For a request stream, the stream_id field holds the Prioritized
+   Element ID; for a push stream, the push_id field holds the
+   Prioritized Element ID.  See Section 7 of [PRIORITIZATION].
 
 4.2.11.  HTTP3OriginFrame
 
@@ -937,6 +946,11 @@ Table of Contents
    point.  Event schemas add capsule types to it with the /= operator;
    see Section 9.2 of [QLOG-MAIN].
 
+   On the wire, the Capsule Length field of a capsule counts only the
+   Capsule Value (Section 3.2 of [DGRAM-AND-CAPSULE]).  This value is
+   logged in the raw.payload_length field, and raw.length holds the size
+   of the whole capsule.
+
    The capsule types defined in this document are as follows:
 
    HTTPBaseCapsules = HTTPCapsuleDatagram /
@@ -958,7 +972,7 @@ Table of Contents
 7.1.2.  HTTPCapsuleUnknown
 
    The capsule_type_value field holds the numerical value of the capsule
-   type without variable-length integer encoding.
+   type.
 
    HTTPCapsuleUnknown = {
        capsule_type: "unknown"
