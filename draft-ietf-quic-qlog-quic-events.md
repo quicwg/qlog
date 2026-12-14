@@ -662,11 +662,11 @@ QUIC-TRANSPORT}}. The `unknown_parameters` field can log the raw values of such
 parameters, for example reserved (GREASE) parameters, private extensions, or
 experiments.
 
-In the case of connection resumption and 0-RTT, some of the server's parameters
-are stored up-front at the client and used for the initial connection startup.
-They are later updated with the server's reply. In these cases, utilize the
-separate `parameters_restored` event to indicate the initial values, and this
-event to indicate the updated values, as normal.
+For 0-RTT, a client uses remembered server transport parameters until the
+handshake completes, and then the values from the handshake; see
+{{Section 7.4.1 of QUIC-TRANSPORT}}. The `parameters_restored` event
+({{quic-parametersrestored}}) logs the remembered values, and `parameters_set`
+logs the values from the handshake.
 
 ~~~ cddl
 QUICParametersSet = {
@@ -728,14 +728,14 @@ UnknownParameter = {
 
 ## parameters_restored {#quic-parametersrestored}
 
-When using QUIC 0-RTT, clients are expected to remember and restore the server's
-transport parameters from the previous connection. The `parameters_restored`
-event is used to indicate which parameters were restored and to which values
-when utilizing 0-RTT. It has Base importance level.
+The `parameters_restored` event indicates which transport parameters an
+endpoint restored from a previous connection for 0-RTT, and their values. It has
+Base importance level.
 
-Note that not all transport parameters should be restored (many are even
-prohibited from being re-utilized). The ones listed here are the ones expected
-to be useful for correct 0-RTT usage.
+The event includes only transport parameters that can be restored for 0-RTT.
+{{Section 7.4.1 of QUIC-TRANSPORT}} lists the QUIC version 1 parameters that
+cannot be restored, and each document that defines a transport parameter says
+whether it can.
 
 ~~~ cddl
 QUICParametersRestored = {
