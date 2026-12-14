@@ -1206,21 +1206,22 @@ Registration requests should use the template defined in {{iana}}.
 
 ## Extending the Data Field {#data-field}
 
-An event's `data` field is a generic key-value map (e.g., JSON object). It
-contains the details of the event. Its specific subfields and their semantics
-are defined per concrete event type. For example, data field definitions for
-QUIC and HTTP/3 can be found in {{QLOG-QUIC}} and {{QLOG-H3}}.
+An event's `data` field is a key-value map, such as a JSON object, that holds
+the details of the event. Each concrete event type defines the fields of its
+`data` and their semantics; {{QLOG-QUIC}} and {{QLOG-H3}} do this for QUIC and
+HTTP/3.
 
-To keep qlog fully extensible, data fields are defined using two kinds of CDDL
-extension point, called "sockets", which other definitions extend with "plugs";
-see {{Section 3.9 of CDDL}}.
+Event data definitions use the two kinds of CDDL extension point, called
+"sockets", that {{Section 3.9 of CDDL}} defines. Other definitions extend a
+socket with "plugs". Plugs for a "group socket" (`$$`) add fields to an existing
+event data definition, and plugs for a "type socket" (`$`) add new event data
+definitions.
 
-A "group socket" allows existing event data definitions to be extended, for
-example with a field needed for a new protocol feature. An event data definition
-includes the socket as an entry of the form `* $$NAMESPACE-EVENTTYPE-extension`.
-Other event schemas add fields to it with plugs that use the `//=` operator, and
-several plugs can extend the same socket. An example is shown in
-{{groupsocket-extension-example}}.
+An event data definition includes a group socket as an entry of the form
+`* $$NAMESPACE-EVENTTYPE-extension`. Other event schemas use plugs with the
+`//=` operator to add fields to it, such as a field needed for a new protocol
+feature. Several plugs can extend the same socket.
+{{groupsocket-extension-example}} shows an example.
 
 By convention, the socket name is the namespace identifier, a hyphen, the event
 type identifier with each "_" removed, and the suffix `-extension`. For example,
@@ -1260,12 +1261,10 @@ MyNSEventX = {
 ~~~~~~~~
 {: #groupsocket-extension-example title="Example of using a generic CDDL group socket to extend an existing event data definition"}
 
-A "type socket" allows documents to define entirely new event data definitions.
-The type of the `data` field in the qlog Event type (see {{event-def}}) is the
-type socket `$ProtocolEventData`, which acts as an open enum of the types
-allowed for the `data` field. Each new event data definition is its own CDDL
-type, added to `$ProtocolEventData` with a plug that uses the `/=` operator. Any
-generic key-value map type can be added this way. The example in
+The `data` field of the Event type ({{event-def}}) has the type socket
+`$ProtocolEventData`, an open enum of the types allowed for `data`. Each new
+event data definition is its own CDDL type, which a plug with the `/=` operator
+adds to `$ProtocolEventData`. Any key-value map type can be added this way.
 {{protocoleventdata-def}} shows `$ProtocolEventData` extended with two types.
 
 ~~~~~~~~
@@ -1297,8 +1296,8 @@ automatically. They SHOULD also add a `* $$NAMESPACE-EVENTTYPE-extension` group
 socket to each new event data definition, so that other event schemas can extend
 it.
 
-{{data-ex}} shows an illustrative example of both extension points, for a
-conceptual QUIC `packet_sent` event:
+{{data-ex}} shows both extension points in use for a conceptual QUIC
+`packet_sent` event:
 
 ~~~~~~~~
 ; defined in the main QUIC event schema
@@ -1363,7 +1362,7 @@ data definition contain an optional field named `trigger` that holds a string
 value.
 
 For example, the QUIC `packet_dropped` event ({{Section 5.6 of QLOG-QUIC}})
-includes a trigger field that identifies the general reason category for
+includes a `trigger` field that identifies the general reason category for
 dropping a QUIC packet. {{trigger-ex}} shows this field; the event's other
 fields are omitted for clarity.
 
@@ -1655,10 +1654,10 @@ SimulationMarker = {
 Event definitions can include most of the raw wire image, such as byte lengths
 and byte values, for example to investigate or tune packetization behavior, or
 to measure encoding and framing overhead. These fields are not always needed,
-can take up considerable space, and can have a considerable privacy and security
-impact (see {{privacy}}). Where applicable, these fields are grouped in a
-separate, optional, field named `raw` of type RawInfo. The exact definition of
-entities, headers, trailers and payloads depends on the protocol used.
+can be large, and can have a considerable privacy and security impact (see
+{{privacy}}). Event definitions group them in an optional field named `raw` of
+type RawInfo. The meaning of entities, headers, trailers, and payloads depends
+on the protocol.
 
 ~~~ cddl
 RawInfo = {
@@ -1981,16 +1980,15 @@ user, because it reveals that the trace holds more than the tool interprets; for
 example, a tool can mark unknown events on a timeline so the user can read them
 directly.
 
-Tool authors should be aware that, depending on the logging implementation, some
-events will not always be present in all traces. For example, a logger with a
-fixed-size circular buffer can overwrite the earliest events, such as connection
-setup events, with newer ones. Events can also be omitted on purpose, for
-privacy or to reduce file size. Tool authors are encouraged to make their tools
-produce useful output for incomplete logs.
+Depending on the logging implementation, a trace can lack some events. For
+example, a logger with a fixed-size circular buffer can overwrite the earliest
+events, such as connection setup events, with newer ones. Events can also be
+omitted on purpose, for privacy or to reduce file size. Tool authors are
+encouraged to make their tools produce useful output for incomplete logs.
 
-Tool authors should also be aware that events reflect the view of the logging
-implementation; see {{on-the-wire}}. A trace can therefore disagree with a
-packet capture, or with a trace from another vantage point.
+Events reflect the view of the logging implementation; see {{on-the-wire}}. A
+trace can therefore disagree with a packet capture, or with a trace from another
+vantage point.
 
 # Security and Privacy Considerations {#privacy}
 
