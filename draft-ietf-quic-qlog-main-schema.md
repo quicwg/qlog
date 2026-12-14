@@ -1762,8 +1762,8 @@ that make them a good starting point for qlog flexibility and interoperability.
 For these reasons, JSON is a recommended default and expanded considerations are
 given to how to map qlog to JSON ({{format-json}}), and its streaming counterpart
 JSON Text Sequences ({{format-json-seq}}). {{json-interop}} presents
-interoperability considerations for both formats, and {{optimizations}} presents
-potential optimizations.
+interoperability considerations for both formats, and {{other-formats}} covers
+file size and other formats.
 
 Serialization formats require appropriate deserializers/parsers. The
 `serialization_format` field ({{abstract-logfile}}) is used to indicate the
@@ -1856,30 +1856,19 @@ representation. Tools SHOULD support parsing uint64 values from both JSON
 strings and JSON numbers. String-encoded values need converting to numbers
 before a log can be validated against the CDDL.
 
-## Optimization of Serialized Data {#optimizations}
+## Other Serialization Formats {#other-formats}
 
-Both the JSON and JSON-SEQ formatting options described above are serviceable in
-general small to medium scale (debugging) setups. However, these approaches tend
-to be relatively verbose, leading to larger file sizes. Additionally, generalized
-JSON(-SEQ) (de)serialization performance is typically (slightly) lower than that
-of more optimized and predictable formats. Both aspects present challenges to
-large scale setups, though they may still be practical to deploy; see {{ANRW-2020}}.
-JSON and JSON-SEQ compress very well using commonly-available algorithms such as
-GZIP or Brotli.
+JSON and JSON-SEQ are verbose, which leads to larger files, and their
+(de)serialization is typically slower than that of more compact formats. Both
+can be challenges for large-scale setups, though JSON-based qlog can still be
+practical to deploy; see {{ANRW-2020}}. JSON and JSON-SEQ compress well with
+commonly available algorithms, such as gzip {{?RFC1952}}, Brotli {{?RFC7932}},
+or Zstandard {{?RFC8878}}.
 
-During the development of qlog, a multitude of alternative formatting
-and optimization options were assessed and the results are [summarized on the qlog
-github
-repository](https://github.com/quiclog/internet-drafts/issues/30#issuecomment-617675097).
-
-Formal definition of additional qlog formats or encodings that use these or any
-other optimization techniques is left to future activity, which can apply the
-following guideline.
-
-In order to help tools correctly parse and process serialized qlog, it is
-RECOMMENDED that new formats also define suitable file extensions and media
-types. This provides a clear signal and avoids the need to provide out-of-band
-information or to rely on heuristic fallbacks; see {{tooling}}.
+This document does not define other serialization formats. To help tools parse
+and process serialized qlog, it is RECOMMENDED that new formats also define
+suitable file extensions and media types. These avoid the need for out-of-band
+information or heuristics; see {{tooling}}.
 
 # Methods of Access and Generation
 
