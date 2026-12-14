@@ -120,7 +120,7 @@ vantage point type. For example, 5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog
 could contain the server-side trace of the connection with identifier
 5e1f0a8c3b2d4967. A locally generated random value in the filename, such as
 e5f30a7c91b2d648 in the example, avoids collisions between connections that
-share an identifier. See {{Section 15.3 of QLOG-MAIN}}.
+share an identifier. See {{Section 14.3 of QLOG-MAIN}}.
 
 ## Notational Conventions
 
@@ -915,13 +915,13 @@ HTTPCapsuleUnknown = {
 
 # Security and Privacy Considerations
 
-The security and privacy considerations discussed in {{Section 15 of QLOG-MAIN}} apply to this
+The security and privacy considerations discussed in {{Section 14 of QLOG-MAIN}} apply to this
 document as well.
 
 # IANA Considerations
 
 This document registers two new entries in the "qlog event schema URIs"
-registry, which was created in {{Section 16 of QLOG-MAIN}}:
+registry, which was created in {{Section 15 of QLOG-MAIN}}:
 
 Event schema URI:
 : urn:ietf:params:qlog:events:http3
