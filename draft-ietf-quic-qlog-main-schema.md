@@ -127,26 +127,27 @@ Additionally, this document defines the following custom types for
 clarity:
 
 ~~~ cddl
-; CDDL's uint is defined as being 64-bit in size
-; but for many protocol fields it is better to be restrictive
-; and explicit
 uint8 = uint .size 1
 uint16 = uint .size 2
 uint32 = uint .size 4
 uint64 = uint .size 8
 
-; an even-length lowercase string of hexadecimally encoded bytes
-; examples: 82dc, 027339, 4cdbfd9bf0
-; this is needed because the default CDDL binary string (bytes/bstr)
-; is only CBOR and not JSON compatible
 hexstring = text .regexp "([0-9a-f]{2})*"
 
-; a field name, namespace identifier, or event type identifier;
-; see the Identifiers section
-; examples: packet_sent, quic, http3
 identifier = text .regexp "[a-z][a-z0-9]*(_[a-z0-9]+)*"
 ~~~
 {: #cddl-custom-types-def title="Additional CDDL type definitions"}
+
+The `uint8`, `uint16`, `uint32`, and `uint64` types limit CDDL's `uint` to
+values that fit in 1, 2, 4, and 8 bytes, so that the range of each protocol
+field is explicit.
+
+A `hexstring` encodes bytes as lowercase hexadecimal digits, two per byte, such
+as "82dc" or "4cdbfd9bf0". It is used instead of the CDDL byte string type
+(`bstr`), which has no JSON representation.
+
+An `identifier` is a field name, namespace identifier, or event type identifier,
+such as "packet_sent", "quic", or "http3"; see {{identifiers}}.
 
 All timestamps and time-related values (e.g., offsets) in qlog are
 logged as `float64` in milliseconds.
