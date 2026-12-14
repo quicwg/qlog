@@ -1614,17 +1614,16 @@ is the heading name.<a href="#section-3-5" class="pilcrow">¶</a></p>
         <h3 id="name-parameters_set">
 <a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-parameters_set" class="section-name selfRef">parameters_set</a>
         </h3>
-<p id="section-3.1-1">The <code>parameters_set</code> event contains HTTP/3 and QPACK-level settings, mostly
-those received from the HTTP/3 SETTINGS frame. It has Base importance level.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
-<p id="section-3.1-2">All these parameters are typically set once and never change. However, they
-might be set at different times during the connection, so a trace can contain
-multiple instances of <code>parameters_set</code> with different fields set.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
-<p id="section-3.1-3">The <code>initiator</code> field is "local" for settings that this endpoint sent, and
-"remote" for settings that it received.
-The <code>initiator</code> field is required.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
+<p id="section-3.1-1">The <code>parameters_set</code> event logs HTTP/3 and QPACK settings, mostly those carried
+in SETTINGS frames. It has Base importance level.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-2">Each endpoint sends one SETTINGS frame, so each setting is set once and never
+changes; see <span><a href="https://rfc-editor.org/rfc/rfc9114#section-7.2.4" class="relref">Section 7.2.4</a> of [<a href="#RFC9114" class="cite xref">HTTP/3</a>]</span>. A trace therefore typically contains
+two <code>parameters_set</code> events: one with <code>initiator</code> "local" for the settings that
+this endpoint sent, and one with <code>initiator</code> "remote" for the settings that it
+received. The <code>initiator</code> field is required.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
 <span id="name-http3parametersset-definiti"></span><div id="h3-parametersset-def">
 <figure id="figure-2">
-          <div class="lang-cddl sourcecode" id="section-3.1-4.1">
+          <div class="lang-cddl sourcecode" id="section-3.1-3.1">
 <pre>
 HTTP3ParametersSet = {
     initiator: Initiator
@@ -1659,11 +1658,11 @@ HTTP3ParametersSet = {
 <a href="#name-http3parametersset-definiti" class="selfRef">HTTP3ParametersSet definition</a>
           </figcaption></figure>
 </div>
-<p id="section-3.1-5">The <code>unknown_settings</code> field can log settings that the implementation does not
+<p id="section-3.1-4">The <code>unknown_settings</code> field can log settings that the implementation does not
 recognize, including reserved settings (<span><a href="https://rfc-editor.org/rfc/rfc9114#section-7.2.4.1" class="relref">Section 7.2.4.1</a> of [<a href="#RFC9114" class="cite xref">HTTP/3</a>]</span>). Each
 entry's <code>name</code> is "unknown" or "reserved", and <code>identifier</code> holds the setting
 identifier. Settings defined by extensions can instead be added through
-<code>$$http3-parametersset-extension</code>.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
+<code>$$http3-parametersset-extension</code>.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="h3-parametersrestored">
@@ -1671,9 +1670,10 @@ identifier. Settings defined by extensions can instead be added through
         <h3 id="name-parameters_restored">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-parameters_restored" class="section-name selfRef">parameters_restored</a>
         </h3>
-<p id="section-3.2-1">The <code>parameters_restored</code> event indicates which of the server's settings a
-client restored from a previous connection to use for 0-RTT, and their values;
-see <span><a href="https://rfc-editor.org/rfc/rfc9114#section-7.2.4.2" class="relref">Section 7.2.4.2</a> of [<a href="#RFC9114" class="cite xref">HTTP/3</a>]</span>. It has Base importance level.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-1">The <code>parameters_restored</code> event indicates which settings an endpoint restored
+from a previous connection for 0-RTT, and their values; see
+<span><a href="https://rfc-editor.org/rfc/rfc9114#section-7.2.4.2" class="relref">Section 7.2.4.2</a> of [<a href="#RFC9114" class="cite xref">HTTP/3</a>]</span>. The restored values are always the server's,
+because only the client sends 0-RTT data. It has Base importance level.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <p id="section-3.2-2">When the server's SETTINGS frame arrives, the settings it carries can be logged
 with the <code>parameters_set</code> event (<a href="#h3-parametersset" class="auto internal xref">Section 3.1</a>).<a href="#section-3.2-2" class="pilcrow">¶</a></p>
 <span id="name-http3parametersrestored-def"></span><div id="h3-parametersrestored-def">

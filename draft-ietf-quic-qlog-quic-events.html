@@ -2480,11 +2480,11 @@ parameter that they receive. For example, QUIC implementations ignore
 transport parameters that they do not support; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-7.4.2" class="relref">Section 7.4.2</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. The <code>unknown_parameters</code> field can log the raw values of such
 parameters, for example reserved (GREASE) parameters, private extensions, or
 experiments.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
-<p id="section-5.2-9">In the case of connection resumption and 0-RTT, some of the server's parameters
-are stored up-front at the client and used for the initial connection startup.
-They are later updated with the server's reply. In these cases, utilize the
-separate <code>parameters_restored</code> event to indicate the initial values, and this
-event to indicate the updated values, as normal.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
+<p id="section-5.2-9">For 0-RTT, a client uses remembered server transport parameters until the
+handshake completes, and then the values from the handshake; see
+<span><a href="https://rfc-editor.org/rfc/rfc9000#section-7.4.1" class="relref">Section 7.4.1</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. The <code>parameters_restored</code> event
+(<a href="#quic-parametersrestored" class="auto internal xref">Section 5.3</a>) logs the remembered values, and <code>parameters_set</code>
+logs the values from the handshake.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
 <span id="name-quicparametersset-definitio"></span><div id="quic-parametersset-def">
 <figure id="figure-10">
           <div class="breakable lang-cddl sourcecode" id="section-5.2-10.1">
@@ -2556,19 +2556,19 @@ UnknownParameter = {
         <h3 id="name-parameters_restored">
 <a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-parameters_restored" class="section-name selfRef">parameters_restored</a>
         </h3>
-<p id="section-5.3-1">When using QUIC 0-RTT, clients are expected to remember and restore the server's
-transport parameters from the previous connection. The <code>parameters_restored</code>
-event is used to indicate which parameters were restored and to which values
-when utilizing 0-RTT. It has Base importance level.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.3-2">Note that not all transport parameters should be restored (many are even
-prohibited from being re-utilized). The ones listed here are the ones expected
-to be useful for correct 0-RTT usage.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.3-1">The <code>parameters_restored</code> event indicates which transport parameters an
+endpoint restored from a previous connection for 0-RTT, and their values. The
+restored values are always the server's, because only the client sends 0-RTT
+data. It has Base importance level.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">The event includes only transport parameters that can be restored for 0-RTT.
+<span><a href="https://rfc-editor.org/rfc/rfc9000#section-7.4.1" class="relref">Section 7.4.1</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span> lists the QUIC version 1 parameters that
+cannot be restored, and each document that defines a transport parameter says
+whether it can.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
 <span id="name-quicparametersrestored-defi"></span><div id="quic-parametersrestored-def">
 <figure id="figure-11">
           <div class="lang-cddl sourcecode" id="section-5.3-3.1">
 <pre>
 QUICParametersRestored = {
-
     ; RFC 9000
     ? disable_active_migration: bool
     ? max_idle_timeout: uint64
@@ -2585,8 +2585,6 @@ QUICParametersRestored = {
     ? max_datagram_frame_size: uint64
 
     ; RFC 9287
-    ; can only be restored at the client.
-    ; servers MUST NOT restore this parameter!
     ? grease_quic_bit: bool
 
     ; draft-ietf-quic-reliable-stream-reset
