@@ -1689,6 +1689,51 @@ the payload_length from the length. In protocols with trailers (e.g., QUIC's
 AEAD tag), documents that define event schemas SHOULD specify how to support
 header_length calculation.
 
+## Truncated Values {#truncated-values}
+
+A logger can truncate a `hexstring` value for reasons such as file size or
+privacy. For example, logging only the first 100 bytes of an HTTP response body
+can be enough to identify the file it contained.
+
+The original length of a truncated value cannot be derived from the value
+itself, so a schema definition can pair a `hexstring` field with a separate
+length field, as RawInfo does. The length field keeps the original length when
+the value is truncated, and lets the value be omitted entirely, for example for
+privacy or security reasons.
+
+If the full value is logged, the length field can be left out to reduce
+overhead. Tools SHOULD therefore be able to derive the length from the value
+when no separate length field is present.
+
+The following examples show RawInfo fields serialized as JSON. A `hexstring`
+encodes each byte as two hexadecimal digits, so "051428abff" holds 5 bytes.
+
+If both the value and the length are present, the length is redundant:
+
+~~~
+{"length": 5, "data": "051428abff"}
+~~~
+
+If only the value is present, it is the full value, and its length is derived
+from it:
+
+~~~
+{"data": "051428abff"}
+~~~
+
+If only the length is present, the value was omitted:
+
+~~~
+{"length": 5}
+~~~
+
+If both are present but the value is shorter than the length, the value was
+truncated, here to its first three bytes:
+
+~~~
+{"length": 5, "data": "051428"}
+~~~
+
 # Serializing qlog {#concrete-formats}
 
 qlog schema definitions in this document are intentionally agnostic to
@@ -1810,58 +1855,6 @@ encode a uint64 value as a JSON string that contains its decimal
 representation. Tools SHOULD support parsing uint64 values from both JSON
 strings and JSON numbers. String-encoded values need converting to numbers
 before a log can be validated against the CDDL.
-
-## Truncated Values {#truncated-values}
-
-For some use cases (e.g., limiting file size, privacy), it can be necessary not
-to log a full raw blob (using the `hexstring` type) but instead a truncated
-value. For example, one might only store the first 100 bytes of an HTTP response
-body to be able to discern which file it actually contained. In these cases, the
-original byte-size length cannot be obtained from the serialized value directly.
-
-A schema definition can pair a field of type `hexstring` with a separate,
-length-indicating field, as RawInfo does ({{raw-info}}). The length field
-preserves the original length when the value is truncated, and also allows the
-value to be omitted completely (e.g., out of privacy or security
-considerations).
-
-To reduce overhead however and in the case the full raw value is logged, the
-extra length-indicating field can be left out. As such, tools SHOULD be able to
-deal with this situation and derive the length of the field from the raw value
-if no separate length-indicating field is present. The main possible
-permutations are shown by example in {{truncated-values-ex}}.
-
-~~~~~~~~
-// both the content's value and its length are present
-// (length is redundant)
-{
-    "content_length": 5,
-    "content": "051428abff"
-}
-
-// only the content value is present, indicating it
-// represents the content's full value. The byte
-// length is obtained by calculating content.length / 2
-{
-    "content": "051428abff"
-}
-
-// only the length is present, meaning the value
-// was omitted
-{
-    "content_length": 5
-}
-
-// both value and length are present, but the lengths
-// do not match: the value was truncated to
-// the first three bytes.
-{
-    "content_length": 5,
-    "content": "051428"
-}
-~~~~~~~~
-{: #truncated-values-ex title="Example for serializing truncated
-hexstrings"}
 
 ## Optimization of Serialized Data {#optimizations}
 
