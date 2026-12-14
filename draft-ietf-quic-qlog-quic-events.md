@@ -1967,7 +1967,7 @@ tuple has two halves: the server sends to the client's IP address and port,
 and the client sends to the server's IP address and port. Each direction uses
 its own destination connection ID.
 
-Structures that log tuple information SHOULD therefore include two
+Event data definitions that log tuple information SHOULD therefore include two
 TupleEndpointInfo instances, one for each half of the tuple.
 
 ~~~ cddl
