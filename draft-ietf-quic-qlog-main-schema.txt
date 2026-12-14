@@ -97,7 +97,9 @@ Table of Contents
        9.2.2.  Tuples
      9.3.  Event Importance Levels
      9.4.  Relationship to On-the-Wire Data
-     9.5.  Further Design Guidance
+     9.5.  Raw Packet and Frame Information
+       9.5.1.  Truncated Values
+     9.6.  Further Design Guidance
    10. The Generic Event Schemas
      10.1.  Loglevel Events
        10.1.1.  error
@@ -108,28 +110,26 @@ Table of Contents
      10.2.  Simulation Events
        10.2.1.  scenario
        10.2.2.  marker
-   11. Raw Packet and Frame Information
-     11.1.  Truncated Values
-   12. Serializing qlog
-     12.1.  qlog to JSON Mapping
-     12.2.  qlog to JSON Text Sequences Mapping
-     12.3.  JSON Interoperability
-     12.4.  Other Serialization Formats
-   13. Methods of Access and Generation
-     13.1.  Set File Output Destination via an Environment Variable
-   14. Tooling Considerations
-   15. Security and Privacy Considerations
-     15.1.  Data at Risk
-     15.2.  Operational Implications and Recommendations
-     15.3.  File Naming and Creation
-     15.4.  Data Minimization or Anonymization
-   16. IANA Considerations
-     16.1.  Media Type Registrations
-       16.1.1.  application/qlog+json Media Type
-       16.1.2.  application/qlog+json-seq Media Type
-   17. References
-     17.1.  Normative References
-     17.2.  Informative References
+   11. Serializing qlog
+     11.1.  qlog to JSON Mapping
+     11.2.  qlog to JSON Text Sequences Mapping
+     11.3.  JSON Interoperability
+     11.4.  Other Serialization Formats
+   12. Methods of Access and Generation
+     12.1.  Set File Output Destination via an Environment Variable
+   13. Tooling Considerations
+   14. Security and Privacy Considerations
+     14.1.  Data at Risk
+     14.2.  Operational Implications and Recommendations
+     14.3.  File Naming and Creation
+     14.4.  Data Minimization or Anonymization
+   15. IANA Considerations
+     15.1.  Media Type Registrations
+       15.1.1.  application/qlog+json Media Type
+       15.1.2.  application/qlog+json-seq Media Type
+   16. References
+     16.1.  Normative References
+     16.2.  Informative References
    Acknowledgements
    Change Log
      Since draft-ietf-quic-qlog-main-schema-13:
@@ -171,10 +171,10 @@ Table of Contents
 
    The qlog schemas can be serialized in many formats, such as JSON,
    CBOR, or protobuf.  This document maps the QlogFile schema to JSON
-   [RFC8259] (Section 12.1) and the QlogFileSeq schema to the streamable
-   JSON Text Sequences format [RFC7464] (Section 12.2).  It also gives
+   [RFC8259] (Section 11.1) and the QlogFileSeq schema to the streamable
+   JSON Text Sequences format [RFC7464] (Section 11.2).  It also gives
    interoperability considerations for both, based on I-JSON [RFC7493]
-   (Section 12.3).
+   (Section 11.3).
 
 1.1.  Conventions and Terminology
 
@@ -234,8 +234,8 @@ Table of Contents
 
    The ordering of member fields in qlog CDDL type definitions is not
    significant.  The ordering of member fields in the serialization
-   formats defined in this document, JSON (Section 12.1) and JSON Text
-   Sequences (Section 12.2), is also not significant, and tools MUST NOT
+   formats defined in this document, JSON (Section 11.1) and JSON Text
+   Sequences (Section 11.2), is also not significant, and tools MUST NOT
    depend on it.  Other qlog serialization formats MAY define field
    order as significant; if they do, they MUST define requirements for
    tools that support those formats.
@@ -408,7 +408,7 @@ Table of Contents
    schema URI using a URN of the form urn:ietf:params:qlog:file:<schema-
    identifier> MUST be rejected.
 
-   Registration requests should use the template defined in Section 16.
+   Registration requests should use the template defined in Section 15.
 
 4.  QlogFile Schema
 
@@ -434,8 +434,8 @@ Table of Contents
    qlog events (Section 8).
 
    This document defines a JSON serialization for QlogFile; see
-   Section 12.1.  JSON cannot be streamed, so QlogFileSeq (Section 5)
-   suits streaming use cases; see Section 12.2.
+   Section 11.1.  JSON cannot be streamed, so QlogFileSeq (Section 5)
+   suits streaming use cases; see Section 11.2.
 
    JSON serialization example:
 
@@ -509,7 +509,7 @@ Table of Contents
    defined in Section 9.
 
    A Trace can contain custom fields.  Tools that do not recognize a
-   custom field can ignore it; see Section 14.
+   custom field can ignore it; see Section 13.
 
    The common_fields and vantage_point fields provide most of the
    trace's context.
@@ -590,7 +590,7 @@ Table of Contents
    trace field contains a single TraceSeq (Section 5.1), to which all
    qlog events in the file relate.
 
-   See Section 12.2 for guidance on populating the serialization_format
+   See Section 11.2 for guidance on populating the serialization_format
    field and other serialization considerations.
 
    JSON-SEQ serialization example, showing a QlogFileSeq header record
@@ -1146,7 +1146,7 @@ Table of Contents
    The common_fields field is a key-value map, where the key is always a
    string and the value can be of any type, but is typically also a
    string or number.  Tools that do not recognize an entry can ignore
-   it; see Section 14.
+   it; see Section 13.
 
    Figure 27 lists the qlog fields that are typically logged in
    common_fields rather than in each event:
@@ -1196,7 +1196,7 @@ Table of Contents
    The value of a qlog event name field MUST be the concatenation of
    namespace identifier, colon (':'), and event type identifier (for
    example: quic:packet_sent).  A name without this form is malformed;
-   see Section 14.  The resulting concatenation MUST be globally unique,
+   see Section 13.  The resulting concatenation MUST be globally unique,
    so log files can contain events from multiple event schemas without
    the risk of name collisions.  The designated expert checks this for
    the event types listed in the registry; see Section 9.1.  A (private
@@ -1235,7 +1235,7 @@ Table of Contents
    do not belong to a listed event schema.  Conversely, not all event
    types associated with an event schema listed in event_schemas are
    guaranteed to be logged in a qlog trace.  Tools MUST NOT treat either
-   of these as an error; see Section 14.
+   of these as an error; see Section 13.
 
    In the following hypothetical example, a qlog trace contains events
    belonging to:
@@ -1309,7 +1309,7 @@ Table of Contents
    the form urn:ietf:params:qlog:events:<namespace identifier>, with or
    without an extension identifier, MUST be rejected.
 
-   Registration requests should use the template defined in Section 16.
+   Registration requests should use the template defined in Section 15.
 
 9.2.  Extending the Data Field
 
@@ -1555,7 +1555,7 @@ Table of Contents
    tracking of internal behavior.
 
    Implementations might omit some details from events, such as frame
-   contents, for performance or privacy reasons (see Section 15).  In
+   contents, for performance or privacy reasons (see Section 14).  In
    that case, logging other events can recover some of the missing
    information.  For example, a QUIC implementation can omit the details
    of STREAM frames from its packet_received events and log
@@ -1595,7 +1595,95 @@ Table of Contents
    hexstring that holds the raw bytes.  That second field is named after
    the text field with a _bytes suffix, such as reason_bytes for reason.
 
-9.5.  Further Design Guidance
+9.5.  Raw Packet and Frame Information
+
+   Event definitions can include most of the raw wire image, such as
+   byte lengths and byte values, for example to investigate or tune
+   packetization behavior, or to measure encoding and framing overhead.
+   These fields are not always needed, can be large, and can have a
+   considerable privacy and security impact (see Section 14).  Event
+   definitions group them in an optional field named raw of type
+   RawInfo.  The meaning of entities, headers, trailers, and payloads
+   depends on the protocol.
+
+   RawInfo = {
+       ? length: uint64
+       ? payload_length: uint64
+       ? data: hexstring
+   }
+
+                       Figure 34: RawInfo definition
+
+   The length field holds the byte length of the full entity, such as a
+   packet or frame, including any headers and trailers.  The
+   payload_length field holds the byte length of the entity's payload,
+   excluding any headers and trailers.  The data field holds the
+   contents of the full entity, including any headers and trailers.
+
+   All fields in RawInfo are defined as optional.  It is acceptable to
+   log any field without the others.  Logging length related fields and
+   omitting the data field permits protocol debugging without the risk
+   of logging potentially sensitive data.  The data field, if logged, is
+   not required to contain the contents of a full entity and can be
+   truncated, see Section 9.5.1.  The length fields, if logged, SHOULD
+   indicate the actual lengths as defined above, even if the data field
+   is omitted or truncated.
+
+   If an entity has an on-the-wire field that gives its length or the
+   length of its payload, documents that define event schemas SHOULD log
+   that value in RawInfo instead of defining a separate length field, to
+   maintain consistency and prevent data duplication.  The RawInfo field
+   to use depends on what the on-the-wire length counts.  For example,
+   on the wire, the Length field of a QUIC STREAM frame counts only the
+   stream data, so it is logged in raw.payload_length.
+
+   This document does not specify explicit header_length or
+   trailer_length fields.  In protocols without trailers, header_length
+   can be calculated by subtracting the payload_length from the length.
+   In protocols with trailers (e.g., QUIC's AEAD tag), documents that
+   define event schemas SHOULD specify how to support header_length
+   calculation.
+
+9.5.1.  Truncated Values
+
+   A logger can truncate a hexstring value for reasons such as file size
+   or privacy.  For example, logging only the first 100 bytes of an HTTP
+   response body can be enough to identify the file it contained.
+
+   The original length of a truncated value cannot be derived from the
+   value itself, so a schema definition can pair a hexstring field with
+   a separate length field, as RawInfo does.  The length field keeps the
+   original length when the value is truncated, and lets the value be
+   omitted entirely, for example for privacy or security reasons.
+
+   If the full value is logged, the length field can be left out to
+   reduce overhead.  Tools SHOULD therefore be able to derive the length
+   from the value when no separate length field is present.
+
+   The following examples show RawInfo fields serialized as JSON.  A
+   hexstring encodes each byte as two hexadecimal digits, so
+   "051428abff" holds 5 bytes.
+
+   If both the value and the length are present, the length is
+   redundant:
+
+   {"length": 5, "data": "051428abff"}
+
+   If only the value is present, it is the full value, and its length is
+   derived from it:
+
+   {"data": "051428abff"}
+
+   If only the length is present, the value was omitted:
+
+   {"length": 5}
+
+   If both are present but the value is shorter than the length, the
+   value was truncated, here to its first three bytes:
+
+   {"length": 5, "data": "051428"}
+
+9.6.  Further Design Guidance
 
    There are several ways of defining concrete event types.  In
    practice, two main approaches have been observed.  In the first,
@@ -1640,7 +1728,7 @@ Table of Contents
 
    $ProtocolEventData /= LogLevelEventData
 
-        Figure 34: LogLevelEventData and ProtocolEventData extension
+        Figure 35: LogLevelEventData and ProtocolEventData extension
 
    The event types are defined below; each identifier is the heading
    name.
@@ -1657,7 +1745,7 @@ Table of Contents
        * $$loglevel-error-extension
    }
 
-                    Figure 35: LogLevelError definition
+                    Figure 36: LogLevelError definition
 
 10.1.2.  warning
 
@@ -1671,7 +1759,7 @@ Table of Contents
        * $$loglevel-warning-extension
    }
 
-                   Figure 36: LogLevelWarning definition
+                   Figure 37: LogLevelWarning definition
 
 10.1.3.  info
 
@@ -1685,7 +1773,7 @@ Table of Contents
        * $$loglevel-info-extension
    }
 
-                     Figure 37: LogLevelInfo definition
+                     Figure 38: LogLevelInfo definition
 
 10.1.4.  debug
 
@@ -1699,7 +1787,7 @@ Table of Contents
        * $$loglevel-debug-extension
    }
 
-                    Figure 38: LogLevelDebug definition
+                    Figure 39: LogLevelDebug definition
 
 10.1.5.  verbose
 
@@ -1713,7 +1801,7 @@ Table of Contents
        * $$loglevel-verbose-extension
    }
 
-                   Figure 39: LogLevelVerbose definition
+                   Figure 40: LogLevelVerbose definition
 
 10.2.  Simulation Events
 
@@ -1730,7 +1818,7 @@ Table of Contents
 
    $ProtocolEventData /= SimulationEventData
 
-       Figure 40: SimulationEventData and ProtocolEventData extension
+       Figure 41: SimulationEventData and ProtocolEventData extension
 
    The event types are defined below; each identifier is the heading
    name.
@@ -1748,7 +1836,7 @@ Table of Contents
        * $$simulation-scenario-extension
    }
 
-                  Figure 41: SimulationScenario definition
+                  Figure 42: SimulationScenario definition
 
 10.2.2.  marker
 
@@ -1763,97 +1851,9 @@ Table of Contents
        * $$simulation-marker-extension
    }
 
-                   Figure 42: SimulationMarker definition
+                   Figure 43: SimulationMarker definition
 
-11.  Raw Packet and Frame Information
-
-   Event definitions can include most of the raw wire image, such as
-   byte lengths and byte values, for example to investigate or tune
-   packetization behavior, or to measure encoding and framing overhead.
-   These fields are not always needed, can be large, and can have a
-   considerable privacy and security impact (see Section 15).  Event
-   definitions group them in an optional field named raw of type
-   RawInfo.  The meaning of entities, headers, trailers, and payloads
-   depends on the protocol.
-
-   RawInfo = {
-       ? length: uint64
-       ? payload_length: uint64
-       ? data: hexstring
-   }
-
-                       Figure 43: RawInfo definition
-
-   The length field holds the byte length of the full entity, such as a
-   packet or frame, including any headers and trailers.  The
-   payload_length field holds the byte length of the entity's payload,
-   excluding any headers and trailers.  The data field holds the
-   contents of the full entity, including any headers and trailers.
-
-   All fields in RawInfo are defined as optional.  It is acceptable to
-   log any field without the others.  Logging length related fields and
-   omitting the data field permits protocol debugging without the risk
-   of logging potentially sensitive data.  The data field, if logged, is
-   not required to contain the contents of a full entity and can be
-   truncated, see Section 11.1.  The length fields, if logged, SHOULD
-   indicate the actual lengths as defined above, even if the data field
-   is omitted or truncated.
-
-   If an entity has an on-the-wire field that gives its length or the
-   length of its payload, documents that define event schemas SHOULD log
-   that value in RawInfo instead of defining a separate length field, to
-   maintain consistency and prevent data duplication.  The RawInfo field
-   to use depends on what the on-the-wire length counts.  For example,
-   on the wire, the Length field of a QUIC STREAM frame counts only the
-   stream data, so it is logged in raw.payload_length.
-
-   This document does not specify explicit header_length or
-   trailer_length fields.  In protocols without trailers, header_length
-   can be calculated by subtracting the payload_length from the length.
-   In protocols with trailers (e.g., QUIC's AEAD tag), documents that
-   define event schemas SHOULD specify how to support header_length
-   calculation.
-
-11.1.  Truncated Values
-
-   A logger can truncate a hexstring value for reasons such as file size
-   or privacy.  For example, logging only the first 100 bytes of an HTTP
-   response body can be enough to identify the file it contained.
-
-   The original length of a truncated value cannot be derived from the
-   value itself, so a schema definition can pair a hexstring field with
-   a separate length field, as RawInfo does.  The length field keeps the
-   original length when the value is truncated, and lets the value be
-   omitted entirely, for example for privacy or security reasons.
-
-   If the full value is logged, the length field can be left out to
-   reduce overhead.  Tools SHOULD therefore be able to derive the length
-   from the value when no separate length field is present.
-
-   The following examples show RawInfo fields serialized as JSON.  A
-   hexstring encodes each byte as two hexadecimal digits, so
-   "051428abff" holds 5 bytes.
-
-   If both the value and the length are present, the length is
-   redundant:
-
-   {"length": 5, "data": "051428abff"}
-
-   If only the value is present, it is the full value, and its length is
-   derived from it:
-
-   {"data": "051428abff"}
-
-   If only the length is present, the value was omitted:
-
-   {"length": 5}
-
-   If both are present but the value is shorter than the length, the
-   value was truncated, here to its first three bytes:
-
-   {"length": 5, "data": "051428"}
-
-12.  Serializing qlog
+11.  Serializing qlog
 
    The schema definitions in this document do not depend on a
    serialization format.  Implementations choose the format.
@@ -1872,27 +1872,27 @@ Table of Contents
    general-purpose qlog tools might not support it.
 
    JSON-based formats offer flexibility and interoperability, so this
-   document defines two.  QlogFile uses JSON (Section 12.1), and
+   document defines two.  QlogFile uses JSON (Section 11.1), and
    QlogFileSeq uses its streamable counterpart, JSON Text Sequences
-   (Section 12.2).  Section 12.3 gives interoperability considerations
-   for both, and Section 12.4 covers file size and other formats.
+   (Section 11.2).  Section 11.3 gives interoperability considerations
+   for both, and Section 11.4 covers file size and other formats.
 
    Both formats use UTF-8, as required by Section 8.1 of [RFC8259] and
    Section 2 of [RFC7464].  When serializing to either format, the CDDL-
    to-JSON mapping defined in Appendix E of [CDDL] SHOULD be used,
    except that uint64 values can be encoded as JSON strings; see
-   Section 12.3.
+   Section 11.3.
 
    The serialization_format field (Section 3) of a log file holds the
-   media type of its format, as given in Section 12.1 and Section 12.2.
+   media type of its format, as given in Section 11.1 and Section 11.2.
 
-12.1.  qlog to JSON Mapping
+11.1.  qlog to JSON Mapping
 
    A JSON qlog file uses the QlogFile schema (Figure 3).  Its media type
    is "application/qlog+json" [RFC6839].  The file extension SHOULD be
    ".qlog".
 
-12.2.  qlog to JSON Text Sequences Mapping
+11.2.  qlog to JSON Text Sequences Mapping
 
    JSON cannot be streamed.  A serializer could open a file, write the
    opening data, append events, and finish the log by appending the
@@ -1920,7 +1920,7 @@ Table of Contents
    on <RS> and parse the JSON text in each record with a standard JSON
    parser.
 
-12.3.  JSON Interoperability
+11.3.  JSON Interoperability
 
    Many JSON parsers, including those in JavaScript environments such as
    Web browsers and NodeJS, map numbers to IEEE 754 binary64 values.
@@ -1943,7 +1943,7 @@ Table of Contents
    numbers.  String-encoded values need converting to numbers before a
    log can be validated against the CDDL.
 
-12.4.  Other Serialization Formats
+11.4.  Other Serialization Formats
 
    JSON and JSON-SEQ are verbose, which leads to larger files, and their
    (de)serialization is typically slower than that of more compact
@@ -1956,15 +1956,15 @@ Table of Contents
    tools parse and process serialized qlog, it is RECOMMENDED that new
    formats also define suitable file extensions and media types.  These
    avoid the need for out-of-band information or heuristics; see
-   Section 14.
+   Section 13.
 
-13.  Methods of Access and Generation
+12.  Methods of Access and Generation
 
    Implementations generate and store qlog files in different ways.
    This section defines a common way for users to control where qlog
    files are created.
 
-13.1.  Set File Output Destination via an Environment Variable
+12.1.  Set File Output Destination via an Environment Variable
 
    To provide users control over where and how qlog files are created,
    two environment variables are defined.  The first, QLOGFILE,
@@ -1989,7 +1989,7 @@ Table of Contents
    use.  For example, a QUIC implementation can use the Original
    Destination Connection ID (ODCID), followed by the vantage point type
    of the logging endpoint and a locally generated random value; see
-   Section 1.1 of [QLOG-QUIC] and Section 15.3.
+   Section 1.1 of [QLOG-QUIC] and Section 14.3.
 
    The following examples use a QUIC client executable named
    quicclientbinary and a QUIC server executable named quicserverbinary.
@@ -2021,10 +2021,10 @@ Table of Contents
    "c47a2e9d10f6b358", the events in the file carry the group_id values
    "5e1f0a8c3b2d4967" and "c47a2e9d10f6b358".
 
-14.  Tooling Considerations
+13.  Tooling Considerations
 
    This document maps qlog to two serialization formats: JSON
-   (Section 12.1) and JSON Text Sequences (Section 12.2).  A tool that
+   (Section 11.1) and JSON Text Sequences (Section 11.2).  A tool that
    reads both can parse any log that uses them.
 
    Tool authors can document which serialization formats, qlog file and
@@ -2055,7 +2055,7 @@ Table of Contents
    Section 9.4.  A trace can therefore disagree with a packet capture,
    or with a trace from another vantage point.
 
-15.  Security and Privacy Considerations
+14.  Security and Privacy Considerations
 
    Protocols such as TLS [RFC8446] and QUIC [RFC9000] encrypt much of
    what they send, which limits what their wire image [RFC8546] reveals
@@ -2072,7 +2072,7 @@ Table of Contents
    privacy risks that they are unaware of and cannot assess or respond
    to.
 
-15.1.  Data at Risk
+14.1.  Data at Risk
 
    Operators and implementers need to consider security and privacy
    risks when handling qlog data, including logging, storage, usage, and
@@ -2108,7 +2108,7 @@ Table of Contents
       e.g., HTTP Field values, HTTP response data, or TLS SNI field
       values.
 
-15.2.  Operational Implications and Recommendations
+14.2.  Operational Implications and Recommendations
 
    Operational considerations focus on authorizing capture and access to
    logs.  Logging of Internet protocols using qlog can be equivalent to
@@ -2136,7 +2136,7 @@ Table of Contents
 
    *  Encrypt qlog files in transit and at rest.
 
-15.3.  File Naming and Creation
+14.3.  File Naming and Creation
 
    Implementations that write qlog files might derive file names using
    properties of the network protocol.  This can help link an observed
@@ -2175,9 +2175,9 @@ Table of Contents
 
    Connection IDs and other identifiers in file names are visible to
    anyone who can list the directory.  Access control for stored qlog
-   files (Section 15.2) applies to file names as well as file contents.
+   files (Section 14.2) applies to file names as well as file contents.
 
-15.4.  Data Minimization or Anonymization
+14.4.  Data Minimization or Anonymization
 
    Applying data minimization or anonymization techniques to qlog might
    help address some security and privacy risks.  However, removing or
@@ -2216,12 +2216,12 @@ Table of Contents
    or aggregation.
 
    Some of the most sensitive data in qlog is contained in RawInfo
-   fields (see Section 11), which can hold full packet and frame
+   fields (see Section 9.5), which can hold full packet and frame
    contents, and in fields that log keys or plaintext application data;
-   see Section 15.1.  Operators are advised to include such fields only
+   see Section 14.1.  Operators are advised to include such fields only
    when a use case needs them.
 
-16.  IANA Considerations
+15.  IANA Considerations
 
    IANA is requested to register a new entry in the "IETF URN Sub-
    namespace for Registered Protocol Parameter Identifiers" registry
@@ -2317,12 +2317,12 @@ Table of Contents
 
    Reference:  Section 10.2
 
-16.1.  Media Type Registrations
+15.1.  Media Type Registrations
 
    IANA is requested to register the following media types in the "Media
    Types" registry <https://www.iana.org/assignments/media-types/>.
 
-16.1.1.  application/qlog+json Media Type
+15.1.1.  application/qlog+json Media Type
 
    Type name:  application
 
@@ -2332,11 +2332,11 @@ Table of Contents
 
    Optional parameters:  N/A
 
-   Encoding considerations:  binary; see Section 12.1
+   Encoding considerations:  binary; see Section 11.1
 
-   Security considerations:  See Section 15 of this document
+   Security considerations:  See Section 14 of this document
 
-   Interoperability considerations:  See Section 12.3 of this document
+   Interoperability considerations:  See Section 11.3 of this document
 
    Published specification:  This document
 
@@ -2370,7 +2370,7 @@ Table of Contents
 
    Change controller:  IETF
 
-16.1.2.  application/qlog+json-seq Media Type
+15.1.2.  application/qlog+json-seq Media Type
 
    Type name:  application
 
@@ -2380,11 +2380,11 @@ Table of Contents
 
    Optional parameters:  N/A
 
-   Encoding considerations:  binary; see Section 12.2
+   Encoding considerations:  binary; see Section 11.2
 
-   Security considerations:  See Section 15 of this document
+   Security considerations:  See Section 14 of this document
 
-   Interoperability considerations:  See Section 12.3 of this document
+   Interoperability considerations:  See Section 11.3 of this document
 
    Published specification:  This document
 
@@ -2418,9 +2418,9 @@ Table of Contents
 
    Change controller:  IETF
 
-17.  References
+16.  References
 
-17.1.  Normative References
+16.1.  Normative References
 
    [CDDL]     Birkholz, H., Vigano, C., and C. Bormann, "Concise Data
               Definition Language (CDDL): A Notational Convention to
@@ -2483,7 +2483,7 @@ Table of Contents
               DOI 10.17487/RFC8259, December 2017,
               <https://www.rfc-editor.org/rfc/rfc8259>.
 
-17.2.  Informative References
+16.2.  Informative References
 
    [ANRW-2020]
               Marx, R., Piraux, M., Quax, P., and W. Lamotte, "Debugging
