@@ -331,12 +331,9 @@ field contains an array of qlog traces ({{trace}}) or trace errors
 ({{trace-error}}). Each trace contains metadata and an array of qlog events
 ({{abstract-event}}).
 
-This document defines a JSON serialization for QlogFile; see {{format-json}} for
-guidance on populating the `serialization_format` field and other
-considerations. JSON is not a streamable format. A logger cannot append events
-to a JSON QlogFile without closing the file by appending "]}]}", and most JSON
-parsers cannot parse a file that lacks these closing brackets. QlogFileSeq
-({{qlog-file-seq-schema}}) suits streaming use cases.
+This document defines a JSON serialization for QlogFile; see {{format-json}}.
+JSON cannot be streamed, so QlogFileSeq ({{qlog-file-seq-schema}}) suits
+streaming use cases; see {{format-json-seq}}.
 
 JSON serialization example:
 
@@ -1781,50 +1778,27 @@ A JSON qlog file uses the QlogFile schema ({{qlog-file-def}}). Its media type is
 
 ## qlog to JSON Text Sequences Mapping {#format-json-seq}
 
-One of the downsides of using JSON is that it is inherently a
-non-streamable format. A qlog serializer could work around this by opening a
-file, writing the required opening data, streaming qlog events by appending
-them, and then finalizing the log by appending appropriate closing brackets,
-e.g., "]}]}". However, failure to append closing brackets could lead to problems
-because most JSON parsers will fail if a document is malformed. Some streaming
-JSON parsers are able to handle missing closing brackets; however, they are not
-widely deployed in popular environments (e.g., Web browsers).
+JSON cannot be streamed. A serializer could open a file, write the opening data,
+append events, and finish the log by appending the closing brackets "]}]}".
+However, if the closing brackets are never appended, most JSON parsers fail to
+parse the file. Some streaming JSON parsers can handle missing closing brackets,
+but they are not widely available, for example in Web browsers.
 
-To overcome the issues related to JSON streaming, a qlog mapping to a streamable
-JSON format called JSON Text Sequences (JSON-SEQ) ({{!RFC7464}}) is provided.
+JSON Text Sequences (JSON-SEQ) {{!RFC7464}} supports streaming. Each record
+consists of an ASCII Record Separator (\<RS\>, 0x1E), one JSON text, and an
+ASCII Line Feed (\n, 0x0A). The JSON text can itself contain line feeds.
 
-JSON Text Sequences are very similar to JSON, except that objects are
-serialized as individual records, each prefixed by an ASCII Record Separator
-(\<RS\>, 0x1E), and each ending with an ASCII Line Feed character (\n, 0x0A). Note
-that each record can also contain any amount of newlines in its body, as long as
-it ends with a newline character before the next \<RS\> character.
+A JSON-SEQ qlog file uses the QlogFileSeq schema ({{qlog-file-seq-schema}}). Its
+first record holds the QlogFileSeq fields, and each later record holds one
+event, so a logger can append events without closing the file.
+{{json-seq-ex}} shows an example. The file has a single trace, but events can
+carry a `group_id` ({{group-ids}}) to combine events from different sources.
 
-In order to leverage the streaming capability, each qlog event is serialized and
-interpreted as an individual JSON Text Sequence record, that is appended as a
-new object to the back of an event stream or log file. Put differently, unlike
-JSON, it does not require a document to be wrapped as a full object with
-"{ ... }" or "\[... \]".
+The media type is "application/qlog+json-seq" {{!RFC8091}}. The file extension
+SHOULD be ".sqlog" (for "streaming" qlog).
 
-This alternative record streaming approach cannot be accommodated by QlogFile
-({{qlog-file-def}}). Instead, QlogFileSeq is defined in {{qlog-file-seq-def}},
-which notably includes only a single trace (TraceSeq) and omits an explicit
-`events` array. An example is provided in {{json-seq-ex}}. The `group_id` field
-can still be used on a per-event basis to include events from conceptually
-different sources in a single JSON-SEQ qlog file.
-
-When mapping qlog to JSON-SEQ, the Media Type is "application/qlog+json-seq" per
-{{!RFC8091}}. The file extension/suffix SHOULD be ".sqlog" (for "streaming"
-qlog).
-
-
-### Supporting JSON Text Sequences in Tooling
-
-Note that JSON Text Sequences are not supported in most default programming
-environments (unlike JSON). However, several custom JSON-SEQ parsing
-libraries exist in most programming languages that can be used and the format is
-easy enough to parse with existing implementations (i.e., by splitting the file
-into its component records and feeding them to a standard JSON parser
-individually, as each record by itself is a valid JSON object).
+Where a JSON-SEQ parser is not available, a tool can split the file on \<RS\>
+and parse the JSON text in each record with a standard JSON parser.
 
 ## JSON Interoperability {#json-interop}
 
