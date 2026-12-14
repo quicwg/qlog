@@ -716,14 +716,14 @@ HTTP3PriorityUpdateFrame = {
     ? raw: RawInfo
 }
 
-; The priority value in ASCII text, encoded using Structured Fields
-; Example: u=5, i
 HTTP3Priority = text
 ~~~
 {: #h3priorityupdateframe-def title="HTTP3PriorityUpdateFrame definition"}
 
 For a request stream, the `stream_id` field holds the Prioritized Element ID;
-for a push stream, the `push_id` field holds the Prioritized Element ID. See
+for a push stream, the `push_id` field holds the Prioritized Element ID. An
+HTTP3Priority holds the Priority Field Value, which has the same representation
+as the Priority header field value, for example "u=5, i". See
 {{Section 7 of PRIORITIZATION}}.
 
 ### HTTP3OriginFrame
