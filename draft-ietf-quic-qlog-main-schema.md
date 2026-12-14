@@ -1912,9 +1912,8 @@ information or to rely on heuristic fallbacks; see {{tooling}}.
 
 # Methods of Access and Generation
 
-Different implementations will have different ways of generating and storing
-qlogs. However, there is still value in defining a few default ways in which to
-steer this generation and access of the results.
+Implementations generate and store qlog files in different ways. This section
+defines a common way for users to control where qlog files are created.
 
 ## Set File Output Destination via an Environment Variable
 
@@ -1926,21 +1925,19 @@ files should be placed. This path MUST include the directory separator character
 at the end.
 
 In general, QLOGDIR should be preferred over QLOGFILE if an endpoint is prone to
-generate multiple qlog files. This can for example be the case for a QUIC server
-implementation that logs each QUIC connection in a separate qlog file. An
-alternative that uses QLOGFILE would be a QUIC server that logs all connections in
-a single file and uses the `group_id` field ({{group-ids}}) to allow post-hoc
-separation of events.
+generate multiple qlog files. For example, a QUIC server can log each QUIC
+connection to a separate qlog file. Alternatively, a QUIC server can use
+QLOGFILE to log all connections to a single file, and use the `group_id` field
+({{group-ids}}) to separate the events afterwards.
 
 Implementations SHOULD provide support for QLOGDIR and MAY provide support for
 QLOGFILE.
 
-When using QLOGDIR, it is up to the implementation to choose an appropriate naming
-scheme for the qlog files themselves. The chosen scheme will typically depend on
-the context or protocols used. For example, a QUIC implementation can use the
-Original Destination Connection ID (ODCID), followed by the vantage point type
-of the logging endpoint; see {{Section 1.1 of QLOG-QUIC}}. Examples of all
-options for QUIC are shown in {{qlogdir-example}}.
+When QLOGDIR is used, the implementation chooses the naming scheme for the qlog
+files, typically based on the context or protocols in use. For example, a QUIC
+implementation can use the Original Destination Connection ID (ODCID), followed
+by the vantage point type of the logging endpoint; see
+{{Section 1.1 of QLOG-QUIC}}. {{qlogdir-example}} shows examples for QUIC.
 
 ~~~~~~~~
 Command: QLOGFILE=/srv/qlogs/client.qlog quicclientbinary
@@ -2185,8 +2182,8 @@ Reference:
 : \[to a specification defining the log file schema\]
 
 
-This document furthermore adds the following two new entries to the "qlog log
-file schema URIs" registry:
+This document adds the following two entries to the "qlog log file schema
+URIs" registry:
 
 | Log File Schema URI | Description | Reference |
 | urn:ietf:params:qlog:file:contained | Concrete log file schema that can contain several traces from multiple vantage points. | {{qlog-file-schema}} |
@@ -2215,8 +2212,8 @@ Description:
 Reference:
 : \[to a specification defining the event schema definition\]
 
-This document furthermore adds the following two new entries to the "qlog event
-schema URIs" registry:
+This document adds the following two entries to the "qlog event schema URIs"
+registry:
 
 Event schema URI:
 : urn:ietf:params:qlog:events:loglevel
