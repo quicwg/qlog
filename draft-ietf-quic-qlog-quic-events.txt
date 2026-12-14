@@ -985,6 +985,9 @@ Table of Contents
 
                     Figure 12: QUICPacketSent definition
 
+   The frames field lists the frames that the packet carries, in the
+   order described in Section 8.13.
+
    The encryption level and packet number space are not logged
    explicitly, because header.packet_type implies them for the packet
    types that have them.
@@ -1021,6 +1024,9 @@ Table of Contents
    }
 
                   Figure 13: QUICPacketReceived definition
+
+   The frames field lists the frames that the packet carries, in the
+   order described in Section 8.13.
 
    The encryption level and packet number space are not logged
    explicitly, because header.packet_type implies them for the packet
@@ -1373,6 +1379,9 @@ Table of Contents
 
                   Figure 21: QUICFramesCreated definition
 
+   The frames field lists the frames that were created, in the order
+   described in Section 8.13.
+
 5.13.2.  frames_parsed
 
    The frames_parsed event indicates that a set of QUIC frames was
@@ -1386,6 +1395,9 @@ Table of Contents
    }
 
                    Figure 22: QUICFramesParsed definition
+
+   The frames field lists the frames that were parsed, in the order
+   described in Section 8.13.
 
 5.14.  stream_data_moved
 
@@ -1991,10 +2003,11 @@ Table of Contents
 
                     Figure 37: QUICPacketLost definition
 
-   The frames field lists the frames that the lost packet carried.  It
-   is optional, because not all implementations keep sent packets in
-   full.  The data that is then marked for retransmission can be logged
-   with the marked_for_retransmit event (Section 7.5).
+   The frames field lists the frames that the lost packet carried, in
+   the order described in Section 8.13.  It is optional, because not all
+   implementations keep sent packets in full.  The data that is then
+   marked for retransmission can be logged with the
+   marked_for_retransmit event (Section 7.5).
 
    The is_mtu_probe_packet field marks a packet that was sent as a Path
    MTU probe.  The loss of such a packet is not a reliable sign of
@@ -2327,6 +2340,13 @@ Table of Contents
    point.  Event schemas add QUIC frame types to it with the /=
    operator; see Section 9.2 of [QLOG-MAIN].
 
+   Implementations SHOULD log the frames of a packet in the order they
+   appear in the packet.  This applies to every event with a frames
+   field: packet_sent, packet_received, packet_lost, frames_created, and
+   frames_parsed.  In frames_created and frames_parsed, frames that have
+   the same packet number in packet_numbers therefore appear in the
+   order they have in that packet.
+
    The QUIC frame types defined in this document are as follows:
 
    QuicBaseFrames =  PaddingFrame /
@@ -2364,8 +2384,8 @@ Table of Contents
    each one as a separate PaddingFrame could add hundreds of entries to
    a single packet-level event, for example when a client pads an
    Initial packet to 1200 bytes.  Implementations SHOULD instead log a
-   single PaddingFrame for the packet, and set its raw.length field to
-   the number of PADDING frames in the packet.
+   single PaddingFrame for each run of consecutive PADDING frames, and
+   set its raw.length field to the number of PADDING frames in that run.
 
    PaddingFrame = {
        frame_type: "padding"
