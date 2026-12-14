@@ -2080,11 +2080,8 @@ packet types that have them; see {{Section 17 of QUIC-TRANSPORT}}.
 ~~~ cddl
 Token = {
     ? type: $TokenType
-
-    ; decoded fields included in the token
-    ; (typically: peer's IP address, creation time)
     ? details: {
-      * identifier => any
+        * identifier => any
     }
     ? raw: RawInfo
 
@@ -2101,7 +2098,8 @@ or one that the server provided earlier in a NEW_TOKEN frame, for address
 validation in a later connection; see {{Section 8.1.3 of QUIC-TRANSPORT}}.
 Both kinds typically encode metadata that the server uses to check the token,
 but the metadata and its format are implementation-specific. The `details`
-field can log that metadata.
+field can log that metadata after decoding it, such as the client's IP address
+or the time the token was created.
 
 ## StatelessResetToken
 
