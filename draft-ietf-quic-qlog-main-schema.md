@@ -720,7 +720,7 @@ It is defined as:
 
 ~~~ cddl
 ReferenceTime = {
-    clock_type: "system" / "monotonic" / text
+    clock_type: "system" / "monotonic" / "unknown" / text
     epoch: RFC3339DateTime / "unknown"
 
     ? wall_clock_time: RFC3339DateTime
@@ -734,7 +734,8 @@ The required `clock_type` field represents the type of clock used for time
 measurements. The value "system" represents a clock that uses system time,
 commonly measured from a chosen or well-known epoch. System time can jump
 forward or back. The value "monotonic" represents a monotonic clock, which is
-generally guaranteed never to go backwards.
+generally guaranteed never to go backwards. The value "unknown" means that the
+type of clock is not known.
 
 The required `epoch` field is the start of the ReferenceTime. When using the
 "system" clock type, the `epoch` field SHOULD have a date/time value using the
@@ -747,6 +748,9 @@ If the `epoch` is "unknown", the optional `wall_clock_time` field can give the
 approximate date and time at which logging started, in the format defined in
 {{!RFC3339}}. Converting timestamps to calendar time based on `wall_clock_time`
 is not reliable.
+
+A trace without a `reference_time` has a `clock_type` and an `epoch` of
+"unknown".
 
 The time format details how `time` values are encoded relative to the reference
 time and is defined as:
