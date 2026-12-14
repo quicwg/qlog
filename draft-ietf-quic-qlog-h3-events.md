@@ -222,17 +222,17 @@ The `initiator` field is required.
 HTTP3ParametersSet = {
     initiator: Initiator
 
-    ; RFC9114
+    ; RFC 9114
     ? max_field_section_size: uint64
 
-    ; RFC9204
+    ; RFC 9204
     ? max_table_capacity: uint64
     ? blocked_streams_count: uint64
 
-    ; RFC9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
+    ; RFC 9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
     ? extended_connect: uint64
 
-    ; RFC9297 (SETTINGS_H3_DATAGRAM)
+    ; RFC 9297 (SETTINGS_H3_DATAGRAM)
     ? h3_datagram: uint64
 
     ; qlog-specific
@@ -266,17 +266,17 @@ with the `parameters_set` event ({{h3-parametersset}}).
 
 ~~~ cddl
 HTTP3ParametersRestored = {
-    ; RFC9114
+    ; RFC 9114
     ? max_field_section_size: uint64
 
-    ; RFC9204
+    ; RFC 9204
     ? max_table_capacity: uint64
     ? blocked_streams_count: uint64
 
-    ; RFC9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
+    ; RFC 9220 (SETTINGS_ENABLE_CONNECT_PROTOCOL)
     ? extended_connect: uint64
 
-    ; RFC9297 (SETTINGS_H3_DATAGRAM)
+    ; RFC 9297 (SETTINGS_H3_DATAGRAM)
     ? h3_datagram: uint64
 
     * $$http3-parametersrestored-extension
@@ -767,11 +767,11 @@ HTTP3ApplicationError = "http_no_error" /
                         "http_message_error" /
                         "http_connect_error" /
                         "http_version_fallback" /
-                        ; RFC9204
+                        ; RFC 9204
                         "qpack_decompression_failed" /
                         "qpack_encoder_stream_error" /
                         "qpack_decoder_stream_error" /
-                        ; RFC9297
+                        ; RFC 9297
                         "http_datagram_error"
 ~~~
 {: #h3-applicationerror-def title="HTTP3ApplicationError definition"}
