@@ -5,12 +5,12 @@
 QUIC                                                             R. Marx
 Internet-Draft                                                    Akamai
 Intended status: Standards Track                            L. Niccolini
-Expires: 10 June 2027                                               Meta
+Expires: 17 June 2027                                               Meta
                                                               M. Seemann
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                         7 December 2026
+                                                        14 December 2026
 
 
                     QUIC event definitions for qlog
@@ -46,7 +46,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 10 June 2027.
+   This Internet-Draft will expire on 17 June 2027.
 
 Copyright Notice
 
@@ -789,11 +789,17 @@ Table of Contents
    Section 6.3 of [QUIC-TRANSPORT].  Because server_versions holds the
    versions from the packet, it can include reserved versions.
 
-   A server logs this event when it receives a client's first Initial
-   packet.  The event includes server_versions.  If the server supports
-   the client's version, chosen_version holds the version that the
-   server uses for the connection.  Otherwise, chosen_version is absent,
-   and client_versions holds the version the client used.
+   A server logs this event when it accepts a connection.  The event
+   includes server_versions, and chosen_version holds the version that
+   the server uses for the connection.
+
+   A server that sends a Version Negotiation packet does not log this
+   event.  The packet_sent event (Section 5.4) for its Version
+   Negotiation packet can list the server's versions in
+   supported_versions.  A packet_received (Section 5.5) or
+   packet_dropped (Section 5.6) event for the packet that triggered it
+   can record the client's version in header.version.  The server logs
+   these events before it creates connection state; see Section 1.3.
 
 5.2.  parameters_set
 
