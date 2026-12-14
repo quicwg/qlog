@@ -233,19 +233,17 @@ HTTP3ParametersSet = {
     ; RFC 9297 (SETTINGS_H3_DATAGRAM)
     ? h3_datagram: uint64
 
-    ; qlog-specific
-    ; indicates whether this implementation waits for a SETTINGS
-    ; frame before processing requests
     ? waits_for_settings: bool
-
-    ; settings that this implementation does not recognize, including
-    ; reserved (GREASE) settings
     ? unknown_settings: [* HTTP3Setting]
 
     * $$http3-parametersset-extension
 }
 ~~~
 {: #h3-parametersset-def title="HTTP3ParametersSet definition"}
+
+The `waits_for_settings` field is defined by qlog and has no corresponding
+HTTP/3 setting. It is true if the implementation waits for the peer's SETTINGS
+frame before processing requests. It defaults to false.
 
 The `unknown_settings` field can log settings that the implementation does not
 recognize, including reserved settings ({{Section 7.2.4.1 of RFC9114}}). Each
