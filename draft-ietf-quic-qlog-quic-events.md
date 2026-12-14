@@ -802,6 +802,9 @@ QUICPacketSent = {
 ~~~
 {: #quic-packetsent-def title="QUICPacketSent definition"}
 
+The `frames` field lists the frames that the packet carries, in the order
+described in {{quic-frames}}.
+
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
 
@@ -838,6 +841,9 @@ QUICPacketReceived = {
 }
 ~~~
 {: #quic-packetreceived-def title="QUICPacketReceived definition"}
+
+The `frames` field lists the frames that the packet carries, in the order
+described in {{quic-frames}}.
 
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
@@ -1180,6 +1186,8 @@ QUICFramesCreated = {
 ~~~
 {: #quic-framescreated-def title="QUICFramesCreated definition"}
 
+The `frames` field lists the frames that were created, in the order described
+in {{quic-frames}}.
 
 ### frames_parsed {#quic-framesparsed}
 
@@ -1195,6 +1203,9 @@ QUICFramesParsed = {
 }
 ~~~
 {: #quic-framesparsed-def title="QUICFramesParsed definition"}
+
+The `frames` field lists the frames that were parsed, in the order described
+in {{quic-frames}}.
 
 ## stream_data_moved {#quic-streamdatamoved}
 
@@ -1783,10 +1794,10 @@ QUICPacketLost = {
 ~~~
 {: #quic-packetlost-def title="QUICPacketLost definition"}
 
-The `frames` field lists the frames that the lost packet carried. It is
-optional, because not all implementations keep sent packets in full. The data
-that is then marked for retransmission can be logged with the
-`marked_for_retransmit` event ({{quic-markedforretransmit}}).
+The `frames` field lists the frames that the lost packet carried, in the order
+described in {{quic-frames}}. It is optional, because not all implementations
+keep sent packets in full. The data that is then marked for retransmission can
+be logged with the `marked_for_retransmit` event ({{quic-markedforretransmit}}).
 
 The `is_mtu_probe_packet` field marks a packet that was sent as a Path MTU
 probe. The loss of such a packet is not a reliable sign of congestion; see
@@ -2118,11 +2129,17 @@ ECN = "Not-ECT" / "ECT(1)" / "ECT(0)" / "CE"
 ~~~
 {: #ecn-def title="ECN definition"}
 
-## QUIC Frames
+## QUIC Frames {#quic-frames}
 
 The generic `$QuicFrame` is defined as a CDDL "type socket" extension
 point. Event schemas add QUIC frame types to it with the `/=` operator; see
 {{Section 9.2 of QLOG-MAIN}}.
+
+Implementations SHOULD log the frames of a packet in the order they appear in
+the packet. This applies to every event with a `frames` field: `packet_sent`,
+`packet_received`, `packet_lost`, `frames_created`, and `frames_parsed`. In
+`frames_created` and `frames_parsed`, frames that have the same packet number in
+`packet_numbers` therefore appear in the order they have in that packet.
 
 The QUIC frame types defined in this document are as follows:
 
@@ -2161,8 +2178,9 @@ A PADDING frame is a single byte with the value 0, so each padding byte is its
 own frame; see {{Section 19.1 of QUIC-TRANSPORT}}. Logging each one as a
 separate PaddingFrame could add hundreds of entries to a single packet-level
 event, for example when a client pads an Initial packet to 1200 bytes.
-Implementations SHOULD instead log a single PaddingFrame for the packet, and set
-its `raw.length` field to the number of PADDING frames in the packet.
+Implementations SHOULD instead log a single PaddingFrame for each run of
+consecutive PADDING frames, and set its `raw.length` field to the number of
+PADDING frames in that run.
 
 ~~~ cddl
 PaddingFrame = {
