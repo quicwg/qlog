@@ -454,9 +454,6 @@ level.
 ~~~ cddl
 HTTP3PushResolved = {
     ? push_id: uint64
-
-    ; in case this is logged from a place that does not have access
-    ; to the push_id
     ? stream_id: uint64
     decision: HTTP3PushDecision
 
@@ -467,6 +464,9 @@ HTTP3PushDecision = "claimed" /
                     "abandoned"
 ~~~
 {: #h3-pushresolved-def title="HTTP3PushResolved definition"}
+
+The `push_id` field identifies the push. A logger that does not know the push ID
+can log the `stream_id` of the push stream instead.
 
 # HTTP/3 Data Type Definitions {#h3-data-types}
 
