@@ -919,8 +919,9 @@ connections by QoS level, with a `qos` field.
 
 For consistency across protocols and contexts, and to simplify tooling, qlog
 instead defines the common `group_id` field, which contains a string value.
-Implementations can serialize this string as they choose, as long as each
-logical group has a unique value. {{group-id-ex}} shows some examples.
+Implementations can serialize this string as they choose, as long as
+different logical groups in the same trace have different values.
+{{group-id-ex}} shows some examples.
 
 ~~~ cddl
 GroupID = text
