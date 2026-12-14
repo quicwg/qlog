@@ -787,16 +787,10 @@ QUICPacketSent = {
     ? tuple: TupleID
 
     ? trigger:
-        ; RFC 9002 Section 6.1.1
         "retransmit_reordered" /
-        ; RFC 9002 Section 6.1.2
         "retransmit_timeout" /
-        ; RFC 9002 Section 6.2.4
         "pto_probe" /
-        ; RFC 9002 Section 6.2.3
         "retransmit_crypto" /
-        ; needed for some CCs to figure out bandwidth allocations
-        ; when there are no normal sends
         "cc_bandwidth_probe"
 
     * $$quic-packetsent-extension
@@ -818,6 +812,15 @@ Negotiation packet ({{Section 17.2.1 of QUIC-TRANSPORT}}).
 The `datagram_payload_checksum` field is described in {{packet-coalescing}}.
 
 The `is_mtu_probe_packet` field defaults to false.
+
+If the packet is not part of normal transmission, the `trigger` field shows why
+it was sent:
+
+- "retransmit_reordered": {{Section 6.1.1 of QUIC-RECOVERY}}
+- "retransmit_timeout": {{Section 6.1.2 of QUIC-RECOVERY}}
+- "pto_probe": {{Section 6.2.4 of QUIC-RECOVERY}}
+- "retransmit_crypto": {{Section 6.2.3 of QUIC-RECOVERY}}
+- "cc_bandwidth_probe": a congestion controller probe for available bandwidth
 
 ## packet_received {#quic-packetreceived}
 
