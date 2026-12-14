@@ -674,7 +674,7 @@ event to indicate the updated values, as normal.
 QUICParametersSet = {
     initiator: Initiator
 
-    ; RFC9000
+    ; RFC 9000
     ? original_destination_connection_id: ConnectionID
     ? initial_source_connection_id: ConnectionID
     ? retry_source_connection_id: ConnectionID
@@ -694,13 +694,13 @@ QUICParametersSet = {
     ? preferred_address: PreferredAddress
     ? unknown_parameters: [* UnknownParameter]
 
-    ; RFC9221
+    ; RFC 9221
     ? max_datagram_frame_size: uint64
 
-    ; RFC9287
+    ; RFC 9287
     ? grease_quic_bit: bool
 
-    ; RFC9368
+    ; RFC 9368
     ? version_information: VersionInformationParameter
 
     ; draft-ietf-quic-reliable-stream-reset
@@ -742,7 +742,7 @@ to be useful for correct 0-RTT usage.
 ~~~ cddl
 QUICParametersRestored = {
 
-    ; RFC9000
+    ; RFC 9000
     ? disable_active_migration: bool
     ? max_idle_timeout: uint64
     ? max_udp_payload_size: uint64
@@ -754,10 +754,10 @@ QUICParametersRestored = {
     ? initial_max_streams_bidi: uint64
     ? initial_max_streams_uni: uint64
 
-    ; RFC9221
+    ; RFC 9221
     ? max_datagram_frame_size: uint64
 
-    ; RFC9287
+    ; RFC 9287
     ; can only be restored at the client.
     ; servers MUST NOT restore this parameter!
     ? grease_quic_bit: bool
@@ -793,7 +793,7 @@ QUICPacketSent = {
         "retransmit_timeout" /
         ; RFC 9002 Section 6.2.4
         "pto_probe" /
-        ; RFC 9002 6.2.3
+        ; RFC 9002 Section 6.2.3
         "retransmit_crypto" /
         ; needed for some CCs to figure out bandwidth allocations
         ; when there are no normal sends
