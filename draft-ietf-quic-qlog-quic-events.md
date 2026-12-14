@@ -1778,8 +1778,6 @@ It has Core importance level.
 
 ~~~ cddl
 QUICPacketLost = {
-
-    ; should include at least the packet_type and packet_number
     ? header: PacketHeader
 
     ? frames: [* $QuicFrame]
@@ -1794,6 +1792,11 @@ QUICPacketLost = {
 }
 ~~~
 {: #quic-packetlost-def title="QUICPacketLost definition"}
+
+The `header` field identifies the lost packet. Packet numbers are unique only
+within a packet number space ({{Section 12.3 of QUIC-TRANSPORT}}), so
+`packet_type` and `packet_number` together link the loss to its `packet_sent`
+event ({{quic-packetsent}}).
 
 The `frames` field lists the frames that the lost packet carried, in the order
 described in {{quic-frames}}. It is optional, because not all implementations
