@@ -779,6 +779,9 @@ QUICPacketSent = {
 ~~~
 {: #quic-packetsent-def title="QUICPacketSent definition"}
 
+The `frames` field lists the frames that the packet carries, in the order
+described in {{quic-frames}}.
+
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
 
@@ -815,6 +818,9 @@ QUICPacketReceived = {
 }
 ~~~
 {: #quic-packetreceived-def title="QUICPacketReceived definition"}
+
+The `frames` field lists the frames that the packet carries, in the order
+described in {{quic-frames}}.
 
 The encryption level and packet number space are not logged explicitly,
 because `header.packet_type` implies them for the packet types that have them.
@@ -1157,6 +1163,8 @@ QUICFramesCreated = {
 ~~~
 {: #quic-framescreated-def title="QUICFramesCreated definition"}
 
+The `frames` field lists the frames that were created, in the order described
+in {{quic-frames}}.
 
 ### frames_parsed {#quic-framesparsed}
 
@@ -1172,6 +1180,9 @@ QUICFramesParsed = {
 }
 ~~~
 {: #quic-framesparsed-def title="QUICFramesParsed definition"}
+
+The `frames` field lists the frames that were parsed, in the order described
+in {{quic-frames}}.
 
 ## stream_data_moved {#quic-streamdatamoved}
 
@@ -1731,10 +1742,10 @@ QUICPacketLost = {
 ~~~
 {: #quic-packetlost-def title="QUICPacketLost definition"}
 
-The `frames` field lists the frames that the lost packet carried. It is
-optional, because not all implementations keep sent packets in full. The data
-that is then marked for retransmission can be logged with the
-`marked_for_retransmit` event ({{quic-markedforretransmit}}).
+The `frames` field lists the frames that the lost packet carried, in the order
+described in {{quic-frames}}. It is optional, because not all implementations
+keep sent packets in full. The data that is then marked for retransmission can
+be logged with the `marked_for_retransmit` event ({{quic-markedforretransmit}}).
 
 The `is_mtu_probe_packet` field marks a packet that was sent as a Path MTU
 probe. The loss of such a packet is not a reliable sign of congestion; see
@@ -2066,7 +2077,7 @@ ECN = "Not-ECT" / "ECT(1)" / "ECT(0)" / "CE"
 ~~~
 {: #ecn-def title="ECN definition"}
 
-## QUIC Frames
+## QUIC Frames {#quic-frames}
 
 The generic `$QuicFrame` is defined as a CDDL "type socket" extension
 point. Event schemas add QUIC frame types to it with the `/=` operator; see
