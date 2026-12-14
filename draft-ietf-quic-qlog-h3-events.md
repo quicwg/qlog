@@ -780,10 +780,13 @@ HTTP3ApplicationError extends the `$ApplicationError` type socket defined in
 {{QLOG-QUIC}}.
 
 ~~~ cddl
-; ensure HTTP errors are properly validated in QUIC events as well
-; e.g., QUIC's ConnectionClose Frame
 $ApplicationError /= HTTP3ApplicationError
 ~~~
+{: #h3-applicationerror-ext title="ApplicationError extension"}
+
+HTTP/3 error strings are therefore valid wherever QUIC events use
+`$ApplicationError`. These include the `connection_closed` event and the
+CONNECTION_CLOSE, RESET_STREAM, RESET_STREAM_AT, and STOP_SENDING frames.
 
 # HTTP Event Schema Definition {#http-schema-def}
 
