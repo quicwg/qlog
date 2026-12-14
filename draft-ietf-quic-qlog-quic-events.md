@@ -1089,23 +1089,18 @@ BaseStreamStates = "idle" /
                    "closed"
 
 GranularStreamStates =
-    ; bidirectional stream states, RFC 9000 Section 3.4.
     "half_closed_local" /
     "half_closed_remote" /
-    ; sending-side stream states, RFC 9000 Section 3.1.
     "ready" /
     "send" /
     "data_sent" /
     "reset_sent" /
-    ; receive-side stream states, RFC 9000 Section 3.2.
     "receive" /
     "size_known" /
     "data_read" /
     "reset_read" /
-    ; both-side states
     "data_received" /
     "reset_received" /
-    ; defined by qlog: the implementation freed the stream's state
     "destroyed"
 
 $StreamState /= BaseStreamStates / GranularStreamStates
@@ -1115,6 +1110,19 @@ $StreamState /= BaseStreamStates / GranularStreamStates
 QUIC implementations SHOULD log the BaseStreamStates, and can add the
 GranularStreamStates when more in-depth debugging is required. A tool can show
 both kinds in the same way.
+
+Most GranularStreamStates are stream states from {{QUIC-TRANSPORT}}:
+
+* The bidirectional stream states ({{Section 3.4 of QUIC-TRANSPORT}}) are
+  "half_closed_local" and "half_closed_remote".
+* The sending-side states ({{Section 3.1 of QUIC-TRANSPORT}}) are "ready",
+  "send", "data_sent", and "reset_sent".
+* The receiving-side states ({{Section 3.2 of QUIC-TRANSPORT}}) are "receive",
+  "size_known", "data_read", and "reset_read".
+* The states "data_received" and "reset_received" occur on both sides.
+
+The "destroyed" state is defined by qlog: the implementation has freed the
+stream's state.
 
 The `trigger` field can show which endpoint initiated a state change, for
 example when a stream is closed because of a RESET_STREAM or STOP_SENDING
