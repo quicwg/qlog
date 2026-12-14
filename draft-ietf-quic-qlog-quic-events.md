@@ -82,7 +82,7 @@ connection, unlike the connection IDs that endpoints use, which can change. It
 can also link packets such as Retry and Version Negotiation to the connection.
 Because the client chooses the ODCID, two connections can share one. A server
 that logs several connections to one file can add a locally generated random
-value to the `group_id`; see {{Section 15.3 of QLOG-MAIN}}.
+value to the `group_id`; see {{Section 14.3 of QLOG-MAIN}}.
 
 The ODCID can also be used as part of the qlog filename or file identifier,
 optionally suffixed by the vantage point type. For example,
@@ -90,14 +90,14 @@ optionally suffixed by the vantage point type. For example,
 trace of the connection with ODCID 5e1f0a8c3b2d4967. A locally generated
 random value in the filename, such as e5f30a7c91b2d648 in the example, avoids
 collisions between connections that share an ODCID. See
-{{Section 15.3 of QLOG-MAIN}}.
+{{Section 14.3 of QLOG-MAIN}}.
 
 ## Raw Packet and Frame Information
 
 Protected QUIC packets (Initial, 0-RTT, Handshake, and 1-RTT) end with an AEAD
 authentication tag. Every cipher suite that QUIC version 1 can use has a
 16-byte tag; see {{Section 5.3 of QUIC-TLS}}. When calculating the lengths in
-RawInfo fields ({{Section 11 of QLOG-MAIN}}) for these packets, the tag is
+RawInfo fields ({{Section 9.5 of QLOG-MAIN}}) for these packets, the tag is
 treated as a 16-byte trailer. Retry packets end with a 16-byte Retry Integrity
 Tag ({{Section 5.8 of QUIC-TLS}}), which is also treated as a trailer.
 
@@ -493,7 +493,7 @@ The `connection_state_updated` event overlaps with the `connection_closed` and
 especially if they map to an internal state machine. Implementations can
 therefore use other ConnectionState values that match their internal logic.
 A tool can show these custom states in the same way as the defined states; see
-{{Section 14 of QLOG-MAIN}}.
+{{Section 13 of QLOG-MAIN}}.
 
 ## tuple_assigned {#quic-tupleassigned}
 
@@ -1611,7 +1611,7 @@ recovery approaches and congestion control algorithms. The `old`, `new`, and
 their values depend on the algorithm.
 
 A tool can show such values even when it does not recognize them; see
-{{Section 14 of QLOG-MAIN}}. For example, a tool that plots congestion states on
+{{Section 13 of QLOG-MAIN}}. For example, a tool that plots congestion states on
 a timeline can label an unknown state with the value of the `new` field.
 
 ## recovery_parameters_set {#quic-recoveryparametersset}
@@ -2434,7 +2434,7 @@ NewConnectionIDFrame = {
 The `connection_id_length` field holds the Length field of the frame; see
 {{Section 19.15 of QUIC-TRANSPORT}}. It keeps the original length when
 `connection_id` is truncated, for example for privacy reasons; see
-{{Section 11.1 of QLOG-MAIN}}.
+{{Section 9.5.1 of QLOG-MAIN}}.
 
 ### RetireConnectionIDFrame
 
@@ -2636,13 +2636,13 @@ field.
 
 # Security and Privacy Considerations
 
-The security and privacy considerations discussed in {{Section 15 of
+The security and privacy considerations discussed in {{Section 14 of
 QLOG-MAIN}} apply to this document as well.
 
 # IANA Considerations
 
 This document registers a new entry in the "qlog event schema URIs" registry,
-which was created in {{Section 16 of QLOG-MAIN}}:
+which was created in {{Section 15 of QLOG-MAIN}}:
 
 Event schema URI:
 : urn:ietf:params:qlog:events:quic
