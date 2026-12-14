@@ -3688,6 +3688,10 @@ QUICRecoveryParametersSet = {
     ; as PTO multiplier
     ? persistent_congestion_threshold: uint16
 
+    ; qlog defined
+    ? congestion_controller: text
+    ? congestion_controller_parameters: {* identifier =&gt; any}
+
     * $$quic-recoveryparametersset-extension
 }
 </pre>
@@ -3696,9 +3700,29 @@ QUICRecoveryParametersSet = {
 <a href="#name-quicrecoveryparametersset-d" class="selfRef">QUICRecoveryParametersSet definition</a>
           </figcaption></figure>
 </div>
-<p id="section-7.1-5">Parameters that this document does not define, such as those of other loss
+<p id="section-7.1-5">The <code>congestion_controller</code> field contains the name of the congestion control
+algorithm, for example "newreno" for the algorithm in <span><a href="https://rfc-editor.org/rfc/rfc9002#section-7" class="relref">Section 7</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>. This document does not define values for this field. Stacks can
+implement the same algorithm differently, so the same name in traces from two
+stacks does not mean that they behave the same.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+<p id="section-7.1-6">The congestion control fields of this event apply to any congestion controller
+that has a parameter with the same meaning. For example,
+<code>loss_reduction_factor</code> can hold the multiplicative decrease factor of CUBIC
+(<span>[<a href="#CUBIC" class="cite xref">CUBIC</a>]</span>).<a href="#section-7.1-6" class="pilcrow">¶</a></p>
+<p id="section-7.1-7">Parameters that this document does not define, such as those of other loss
 detection and recovery algorithms, can be added through
-<code>$$quic-recoveryparametersset-extension</code>.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+<code>$$quic-recoveryparametersset-extension</code>. Parameters of the congestion
+controller that have no field of their own can be logged in
+<code>congestion_controller_parameters</code>. A parameter that has a field of its own is
+not repeated there.<a href="#section-7.1-7" class="pilcrow">¶</a></p>
+<p id="section-7.1-8">The meaning of each entry in <code>congestion_controller_parameters</code> depends on the
+congestion controller and the implementation. Tools can display the entries
+together with <code>congestion_controller</code> without knowing what they mean. However,
+tools cannot assume that entries with the same name in traces from different
+implementations mean the same thing.<a href="#section-7.1-8" class="pilcrow">¶</a></p>
+<p id="section-7.1-9">If a later <code>recovery_parameters_set</code> event contains
+<code>congestion_controller_parameters</code>, its value replaces the earlier one. The
+field therefore lists every parameter of the congestion controller that is in
+effect.<a href="#section-7.1-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="quic-recoverymetricsupdated">
@@ -5215,6 +5239,10 @@ ecn_state_updated<a href="#section-11-2.6.1" class="pilcrow">¶</a></p>
 <a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
+<dt id="CUBIC">[CUBIC]</dt>
+        <dd>
+<span class="refAuthor">Xu, L.</span>, <span class="refAuthor">Ha, S.</span>, <span class="refAuthor">Rhee, I.</span>, <span class="refAuthor">Goel, V.</span>, and <span class="refAuthor">L. Eggert, Ed.</span>, <span class="refTitle">"CUBIC for Fast and Long-Distance Networks"</span>, <span class="seriesInfo">RFC 9438</span>, <span class="seriesInfo">DOI 10.17487/RFC9438</span>, <time datetime="2023-08" class="refDate">August 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9438">https://www.rfc-editor.org/rfc/rfc9438</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="QUIC-INVARIANTS">[QUIC-INVARIANTS]</dt>
         <dd>
 <span class="refAuthor">Thomson, M.</span>, <span class="refTitle">"Version-Independent Properties of QUIC"</span>, <span class="seriesInfo">RFC 8999</span>, <span class="seriesInfo">DOI 10.17487/RFC8999</span>, <time datetime="2021-05" class="refDate">May 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8999">https://www.rfc-editor.org/rfc/rfc8999</a>&gt;</span>. </dd>
