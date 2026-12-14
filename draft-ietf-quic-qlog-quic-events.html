@@ -1542,7 +1542,7 @@ of this document.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
 containing concrete events for the core QUIC protocol (see
 <span>[<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>, <span>[<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>, and
 <span>[<a href="#QUIC-TLS" class="cite xref">QUIC-TLS</a>]</span>) and some of its extensions (see
-<span>[<a href="#QUIC-DATAGRAM" class="cite xref">QUIC-DATAGRAM</a>]</span>, <span>[<a href="#GREASEBIT" class="cite xref">GREASEBIT</a>]</span>, and
+<span>[<a href="#QUIC-DATAGRAM" class="cite xref">QUIC-DATAGRAM</a>]</span>, <span>[<a href="#GREASEBIT" class="cite xref">GREASEBIT</a>]</span>, <span>[<a href="#QUIC-VN" class="cite xref">QUIC-VN</a>]</span>, and
 <span>[<a href="#RESET-STREAM-AT" class="cite xref">RESET-STREAM-AT</a>]</span>).<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">The event namespace with identifier <code>quic</code> is defined; see <a href="#schema-def" class="auto internal xref">Section 2</a>. In
 this namespace multiple events derive from the qlog abstract Event class
@@ -2430,13 +2430,17 @@ packet.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <p id="section-5.1-5">If the client then processes a Version Negotiation packet, it logs this event
 again with <code>client_versions</code>. The event also includes <code>server_versions</code>, which
 holds the versions from that packet. If the client selects one of them,
-<code>chosen_version</code> holds it; otherwise, <code>chosen_version</code> is absent.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+<code>chosen_version</code> holds it; otherwise, <code>chosen_version</code> is absent. A client that
+learns that the server negotiated a different version logs this event again with
+that version in <code>chosen_version</code>.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
 <p id="section-5.1-6">A Version Negotiation packet can also list reserved versions, which an endpoint
 adds to check that its peer ignores unknown versions; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-6.3" class="relref">Section 6.3</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. Because <code>server_versions</code> holds the versions from the packet,
 it can include reserved versions.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
 <p id="section-5.1-7">A server logs this event when it accepts a connection. The event includes
 <code>server_versions</code>, and <code>chosen_version</code> holds the version that the server uses
-for the connection.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
+for the connection. With compatible version negotiation (see <span><a href="https://rfc-editor.org/rfc/rfc9368#section-2.3" class="relref">Section 2.3</a> of [<a href="#QUIC-VN" class="cite xref">QUIC-VN</a>]</span>), this version can differ from the client's, and a server that
+processes the client's Version Information can log its Available Versions in
+<code>client_versions</code>.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
 <p id="section-5.1-8">A server that sends a Version Negotiation packet does not log this event.
 The <code>packet_sent</code> event (<a href="#quic-packetsent" class="auto internal xref">Section 5.4</a>) for its Version Negotiation
 packet can list the server's versions in <code>supported_versions</code>. A
@@ -2469,19 +2473,21 @@ it has no default. A <code>parameters_set</code> event that includes a setting r
 its previous value; settings that the event omits keep their values.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
 <p id="section-5.2-6">The <code>grease_quic_bit</code> and <code>reset_stream_at</code> settings are true if the transport
 parameter is present, and default to false.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
-<p id="section-5.2-7">Implementations are not required to recognize, process, or support every
+<p id="section-5.2-7">The <code>version_information</code> setting holds the Chosen Version and Available
+Versions from the version_information transport parameter; see <span><a href="https://rfc-editor.org/rfc/rfc9368#section-3" class="relref">Section 3</a> of [<a href="#QUIC-VN" class="cite xref">QUIC-VN</a>]</span>.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
+<p id="section-5.2-8">Implementations are not required to recognize, process, or support every
 parameter that they receive. For example, QUIC implementations ignore
 transport parameters that they do not support; see <span><a href="https://rfc-editor.org/rfc/rfc9000#section-7.4.2" class="relref">Section 7.4.2</a> of [<a href="#QUIC-TRANSPORT" class="cite xref">QUIC-TRANSPORT</a>]</span>. The <code>unknown_parameters</code> field can log the raw values of such
 parameters, for example reserved (GREASE) parameters, private extensions, or
-experiments.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
-<p id="section-5.2-8">In the case of connection resumption and 0-RTT, some of the server's parameters
+experiments.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+<p id="section-5.2-9">In the case of connection resumption and 0-RTT, some of the server's parameters
 are stored up-front at the client and used for the initial connection startup.
 They are later updated with the server's reply. In these cases, utilize the
 separate <code>parameters_restored</code> event to indicate the initial values, and this
-event to indicate the updated values, as normal.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+event to indicate the updated values, as normal.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
 <span id="name-quicparametersset-definitio"></span><div id="quic-parametersset-def">
 <figure id="figure-10">
-          <div class="lang-cddl sourcecode" id="section-5.2-9.1">
+          <div class="breakable lang-cddl sourcecode" id="section-5.2-10.1">
 <pre>
 QUICParametersSet = {
     initiator: Initiator
@@ -2512,10 +2518,18 @@ QUICParametersSet = {
     ; RFC9287
     ? grease_quic_bit: bool
 
+    ; RFC9368
+    ? version_information: VersionInformationParameter
+
     ; draft-ietf-quic-reliable-stream-reset
     ? reset_stream_at: bool
 
     * $$quic-parametersset-extension
+}
+
+VersionInformationParameter = {
+    chosen_version: QuicVersion
+    available_versions: [* QuicVersion]
 }
 
 PreferredAddress = {
@@ -5012,6 +5026,7 @@ $TransportError /= "no_error" /
                  "key_update_error" /
                  "aead_limit_reached" /
                  "no_viable_path" /
+                 "version_negotiation_error" /
                  "unknown"
                  ; there is no value to reflect CRYPTO_ERROR
                  ; use the CryptoError type instead
@@ -5209,6 +5224,10 @@ ecn_state_updated<a href="#section-11-2.6.1" class="pilcrow">¶</a></p>
 <dt id="QUIC-TRANSPORT">[QUIC-TRANSPORT]</dt>
         <dd>
 <span class="refAuthor">Iyengar, J., Ed.</span> and <span class="refAuthor">M. Thomson, Ed.</span>, <span class="refTitle">"QUIC: A UDP-Based Multiplexed and Secure Transport"</span>, <span class="seriesInfo">RFC 9000</span>, <span class="seriesInfo">DOI 10.17487/RFC9000</span>, <time datetime="2021-05" class="refDate">May 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9000">https://www.rfc-editor.org/rfc/rfc9000</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="QUIC-VN">[QUIC-VN]</dt>
+        <dd>
+<span class="refAuthor">Schinazi, D.</span> and <span class="refAuthor">E. Rescorla</span>, <span class="refTitle">"Compatible Version Negotiation for QUIC"</span>, <span class="seriesInfo">RFC 9368</span>, <span class="seriesInfo">DOI 10.17487/RFC9368</span>, <time datetime="2023-05" class="refDate">May 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9368">https://www.rfc-editor.org/rfc/rfc9368</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RESET-STREAM-AT">[RESET-STREAM-AT]</dt>
         <dd>
