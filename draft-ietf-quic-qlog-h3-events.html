@@ -1641,13 +1641,7 @@ HTTP3ParametersSet = {
     ; RFC 9297 (SETTINGS_H3_DATAGRAM)
     ? h3_datagram: uint64
 
-    ; qlog-specific
-    ; indicates whether this implementation waits for a SETTINGS
-    ; frame before processing requests
     ? waits_for_settings: bool
-
-    ; settings that this implementation does not recognize, including
-    ; reserved (GREASE) settings
     ? unknown_settings: [* HTTP3Setting]
 
     * $$http3-parametersset-extension
@@ -1658,11 +1652,14 @@ HTTP3ParametersSet = {
 <a href="#name-http3parametersset-definiti" class="selfRef">HTTP3ParametersSet definition</a>
           </figcaption></figure>
 </div>
-<p id="section-3.1-4">The <code>unknown_settings</code> field can log settings that the implementation does not
+<p id="section-3.1-4">The <code>waits_for_settings</code> field is defined by qlog and has no corresponding
+HTTP/3 setting. It is true if the implementation waits for the peer's SETTINGS
+frame before processing requests. It defaults to false.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
+<p id="section-3.1-5">The <code>unknown_settings</code> field can log settings that the implementation does not
 recognize, including reserved settings (<span><a href="https://rfc-editor.org/rfc/rfc9114#section-7.2.4.1" class="relref">Section 7.2.4.1</a> of [<a href="#RFC9114" class="cite xref">HTTP/3</a>]</span>). Each
 entry's <code>name</code> is "unknown" or "reserved", and <code>identifier</code> holds the setting
 identifier. Settings defined by extensions can instead be added through
-<code>$$http3-parametersset-extension</code>.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
+<code>$$http3-parametersset-extension</code>.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="h3-parametersrestored">
@@ -2221,9 +2218,6 @@ HTTP3PushPromiseFrame = {
 <pre>
 HTTP3GoawayFrame = {
     frame_type: "goaway"
-
-    ; Either stream_id or push_id.
-    ; This is implicit from the sender of the frame
     id: uint64
     ? raw: RawInfo
 }
@@ -2233,6 +2227,9 @@ HTTP3GoawayFrame = {
 <a href="#name-http3goawayframe-definition" class="selfRef">HTTP3GoawayFrame definition</a>
             </figcaption></figure>
 </div>
+<p id="section-4.2.6-2">The <code>id</code> field holds the Stream ID/Push ID field of the frame: a stream ID if
+the server sent the frame, or a push ID if the client sent it; see
+<span><a href="https://rfc-editor.org/rfc/rfc9114#section-7.2.6" class="relref">Section 7.2.6</a> of [<a href="#RFC9114" class="cite xref">HTTP/3</a>]</span>.<a href="#section-4.2.6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="http3maxpushidframe">
@@ -2323,8 +2320,6 @@ HTTP3PriorityUpdateFrame = {
     ? raw: RawInfo
 }
 
-; The priority value in ASCII text, encoded using Structured Fields
-; Example: u=5, i
 HTTP3Priority = text
 </pre>
 </div>
@@ -2333,7 +2328,9 @@ HTTP3Priority = text
             </figcaption></figure>
 </div>
 <p id="section-4.2.10-3">For a request stream, the <code>stream_id</code> field holds the Prioritized Element ID;
-for a push stream, the <code>push_id</code> field holds the Prioritized Element ID. See
+for a push stream, the <code>push_id</code> field holds the Prioritized Element ID. An
+HTTP3Priority holds the Priority Field Value, which has the same representation
+as the Priority header field value, for example "u=5, i". See
 <span><a href="https://rfc-editor.org/rfc/rfc9218#section-7" class="relref">Section 7</a> of [<a href="#PRIORITIZATION" class="cite xref">PRIORITIZATION</a>]</span>.<a href="#section-4.2.10-3" class="pilcrow">¶</a></p>
 </section>
 </div>

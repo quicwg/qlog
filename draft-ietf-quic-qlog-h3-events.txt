@@ -318,19 +318,18 @@ Table of Contents
        ; RFC 9297 (SETTINGS_H3_DATAGRAM)
        ? h3_datagram: uint64
 
-       ; qlog-specific
-       ; indicates whether this implementation waits for a SETTINGS
-       ; frame before processing requests
        ? waits_for_settings: bool
-
-       ; settings that this implementation does not recognize, including
-       ; reserved (GREASE) settings
        ? unknown_settings: [* HTTP3Setting]
 
        * $$http3-parametersset-extension
    }
 
                   Figure 2: HTTP3ParametersSet definition
+
+   The waits_for_settings field is defined by qlog and has no
+   corresponding HTTP/3 setting.  It is true if the implementation waits
+   for the peer's SETTINGS frame before processing requests.  It
+   defaults to false.
 
    The unknown_settings field can log settings that the implementation
    does not recognize, including reserved settings (Section 7.2.4.1 of
@@ -733,14 +732,15 @@ Table of Contents
 
    HTTP3GoawayFrame = {
        frame_type: "goaway"
-
-       ; Either stream_id or push_id.
-       ; This is implicit from the sender of the frame
        id: uint64
        ? raw: RawInfo
    }
 
                    Figure 20: HTTP3GoawayFrame definition
+
+   The id field holds the Stream ID/Push ID field of the frame: a stream
+   ID if the server sent the frame, or a push ID if the client sent it;
+   see Section 7.2.6 of [HTTP/3].
 
 4.2.7.  HTTP3MaxPushIDFrame
 
@@ -793,15 +793,15 @@ Table of Contents
        ? raw: RawInfo
    }
 
-   ; The priority value in ASCII text, encoded using Structured Fields
-   ; Example: u=5, i
    HTTP3Priority = text
 
                Figure 24: HTTP3PriorityUpdateFrame definition
 
    For a request stream, the stream_id field holds the Prioritized
    Element ID; for a push stream, the push_id field holds the
-   Prioritized Element ID.  See Section 7 of [PRIORITIZATION].
+   Prioritized Element ID.  An HTTP3Priority holds the Priority Field
+   Value, which has the same representation as the Priority header field
+   value, for example "u=5, i".  See Section 7 of [PRIORITIZATION].
 
 4.2.11.  HTTP3OriginFrame
 

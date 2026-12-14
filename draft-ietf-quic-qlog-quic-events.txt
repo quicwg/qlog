@@ -476,9 +476,6 @@ Table of Contents
    QUICServerListening = {
        ? address_v4: IPAddressPort
        ? address_v6: IPAddressPort
-
-       ; the server will always answer client Initial packets with a Retry
-       ; packet (no 1-RTT connection setups by choice)
        ? retry_required: bool
 
        * $$quic-serverlistening-extension
@@ -488,6 +485,10 @@ Table of Contents
 
    Some QUIC stacks do not handle sockets directly, so they cannot log
    IP addresses or ports.
+
+   The retry_required field is true if the server validates every client
+   address with a Retry packet before it completes a handshake; see
+   Section 8.1.2 of [QUIC-TRANSPORT].  It defaults to false.
 
 4.2.  connection_started
 
@@ -1162,11 +1163,9 @@ Table of Contents
 
    QUICUDPDatagramsSent = {
 
-       ; to support passing multiple at once
+       ; number of datagrams that this event covers
        ? count: uint16
 
-       ; The RawInfo fields do not include the UDP headers,
-       ; only the UDP payload
        ? raw: [+ RawInfo]
 
        ; ECN bits in the IP header
@@ -1196,11 +1195,9 @@ Table of Contents
 
    QUICUDPDatagramsReceived = {
 
-       ; to support passing multiple at once
+       ; number of datagrams that this event covers
        ? count: uint16
 
-       ; The RawInfo fields do not include the UDP headers,
-       ; only the UDP payload
        ? raw: [+ RawInfo]
 
        ; ECN bits in the IP header
@@ -1212,6 +1209,9 @@ Table of Contents
    }
 
                Figure 18: QUICUDPDatagramsReceived definition
+
+   The RawInfo fields exclude UDP headers, as in udp_datagrams_sent
+   (Section 5.9).
 
    If an event omits the ecn field, the ECN bits are the same as on the
    last udp_datagrams_received event.
@@ -1227,15 +1227,15 @@ Table of Contents
    instead.  It has Extra importance level.
 
    QUICUDPDatagramDropped = {
-
-       ; The RawInfo fields do not include the UDP headers,
-       ; only the UDP payload
        ? raw: RawInfo
 
        * $$quic-udpdatagramdropped-extension
    }
 
                 Figure 19: QUICUDPDatagramDropped definition
+
+   The RawInfo fields exclude UDP headers, as in udp_datagrams_sent
+   (Section 5.9).
 
 5.12.  stream_state_updated
 
@@ -1990,8 +1990,6 @@ Table of Contents
    packet lost.  It has Core importance level.
 
    QUICPacketLost = {
-
-       ; should include at least the packet_type and packet_number
        ? header: PacketHeader
 
        ? frames: [* $QuicFrame]
@@ -2006,6 +2004,11 @@ Table of Contents
    }
 
                     Figure 37: QUICPacketLost definition
+
+   The header field identifies the lost packet.  Packet numbers are
+   unique only within a packet number space (Section 12.3 of
+   [QUIC-TRANSPORT]), so packet_type and packet_number together link the
+   loss to its packet_sent event (Section 5.4).
 
    The frames field lists the frames that the lost packet carried, in
    the order described in Section 8.13.  It is optional, because not all
@@ -2187,16 +2190,19 @@ Table of Contents
        ? address_v4: IPAddressPort
        ? address_v6: IPAddressPort
 
-       ; Even though usually only a single ConnectionID
-       ; is associated with a given tuple/path at a time,
-       ; there are situations where there can be an overlap
-       ; or a need to keep track of previous ConnectionIDs
        ? connection_ids: [+ ConnectionID]
 
        * $$quic-tupleendpointinfo-extension
    }
 
                   Figure 45: TupleEndpointInfo definition
+
+   Each half of a tuple usually uses one connection ID at a time.  The
+   connection_ids field is an array because a half can have several, for
+   example when an endpoint still accepts an earlier connection ID that
+   its peer has not yet retired (Section 5.1.2 of [QUIC-TRANSPORT]).
+   The array can also hold earlier connection IDs, so that tools can
+   link packets that used them to this tuple.
 
 8.6.  PacketType
 
@@ -2286,11 +2292,8 @@ Table of Contents
 
    Token = {
        ? type: $TokenType
-
-       ; decoded fields included in the token
-       ; (typically: peer's IP address, creation time)
        ? details: {
-         * identifier => any
+           * identifier => any
        }
        ? raw: RawInfo
 
@@ -2307,7 +2310,9 @@ Table of Contents
    for address validation in a later connection; see Section 8.1.3 of
    [QUIC-TRANSPORT].  Both kinds typically encode metadata that the
    server uses to check the token, but the metadata and its format are
-   implementation-specific.  The details field can log that metadata.
+   implementation-specific.  The details field can log that metadata
+   after decoding it, such as the client's IP address or the time the
+   token was created.
 
 8.10.  StatelessResetToken
 
@@ -2776,10 +2781,12 @@ Table of Contents
                       "no_viable_path" /
                       "version_negotiation_error" /
                       "unknown"
-                      ; there is no value to reflect CRYPTO_ERROR
-                      ; use the CryptoError type instead
 
                     Figure 77: TransportError definition
+
+   There is no value for CRYPTO_ERROR, because it is a range of error
+   codes; see Section 20.1 of [QUIC-TRANSPORT].  A crypto error is
+   logged as a CryptoError (Section 8.16) instead.
 
 8.15.  ApplicationError
 
