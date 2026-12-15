@@ -983,6 +983,18 @@ their feedback and suggestions.
 # Change Log
 {:numbered="false" removeinrfc="true"}
 
+## Since draft-ietf-quic-qlog-h3-events-14:
+{:numbered="false"}
+
+* Logged HTTP field names and values that are not valid UTF-8 in `name_bytes`
+  and `value_bytes` (#668)
+* Logged payload-only Length fields in `raw.payload_length` (#669)
+* Renamed `stream_type_bytes` and `frame_type_bytes` to `stream_type_value` and
+  `frame_type_value`, and the settings `name_bytes` to `identifier` (#684)
+* Defined one identifier syntax for field names, namespaces, and event types
+  (#645)
+* Wide range of editorial and consistency changes
+
 ## Since draft-ietf-quic-qlog-h3-events-13:
 {:numbered="false"}
 

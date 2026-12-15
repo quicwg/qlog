@@ -2317,6 +2317,33 @@ feedback and suggestions.
 # Change Log
 {:numbered="false" removeinrfc="true"}
 
+## Since draft-ietf-quic-qlog-main-schema-15:
+{:numbered="false"}
+
+* Added an `implementation` field to Trace and TraceSeq (#640)
+* Allowed custom fields in Trace and TraceSeq (#644)
+* Defined one identifier syntax for field names, namespaces, and event types
+  (#645)
+* Fixed the time unit to milliseconds (#656)
+* Allowed `reference_time` only in `common_fields`, and added an "unknown" clock
+  type (#667, #707)
+* Required a single vantage point per trace (#652)
+* Scoped `group_id` uniqueness to a trace (#708)
+* Allowed reassigning the default TupleID (#617)
+* Clarified that event schemas are immutable (#650)
+* Made the uint64-as-JSON-string rule unconditional (#651)
+* Measured the sniffing window in bytes (#653)
+* Logged payload-only Length fields in `raw.payload_length` (#669)
+* Added naming rules for codepoint and byte-sequence companion fields (#684)
+* Added file naming and creation security considerations (#649)
+* Removed the SHOULD for hexstring length fields (#646)
+* Kept BCP 14 keywords only for requirements that interoperability needs (#648,
+  #687, #697)
+* Moved Raw Packet and Frame Information and Truncated Values under Concrete
+  Event Types and Event Schemas, and restructured Serializing qlog (#694, #695,
+  #712)
+* Wide range of editorial and consistency changes
+
 ## Since draft-ietf-quic-qlog-main-schema-14:
 {:numbered="false"}
 
