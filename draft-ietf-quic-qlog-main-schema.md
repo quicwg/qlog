@@ -652,7 +652,8 @@ Event class ({{event-def}}) contains the fields common to all events.
 ~~~ cddl
 Event = {
     time: float64
-    name: text .regexp "[a-z][a-z0-9]*(_[a-z0-9]+)*:[a-z][a-z0-9]*(_[a-z0-9]+)*"
+    name: text .regexp
+          "[a-z][a-z0-9]*(_[a-z0-9]+)*:[a-z][a-z0-9]*(_[a-z0-9]+)*"
     data: $ProtocolEventData
     ? time_format: TimeFormat
     ? group_id: GroupID
