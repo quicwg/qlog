@@ -65,7 +65,7 @@ containing concrete events for the core QUIC protocol (see
 {{!GREASEBIT=RFC9287}}, {{!QUIC-VN=RFC9368}}, and
 {{!RESET-STREAM-AT=I-D.ietf-quic-reliable-stream-reset}}).
 
-This document defines the `quic` event namespace ({{schema-def}}). In this
+This document defines the `quic` event namespace ({{quic-schema}}). In this
 namespace multiple events derive from the qlog abstract Event class ({{Section 8
 of QLOG-MAIN}}), each extending the `data` field and defining their `name` field
 values and semantics. The data types that the events use are defined in
@@ -169,7 +169,7 @@ As is the case for {{QLOG-MAIN}}, the qlog schema definitions in this document
 are intentionally agnostic to serialization formats. The choice of format is an
 implementation decision.
 
-# QUIC Event Schema Definition {#schema-def}
+# QUIC Event Schema Definition {#quic-schema}
 
 This document describes how the core QUIC protocol and selected extensions can
 be expressed in qlog using a newly defined event schema. Per the requirements in
@@ -191,7 +191,7 @@ The namespace identifier itself is not affected by this requirement.
 
 # QUIC Event Overview
 
-{{quic-events}} summarizes the `name` value of each event type that is defined
+{{quic-event-table}} summarizes the `name` value of each event type that is defined
 in this document.
 
 | Name value                            | Importance |  Definition |
@@ -234,7 +234,7 @@ in this document.
 | quic:packet_lost                  | Core       | {{quic-packetlost}} |
 | quic:marked_for_retransmit        | Extra      | {{quic-markedforretransmit}} |
 | quic:ecn_state_updated            | Extra      | {{quic-ecnstateupdated}} |
-{: #quic-events title="QUIC Events"}
+{: #quic-event-table title="QUIC Events"}
 
 QUIC events extend the `$ProtocolEventData` type socket defined in {{Section 9.2
 of QLOG-MAIN}}. Each event definition also includes a `$$` group socket, so that
@@ -282,14 +282,14 @@ QuicEventData = QUICServerListening /
 
 $ProtocolEventData /= QuicEventData
 ~~~
-{: #quicevent-data-def title="QuicEventData definition and ProtocolEventData
+{: title="QuicEventData definition and ProtocolEventData
 extension"}
 
 The concrete QUIC event types are defined below; each identifier is the heading
 name. The subdivisions in sections on Connectivity, Transport, Security, and
 Recovery are purely for readability.
 
-# Connectivity Events {#conn-ev}
+# Connectivity Events
 
 ## server_listening {#quic-serverlistening}
 
@@ -305,7 +305,7 @@ QUICServerListening = {
     * $$quic-serverlistening-extension
 }
 ~~~
-{: #quic-serverlistening-def title="QUICServerListening definition"}
+{: title="QUICServerListening definition"}
 
 The `retry_required` field is true if the server validates every client address
 with a Retry packet before it completes a handshake; see
@@ -326,7 +326,7 @@ QUICConnectionStarted = {
     * $$quic-connectionstarted-extension
 }
 ~~~
-{: #quic-connectionstarted-def title="QUICConnectionStarted definition"}
+{: title="QUICConnectionStarted definition"}
 
 All fields of TupleEndpointInfo ({{tupleendpointinfo}}) are optional, so an
 implementation that cannot log IP addresses or ports ({{ipaddressport}}) can log
@@ -393,7 +393,7 @@ QUICConnectionClosed = {
     * $$quic-connectionclosed-extension
 }
 ~~~
-{: #quic-connectionclosed-def title="QUICConnectionClosed definition"}
+{: title="QUICConnectionClosed definition"}
 
 Implementations SHOULD use the most descriptive `trigger` value that they can
 determine. This is often clear at the endpoint that closes the connection, but
@@ -413,7 +413,7 @@ QUICSpinBitUpdated = {
     * $$quic-spinbitupdated-extension
 }
 ~~~
-{: #quic-spinbitupdated-def title="QUICSpinBitUpdated definition"}
+{: title="QUICSpinBitUpdated definition"}
 
 ## connection_state_updated {#quic-connectionstateupdated}
 
@@ -450,7 +450,7 @@ GranularConnectionStates =
 
 $ConnectionState /= BaseConnectionStates / GranularConnectionStates
 ~~~
-{: #quic-connectionstateupdated-def title="QUICConnectionStateUpdated definition"}
+{: title="QUICConnectionStateUpdated definition"}
 
 QUIC implementations SHOULD log the BaseConnectionStates, and can add the
 GranularConnectionStates when more in-depth debugging is required. A tool can
@@ -515,7 +515,7 @@ QUICTupleAssigned = {
     * $$quic-tupleassigned-extension
 }
 ~~~
-{: #quic-tupleassigned-def title="QUICTupleAssigned definition"}
+{: title="QUICTupleAssigned definition"}
 
 Implementations choose their own `tuple_id` values. For example, a TupleID can
 be an incrementing integer, the first Destination Connection ID associated with
@@ -554,12 +554,12 @@ QUICMTUUpdated = {
     * $$quic-mtuupdated-extension
 }
 ~~~
-{: #quic-mtuupdated-def title="QUICMTUUpdated definition"}
+{: title="QUICMTUUpdated definition"}
 
 The `done` field is true when Path MTU discovery has stopped, for example
 because it found a suitable packet size. It defaults to false.
 
-# Transport Events {#quic-ev}
+# Transport Events
 
 ## version_information {#quic-versioninformation}
 
@@ -581,7 +581,7 @@ QUICVersionInformation = {
     * $$quic-versioninformation-extension
 }
 ~~~
-{: #quic-versioninformation-def title="QUICVersionInformation definition"}
+{: title="QUICVersionInformation definition"}
 
 A client logs this event when it sends its first Initial packet. The event
 includes `client_versions`, and `chosen_version` holds the version used in that
@@ -689,7 +689,7 @@ UnknownParameter = {
     ? value: hexstring
 }
 ~~~
-{: #quic-parametersset-def title="QUICParametersSet definition"}
+{: title="QUICParametersSet definition"}
 
 Each setting starts the connection with its default value, or with no value if
 it has no default. A `parameters_set` event that includes a setting replaces
@@ -753,7 +753,7 @@ QUICParametersRestored = {
     * $$quic-parametersrestored-extension
 }
 ~~~
-{: #quic-parametersrestored-def title="QUICParametersRestored definition"}
+{: title="QUICParametersRestored definition"}
 
 ## packet_sent {#quic-packetsent}
 
@@ -781,7 +781,7 @@ QUICPacketSent = {
     * $$quic-packetsent-extension
 }
 ~~~
-{: #quic-packetsent-def title="QUICPacketSent definition"}
+{: title="QUICPacketSent definition"}
 
 The `frames` field lists the frames that the packet carries, in the order
 described in {{quic-frames}}.
@@ -824,7 +824,7 @@ QUICPacketReceived = {
     * $$quic-packetreceived-extension
 }
 ~~~
-{: #quic-packetreceived-def title="QUICPacketReceived definition"}
+{: title="QUICPacketReceived definition"}
 
 The `frames` field lists the frames that the packet carries, in the order
 described in {{quic-frames}}.
@@ -866,7 +866,7 @@ QUICPacketDropped = {
     * $$quic-packetdropped-extension
 }
 ~~~
-{: #quic-packetdropped-def title="QUICPacketDropped definition"}
+{: title="QUICPacketDropped definition"}
 
 The `header` field can contain only `packet_type`, because the other header
 fields might not be decryptable or parsable.
@@ -911,7 +911,7 @@ QUICPacketBuffered = {
     * $$quic-packetbuffered-extension
 }
 ~~~
-{: #quic-packetbuffered-def title="QUICPacketBuffered definition"}
+{: title="QUICPacketBuffered definition"}
 
 The `header` field can contain only `packet_type`, because the other header
 fields might not be available yet.
@@ -941,7 +941,7 @@ QUICPacketsAcked = {
     * $$quic-packetsacked-extension
 }
 ~~~
-{: #quic-packetsacked-def title="QUICPacketsAcked definition"}
+{: title="QUICPacketsAcked definition"}
 
 The `packet_number_space` field defaults to "application_data", the
 packet number space that most packets in a typical QUIC connection use.
@@ -968,7 +968,7 @@ QUICUDPDatagramsSent = {
     * $$quic-udpdatagramssent-extension
 }
 ~~~
-{: #quic-udpdatagramssent-def title="QUICUDPDatagramsSent definition"}
+{: title="QUICUDPDatagramsSent definition"}
 
 The RawInfo fields exclude UDP headers, because QUIC implementations do not
 always handle UDP directly.
@@ -1000,7 +1000,7 @@ QUICUDPDatagramsReceived = {
     * $$quic-udpdatagramsreceived-extension
 }
 ~~~
-{: #quic-udpdatagramsreceived-def title="QUICUDPDatagramsReceived definition"}
+{: title="QUICUDPDatagramsReceived definition"}
 
 The RawInfo fields exclude UDP headers, as in `udp_datagrams_sent`
 ({{quic-udpdatagramssent}}).
@@ -1025,7 +1025,7 @@ QUICUDPDatagramDropped = {
     * $$quic-udpdatagramdropped-extension
 }
 ~~~
-{: #quic-udpdatagramdropped-def title="QUICUDPDatagramDropped definition"}
+{: title="QUICUDPDatagramDropped definition"}
 
 The RawInfo fields exclude UDP headers, as in `udp_datagrams_sent`
 ({{quic-udpdatagramssent}}).
@@ -1086,7 +1086,7 @@ GranularStreamStates =
 
 $StreamState /= BaseStreamStates / GranularStreamStates
 ~~~
-{: #quic-streamstateupdated-def title="QUICStreamStateUpdated definition"}
+{: title="QUICStreamStateUpdated definition"}
 
 QUIC implementations SHOULD log the BaseStreamStates, and can add the
 GranularStreamStates when more in-depth debugging is required. A tool can show
@@ -1176,7 +1176,7 @@ QUICFramesCreated = {
     * $$quic-framescreated-extension
 }
 ~~~
-{: #quic-framescreated-def title="QUICFramesCreated definition"}
+{: title="QUICFramesCreated definition"}
 
 The `frames` field lists the frames that were created, in the order described
 in {{quic-frames}}.
@@ -1194,7 +1194,7 @@ QUICFramesParsed = {
     * $$quic-framesparsed-extension
 }
 ~~~
-{: #quic-framesparsed-def title="QUICFramesParsed definition"}
+{: title="QUICFramesParsed definition"}
 
 The `frames` field lists the frames that were parsed, in the order described
 in {{quic-frames}}.
@@ -1250,7 +1250,7 @@ $DataLocation /= "application" /
 $DataMovedAdditionalInfo /= "fin_set" /
                             "stream_reset"
 ~~~
-{: #quic-streamdatamoved-def title="QUICStreamDataMoved definition"}
+{: title="QUICStreamDataMoved definition"}
 
 ## datagram_data_moved {#quic-datagramdatamoved}
 
@@ -1282,7 +1282,7 @@ QUICDatagramDataMoved = {
     * $$quic-datagramdatamoved-extension
 }
 ~~~
-{: #quic-datagramdatamoved-def title="QUICDatagramDataMoved definition"}
+{: title="QUICDatagramDataMoved definition"}
 
 ## datagram_dropped {#quic-datagramdropped}
 
@@ -1311,7 +1311,7 @@ QUICDatagramDropped = {
     * $$quic-datagramdropped-extension
 }
 ~~~
-{: #quic-datagramdropped-def title="QUICDatagramDropped definition"}
+{: title="QUICDatagramDropped definition"}
 
 The `trigger` field is "buffer_full" when a send or receive buffer has
 insufficient space, and "too_large" when the datagram data exceeds the maximum
@@ -1349,7 +1349,7 @@ $BlockedReason /= "scheduling" /
                   "stream_id" /
                   "application"
 ~~~
-{: #quic-connectiondatablockedupdated-def title="QUICConnectionDataBlockedUpdated definition"}
+{: title="QUICConnectionDataBlockedUpdated definition"}
 
 ## stream_data_blocked_updated {#quic-streamdatablockedupdated}
 
@@ -1368,7 +1368,7 @@ QUICStreamDataBlockedUpdated = {
     * $$quic-streamdatablockedupdated-extension
 }
 ~~~
-{: #quic-streamdatablockedupdated-def title="QUICStreamDataBlockedUpdated definition"}
+{: title="QUICStreamDataBlockedUpdated definition"}
 
 ## datagram_data_blocked_updated {#quic-datagramdatablockedupdated}
 
@@ -1385,7 +1385,7 @@ QUICDatagramDataBlockedUpdated = {
     * $$quic-datagramdatablockedupdated-extension
 }
 ~~~
-{: #quic-datagramdatablockedupdated-def title="QUICDatagramDataBlockedUpdated definition"}
+{: title="QUICDatagramDataBlockedUpdated definition"}
 
 ## tuple_validation_updated {#quic-tuplevalidationupdated}
 
@@ -1416,7 +1416,7 @@ TupleValidationState =
     "failed" /
     "abandoned"
 ~~~
-{: #quic-tuplevalidationupdated-def title="QUICTupleValidationUpdated definition"}
+{: title="QUICTupleValidationUpdated definition"}
 
 The TupleValidationState values are:
 
@@ -1460,7 +1460,7 @@ MigrationState =
     "migration_abandoned" /
     "migration_complete"
 ~~~
-{: #quic-migrationstateupdated-def title="QUICMigrationStateUpdated definition"}
+{: title="QUICMigrationStateUpdated definition"}
 
 The MigrationState values are:
 
@@ -1505,7 +1505,7 @@ QUICTimerUpdated = {
     * $$quic-timerupdated-extension
 }
 ~~~
-{: #quic-timerupdated-def title="QUICTimerUpdated definition"}
+{: title="QUICTimerUpdated definition"}
 
 The `event_type` field takes one of three values:
 
@@ -1537,7 +1537,7 @@ timer applies to.
 If `event_type` is "set", the `delta` field holds the time from this event's
 timestamp until the timer expires.
 
-# Security Events {#sec-ev}
+# Security Events
 
 ## key_updated {#quic-keyupdated}
 
@@ -1561,7 +1561,7 @@ QUICKeyUpdated = {
     * $$quic-keyupdated-extension
 }
 ~~~
-{: #quic-keyupdated-def title="QUICKeyUpdated definition"}
+{: title="QUICKeyUpdated definition"}
 
 The `trigger` field is "tls" for keys installed during the handshake, such as
 Initial, Handshake, and 0-RTT keys. It is "remote_update" or "local_update" for
@@ -1594,7 +1594,7 @@ QUICKeyDiscarded = {
     * $$quic-keydiscarded-extension
 }
 ~~~
-{: #quic-keydiscarded-def title="QUICKeyDiscarded definition"}
+{: title="QUICKeyDiscarded definition"}
 
 The `trigger` field is "tls" for keys discarded as the handshake progresses. It
 is "remote_update" or "local_update" for keys discarded after a 1-RTT key update
@@ -1603,7 +1603,7 @@ that the peer or the local endpoint initiated.
 The `key_phase` field holds the full key phase of 1-RTT keys, as in
 `key_updated` ({{quic-keyupdated}}).
 
-# Recovery Events {#rec-ev}
+# Recovery Events
 
 Most of the events in this section are kept generic to support different
 recovery approaches and congestion control algorithms. The `old`, `new`, and
@@ -1653,7 +1653,7 @@ QUICRecoveryParametersSet = {
     * $$quic-recoveryparametersset-extension
 }
 ~~~
-{: #quic-recoveryparametersset-def title="QUICRecoveryParametersSet definition"}
+{: title="QUICRecoveryParametersSet definition"}
 
 The `congestion_controller` field contains the name of the congestion control
 algorithm, for example "newreno" for the algorithm in {{Section 7 of
@@ -1714,7 +1714,7 @@ QUICRecoveryMetricsUpdated = {
     * $$quic-recoverymetricsupdated-extension
 }
 ~~~
-{: #quic-recoverymetricsupdated-def title="QUICRecoveryMetricsUpdated definition"}
+{: title="QUICRecoveryMetricsUpdated definition"}
 
 The `congestion_window`, `bytes_in_flight`, and `ssthresh` fields are in bytes,
 and `pacing_rate` is in bits per second. The `packets_in_flight` field counts
@@ -1748,7 +1748,7 @@ QUICCongestionStateUpdated = {
     * $$quic-congestionstateupdated-extension
 }
 ~~~
-{: #quic-congestionstateupdated-def title="QUICCongestionStateUpdated definition"}
+{: title="QUICCongestionStateUpdated definition"}
 
 The `trigger` field SHOULD be logged if a state change can have more than one
 cause. For example, NewReno enters recovery when it detects packet loss or
@@ -1775,7 +1775,7 @@ QUICPacketLost = {
     * $$quic-packetlost-extension
 }
 ~~~
-{: #quic-packetlost-def title="QUICPacketLost definition"}
+{: title="QUICPacketLost definition"}
 
 The `header` field identifies the lost packet. Packet numbers are unique only
 within a packet number space ({{Section 12.3 of QUIC-TRANSPORT}}), so
@@ -1833,7 +1833,7 @@ QUICMarkedForRetransmit = {
     * $$quic-markedforretransmit-extension
 }
 ~~~
-{: #quic-markedforretransmit-def title="QUICMarkedForRetransmit definition"}
+{: title="QUICMarkedForRetransmit definition"}
 
 ## ecn_state_updated {#quic-ecnstateupdated}
 
@@ -1856,7 +1856,7 @@ ECNState =
     "failed" /
     "capable"
 ~~~
-{: #quic-ecnstateupdated-def title="QUICECNStateUpdated definition"}
+{: title="QUICECNStateUpdated definition"}
 
 The ECNState values are the ECN states defined in {{Appendix A.4 of
 QUIC-TRANSPORT}}.
@@ -1891,7 +1891,7 @@ $QuicVersionName /= "version_negotiation" /
                     ; 0x?a?a?a?a, see RFC 9000
                     "reserved"
 ~~~
-{: #quicversion-def title="QuicVersion definition"}
+{: title="QuicVersion definition"}
 
 The value 0x00000000 is reserved for Version Negotiation; see {{Section 6 of
 ?QUIC-INVARIANTS=RFC8999}}. The value 0x6b3343cf is QUIC version 2; see
@@ -1907,7 +1907,7 @@ For example, a QUIC version 2 packet header logs its version as follows:
   "name": "v2"
 }
 ~~~
-{: #quicversion-ex title="QuicVersion example"}
+{: title="QuicVersion example"}
 
 Event schemas can add version labels by extending the `$QuicVersionName`
 socket; see {{Section 9.2 of QLOG-MAIN}}.
@@ -1917,7 +1917,7 @@ socket; see {{Section 9.2 of QLOG-MAIN}}.
 ~~~ cddl
 ConnectionID = hexstring
 ~~~
-{: #connectionid-def title="ConnectionID definition"}
+{: title="ConnectionID definition"}
 
 ## Initiator
 
@@ -1925,7 +1925,7 @@ ConnectionID = hexstring
 Initiator = "local" /
             "remote"
 ~~~
-{: #initiator-def title="Initiator definition"}
+{: title="Initiator definition"}
 
 ## IPAddressPort {#ipaddressport}
 
@@ -1935,7 +1935,7 @@ IPAddressPort = {
     port: uint16
 } / text
 ~~~
-{: #ipaddressport-def title="IPAddressPort definition"}
+{: title="IPAddressPort definition"}
 
 Some QUIC implementations do not handle sockets directly, so they cannot log IP
 addresses or ports.
@@ -1967,7 +1967,7 @@ TupleEndpointInfo = {
     * $$quic-tupleendpointinfo-extension
 }
 ~~~
-{: #tupleendpointinfo-def title="TupleEndpointInfo definition"}
+{: title="TupleEndpointInfo definition"}
 
 Each half of a tuple usually uses one connection ID at a time. The
 `connection_ids` field is an array because a half can have several, for example
@@ -1988,7 +1988,7 @@ $PacketType /= "initial" /
                "stateless_reset" /
                "unknown"
 ~~~
-{: #packettype-def title="PacketType definition"}
+{: title="PacketType definition"}
 
 ## PacketNumberSpace
 
@@ -1997,7 +1997,7 @@ $PacketNumberSpace /= "initial" /
                       "handshake" /
                       "application_data"
 ~~~
-{: #packetnumberspace-def title="PacketNumberSpace definition"}
+{: title="PacketNumberSpace definition"}
 
 ## PacketHeader
 
@@ -2038,7 +2038,7 @@ PacketHeader = {
     * $$quic-packetheader-extension
 }
 ~~~
-{: #packetheader-def title="PacketHeader definition"}
+{: title="PacketHeader definition"}
 
 PacketHeader has no fields for the encryption level or the packet number space,
 because `packet_type` implies them for the packet types that have them.
@@ -2079,7 +2079,7 @@ Token = {
 $TokenType /= "retry" /
               "new_token"
 ~~~
-{: #token-def title="Token definition"}
+{: title="Token definition"}
 
 The token carried in an Initial packet is either a token from a Retry packet,
 or one that the server provided earlier in a NEW_TOKEN frame, for address
@@ -2099,7 +2099,7 @@ type, which only the server can determine.
 ~~~ cddl
 StatelessResetToken = hexstring
 ~~~
-{: #stateless-reset-token-def title="StatelessResetToken definition"}
+{: title="StatelessResetToken definition"}
 
 A StatelessResetToken holds a 16-byte stateless reset token; see
 {{Section 10.3 of QUIC-TRANSPORT}}.
@@ -2116,7 +2116,7 @@ $KeyType /= "server_initial_secret" /
             "server_1rtt_secret" /
             "client_1rtt_secret"
 ~~~
-{: #keytype-def title="KeyType definition"}
+{: title="KeyType definition"}
 
 ## ECN
 
@@ -2126,7 +2126,7 @@ QUIC-TRANSPORT}}.
 ~~~ cddl
 ECN = "Not-ECT" / "ECT(1)" / "ECT(0)" / "CE"
 ~~~
-{: #ecn-def title="ECN definition"}
+{: title="ECN definition"}
 
 ## QUIC Frames {#quic-frames}
 
@@ -2169,7 +2169,7 @@ QuicBaseFrames = PaddingFrame /
 
 $QuicFrame /= QuicBaseFrames
 ~~~
-{: #quicbaseframe-def title="QuicBaseFrames definition"}
+{: title="QuicBaseFrames definition"}
 
 ### PaddingFrame
 
@@ -2187,7 +2187,7 @@ PaddingFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #paddingframe-def title="PaddingFrame definition"}
+{: title="PaddingFrame definition"}
 
 ### PingFrame
 
@@ -2197,7 +2197,7 @@ PingFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #pingframe-def title="PingFrame definition"}
+{: title="PingFrame definition"}
 
 ### AckFrame
 
@@ -2215,7 +2215,7 @@ AckFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #ackframe-def title="AckFrame definition"}
+{: title="AckFrame definition"}
 
 An AckRange is either a single packet number, such as `[7]`, or two packet
 numbers, such as `[1,2]`. Two numbers give the lowest and the highest packet
@@ -2249,7 +2249,7 @@ ResetStreamFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #resetstreamframe-def title="ResetStreamFrame definition"}
+{: title="ResetStreamFrame definition"}
 
 The `final_size` field holds the Final Size field of the frame; see
 {{Section 19.4 of QUIC-TRANSPORT}}.
@@ -2274,7 +2274,7 @@ ResetStreamAtFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #resetstreamatframe-def title="ResetStreamAtFrame definition"}
+{: title="ResetStreamAtFrame definition"}
 
 The `final_size` and `reliable_size` fields hold the Final Size and Reliable
 Size fields of the frame; see {{Section 4 of RESET-STREAM-AT}}.
@@ -2297,7 +2297,7 @@ StopSendingFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #stopsendingframe-def title="StopSendingFrame definition"}
+{: title="StopSendingFrame definition"}
 
 ### CryptoFrame
 
@@ -2311,7 +2311,7 @@ CryptoFrame = {
     raw: RawInfo
 }
 ~~~
-{: #cryptoframe-def title="CryptoFrame definition"}
+{: title="CryptoFrame definition"}
 
 ### NewTokenFrame
 
@@ -2322,7 +2322,7 @@ NewTokenFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #newtokenframe-def title="NewTokenFrame definition"}
+{: title="NewTokenFrame definition"}
 
 ### StreamFrame
 
@@ -2342,7 +2342,7 @@ StreamFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #streamframe-def title="StreamFrame definition"}
+{: title="StreamFrame definition"}
 
 ### MaxDataFrame
 
@@ -2353,7 +2353,7 @@ MaxDataFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #maxdataframe-def title="MaxDataFrame definition"}
+{: title="MaxDataFrame definition"}
 
 ### MaxStreamDataFrame
 
@@ -2365,7 +2365,7 @@ MaxStreamDataFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #maxstreamdataframe-def title="MaxStreamDataFrame definition"}
+{: title="MaxStreamDataFrame definition"}
 
 ### MaxStreamsFrame
 
@@ -2377,7 +2377,7 @@ MaxStreamsFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #maxstreamsframe-def title="MaxStreamsFrame definition"}
+{: title="MaxStreamsFrame definition"}
 
 ### DataBlockedFrame
 
@@ -2388,7 +2388,7 @@ DataBlockedFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #datablockedframe-def title="DataBlockedFrame definition"}
+{: title="DataBlockedFrame definition"}
 
 ### StreamDataBlockedFrame
 
@@ -2400,7 +2400,7 @@ StreamDataBlockedFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #streamdatablockedframe-def title="StreamDataBlockedFrame definition"}
+{: title="StreamDataBlockedFrame definition"}
 
 ### StreamsBlockedFrame
 
@@ -2412,7 +2412,7 @@ StreamsBlockedFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #streamsblockedframe-def title="StreamsBlockedFrame definition"}
+{: title="StreamsBlockedFrame definition"}
 
 ### NewConnectionIDFrame
 
@@ -2427,7 +2427,7 @@ NewConnectionIDFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #newconnectionidframe-def title="NewConnectionIDFrame definition"}
+{: title="NewConnectionIDFrame definition"}
 
 The `connection_id_length` field holds the Length field of the frame; see
 {{Section 19.15 of QUIC-TRANSPORT}}. It keeps the original length when
@@ -2443,7 +2443,7 @@ RetireConnectionIDFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #retireconnectionid-def title="RetireConnectionIDFrame definition"}
+{: title="RetireConnectionIDFrame definition"}
 
 ### PathChallengeFrame
 
@@ -2454,7 +2454,7 @@ PathChallengeFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #pathchallengeframe-def title="PathChallengeFrame definition"}
+{: title="PathChallengeFrame definition"}
 
 The `data` field holds the 8-byte Data field of the frame; see
 {{Section 19.17 of QUIC-TRANSPORT}}.
@@ -2468,7 +2468,7 @@ PathResponseFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #pathresponseframe-def title="PathResponseFrame definition"}
+{: title="PathResponseFrame definition"}
 
 The `data` field holds the 8-byte Data field of the frame; see
 {{Section 19.18 of QUIC-TRANSPORT}}.
@@ -2514,7 +2514,7 @@ ConnectionCloseFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #connectioncloseframe-def title="ConnectionCloseFrame definition"}
+{: title="ConnectionCloseFrame definition"}
 
 ### HandshakeDoneFrame
 
@@ -2524,7 +2524,7 @@ HandshakeDoneFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #handshakedoneframe-def title="HandshakeDoneFrame definition"}
+{: title="HandshakeDoneFrame definition"}
 
 ### UnknownFrame
 
@@ -2538,7 +2538,7 @@ UnknownFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #unknownframe-def title="UnknownFrame definition"}
+{: title="UnknownFrame definition"}
 
 ### DatagramFrame
 
@@ -2555,7 +2555,7 @@ DatagramFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #datagramframe-def title="DatagramFrame definition"}
+{: title="DatagramFrame definition"}
 
 ## TransportError
 
@@ -2584,7 +2584,7 @@ $TransportError /= "no_error" /
                    "version_negotiation_error" /
                    "unknown"
 ~~~
-{: #transporterror-def title="TransportError definition"}
+{: title="TransportError definition"}
 
 There is no value for CRYPTO_ERROR, because it is a range of error codes; see
 {{Section 20.1 of QUIC-TRANSPORT}}. A crypto error is logged as a CryptoError
@@ -2600,7 +2600,7 @@ instead defined as a CDDL "type socket" extension point, with a single
 ~~~ cddl
 $ApplicationError /= "unknown"
 ~~~
-{: #applicationerror-def title="ApplicationError definition"}
+{: title="ApplicationError definition"}
 
 An event schema for an application protocol that defines error strings MUST add
 them by extending the `$ApplicationError` socket; see
@@ -2621,7 +2621,7 @@ handshake_failure alert, which is 0x0128 in QUIC, is logged as
 ; all strings from "crypto_error_0x100" to "crypto_error_0x1ff"
 CryptoError = text .regexp "crypto_error_0x1[0-9a-f][0-9a-f]"
 ~~~
-{: #cryptoerror-def title="CryptoError definition"}
+{: title="CryptoError definition"}
 
 # Handling Packet Coalescing {#packet-coalescing}
 
@@ -2696,7 +2696,7 @@ Description:
 : Event definitions related to the QUIC transport protocol.
 
 Reference:
-: {{schema-def}}
+: {{quic-schema}}
 
 --- back
 
