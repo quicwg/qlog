@@ -834,9 +834,9 @@ name.
 The `capsule_created` event is emitted when a Capsule is created (see
 {{Section 3 of DGRAM-AND-CAPSULE}}). It has Core importance level.
 
-This event does not necessarily coincide with data being passed to the
-transport layer. In HTTP/3, capsules are sent inside DATA frames, so the
-`frame_created` event can be logged separately.
+This event does not necessarily coincide with data being passed to the transport
+layer. In HTTP/3, Capsules are sent inside DATA frames, so the `frame_created`
+event can be logged separately.
 
 ~~~ cddl
 HTTPCapsuleCreated = {
@@ -855,7 +855,7 @@ The `capsule_parsed` event is emitted when a Capsule is parsed (see
 {{Section 3 of DGRAM-AND-CAPSULE}}). It has Core importance level.
 
 This event does not necessarily coincide with data being passed from the
-transport layer. In HTTP/3, capsules are received inside DATA frames, so the
+transport layer. In HTTP/3, Capsules are received inside DATA frames, so the
 `frame_parsed` event can be logged separately.
 
 ~~~ cddl
@@ -875,16 +875,16 @@ The following data type definitions can be used in HTTP events.
 
 ## HTTPCapsule
 
-The generic `$HTTPCapsule` is defined as a CDDL "type socket" extension
-point. Event schemas add capsule types to it with the `/=` operator; see
-{{Section 9.2 of QLOG-MAIN}}.
+The generic `$HTTPCapsule` is defined as a CDDL "type socket" extension point.
+Event schemas add Capsule Types to it with the `/=` operator; see {{Section 9.2
+of QLOG-MAIN}}.
 
-On the wire, the Capsule Length field of a capsule counts only the Capsule
-Value ({{Section 3.2 of DGRAM-AND-CAPSULE}}). This value is logged in the
+On the wire, the Capsule Length field of a Capsule counts only the Capsule Value
+({{Section 3.2 of DGRAM-AND-CAPSULE}}). This value is logged in the
 `raw.payload_length` field, and `raw.length` holds the size of the whole
-capsule.
+Capsule.
 
-The capsule types defined in this document are as follows:
+The Capsule Types defined in this document are as follows:
 
 ~~~ cddl
 HTTPBaseCapsules = HTTPCapsuleDatagram /
