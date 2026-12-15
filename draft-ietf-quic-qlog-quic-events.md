@@ -1301,8 +1301,9 @@ The `datagram_dropped` event indicates that QUIC DATAGRAM data (see
 has Base importance level.
 
 The `direction` field identifies the sending or receiving side, and `trigger`
-indicates the reason for discarding the data. The `raw.length` field MUST count
-discarded payload bytes, excluding packet and frame headers.
+indicates the reason for discarding the data. The `raw.length` field gives the
+number of bytes discarded. Because this event covers datagram data only, there
+are no packet or frame headers, and `raw.length` MUST reflect that.
 
 Received DATAGRAM data can be discarded while its packet is still acknowledged.
 For drops of entire QUIC packets, use `packet_dropped` ({{quic-packetdropped}}).
