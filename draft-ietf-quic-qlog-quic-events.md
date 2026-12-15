@@ -2742,19 +2742,19 @@ Oku, Nick Banks, and Jonathan Lennox for their feedback and suggestions.
   (#645)
 * Wide range of editorial and consistency changes
 
-## Since draft-ietf-qlog-quic-events-13:
+## Since draft-ietf-quic-qlog-quic-events-13:
 {:numbered="false"}
 
 * Added datagram_dropped (#550)
 * Wide range of editorial and consistency changes
 
-## Since draft-ietf-qlog-quic-events-12:
+## Since draft-ietf-quic-qlog-quic-events-12:
 {:numbered="false"}
 
 * Split frames_processed into 3 events (#513)
 * Wide range of editorial changes
 
-## Since draft-ietf-qlog-quic-events-11:
+## Since draft-ietf-quic-qlog-quic-events-11:
 {:numbered="false"}
 
 * Updated several fields to be uint64 per QUIC spec
@@ -2767,14 +2767,14 @@ Oku, Nick Banks, and Jonathan Lennox for their feedback and suggestions.
 * Renamed owner to initiator (#498)
 * Split up flags in PacketHeader (#478)
 
-## Since draft-ietf-qlog-quic-events-09:
+## Since draft-ietf-quic-qlog-quic-events-09:
 {:numbered="false"}
 
 * Several editorial changes
 * Reworked QUICConnectionStarted to use PathEndpointInfo (#453)
 * Consistent use of RawInfo and _bytes fields to log raw data (#450)
 
-## Since draft-ietf-qlog-quic-events-08:
+## Since draft-ietf-quic-qlog-quic-events-08:
 {:numbered="false"}
 
 * Removed individual categories and put every event in the single `quic` event
@@ -2784,12 +2784,12 @@ Oku, Nick Banks, and Jonathan Lennox for their feedback and suggestions.
 * Added `unknown_parameters` field to `parameters_set` (#438)
 * Added extra parameters to `parameters_restored` (#441)
 
-## Since draft-ietf-qlog-quic-events-07:
+## Since draft-ietf-quic-qlog-quic-events-07:
 {:numbered="false"}
 
 * TODO (we forgot...)
 
-## Since draft-ietf-qlog-quic-events-06:
+## Since draft-ietf-quic-qlog-quic-events-06:
 {:numbered="false"}
 
 * Added PathAssigned and MigrationStateUpdated events (#336)
@@ -2803,13 +2803,13 @@ Oku, Nick Banks, and Jonathan Lennox for their feedback and suggestions.
 * ProtocolEventBody is now called ProtocolEventData (#352)
 * Editorial changes (#402, #404, #394, #393)
 
-## Since draft-ietf-qlog-quic-events-05:
+## Since draft-ietf-quic-qlog-quic-events-05:
 {:numbered="false"}
 
 * SecurityKeyUpdated: the new key is no longer mandatory to log (#294)
 * Added ECN related events and metadata (#263)
 
-## Since draft-ietf-qlog-quic-events-04:
+## Since draft-ietf-quic-qlog-quic-events-04:
 {:numbered="false"}
 
 * Updated guidance on logging events across connections (#279)
@@ -2820,7 +2820,7 @@ Oku, Nick Banks, and Jonathan Lennox for their feedback and suggestions.
 * (Temporarily) removed definitions for connection migration events (#317)
 * Editorial and formatting changes (#298, #299, #304, #306, #327)
 
-## Since draft-ietf-qlog-quic-events-03:
+## Since draft-ietf-quic-qlog-quic-events-03:
 {:numbered="false"}
 
 * Ensured consistent use of RawInfo to indicate raw wire bytes (#243)
@@ -2830,7 +2830,7 @@ Oku, Nick Banks, and Jonathan Lennox for their feedback and suggestions.
 * Added entries to TransportError enum (#285)
 * Changed minimum_congestion_window to uint64 (#288)
 
-## Since draft-ietf-qlog-quic-events-02:
+## Since draft-ietf-quic-qlog-quic-events-02:
 {:numbered="false"}
 
 * Renamed key_retired to key_discarded (#185)
@@ -2841,12 +2841,12 @@ Oku, Nick Banks, and Jonathan Lennox for their feedback and suggestions.
 * Moved data definitions out of the appendix into separate sections
 * Added overview Table of Contents
 
-## Since draft-ietf-qlog-quic-events-01:
+## Since draft-ietf-quic-qlog-quic-events-01:
 {:numbered="false"}
 
 * Added Stateless Reset Token type (#122)
 
-## Since draft-ietf-qlog-quic-events-00:
+## Since draft-ietf-quic-qlog-quic-events-00:
 {:numbered="false"}
 
 * Change the data definition language from TypeScript to CDDL (#143)
