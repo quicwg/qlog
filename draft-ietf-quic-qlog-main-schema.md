@@ -1204,8 +1204,8 @@ HTTP/3.
 Event data definitions use the two kinds of CDDL extension point, called
 "sockets", that {{Section 3.9 of CDDL}} defines. Other definitions extend a
 socket with "plugs". Plugs for a "group socket" (`$$`) add fields to an existing
-event data definition, and plugs for a "type socket" (`$`) add new event data
-definitions.
+event data definition, and plugs for a "type socket" (`$`) add choices to a
+type, such as new event data definitions.
 
 An event data definition includes a group socket as an entry of the form
 `* $$NAMESPACE-EVENTTYPE-extension`. Other event schemas use plugs with the
