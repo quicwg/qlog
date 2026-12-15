@@ -2714,6 +2714,12 @@ Oku, Nick Banks, and Jonathan Lennox for their feedback and suggestions.
 # Change Log
 {:numbered="false" removeinrfc="true"}
 
+## Since draft-ietf-quic-qlog-quic-events-15:
+{:numbered="false"}
+
+* Updated the reference to draft-ietf-quic-qlog-main-schema-16, whose section
+  numbers the citations use
+
 ## Since draft-ietf-quic-qlog-quic-events-14:
 {:numbered="false"}
 
