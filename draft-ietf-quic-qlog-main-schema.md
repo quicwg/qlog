@@ -2082,7 +2082,7 @@ Registered Parameter Identifier:
 : qlog
 
 Reference:
-: This Document
+: This document
 
 IANA Registry Reference:
 : [](https://www.iana.org/assignments/qlog){: brackets="angle"}
@@ -2134,8 +2134,8 @@ Description:
 Reference:
 : \[to a specification defining the event schema definition\]
 
-This document adds the following two entries to the "qlog event schema URIs"
-registry:
+This document registers the following two entries in the "qlog event schema
+URIs" registry:
 
 Event schema URI:
 : urn:ietf:params:qlog:events:loglevel
@@ -2144,7 +2144,7 @@ Namespace:
 : loglevel
 
 Event Types:
-: error,warning,info,debug,verbose
+: error, warning, info, debug, verbose
 
 Description:
 : Well-known logging levels for free-form text.
@@ -2160,7 +2160,7 @@ Namespace:
 : simulation
 
 Event Types:
-: scenario,marker
+: scenario, marker
 
 Description:
 : Events for simulation testing.
