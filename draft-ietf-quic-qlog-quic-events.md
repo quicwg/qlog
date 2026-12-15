@@ -426,10 +426,6 @@ transitions, though it names some, such as the closing and draining states.
 This document defines the states most likely to be useful for debugging QUIC
 connections; the list is not exhaustive.
 
-QUIC implementations SHOULD log the BaseConnectionStates, and can add the
-GranularConnectionStates when more in-depth debugging is required. A tool can
-show both kinds in the same way.
-
 ~~~ cddl
 QUICConnectionStateUpdated = {
     ? old: $ConnectionState
@@ -455,6 +451,10 @@ GranularConnectionStates =
 $ConnectionState /= BaseConnectionStates / GranularConnectionStates
 ~~~
 {: #quic-connectionstateupdated-def title="QUICConnectionStateUpdated definition"}
+
+QUIC implementations SHOULD log the BaseConnectionStates, and can add the
+GranularConnectionStates when more in-depth debugging is required. A tool can
+show both kinds in the same way.
 
 The BaseConnectionStates values are:
 
@@ -633,30 +633,6 @@ with a new event type, or with fields added through
 
 The `initiator` field is required.
 
-Each setting starts the connection with its default value, or with no value if
-it has no default. A `parameters_set` event that includes a setting replaces
-its previous value; settings that the event omits keep their values.
-
-The `grease_quic_bit` and `reset_stream_at` settings are true if the transport
-parameter is present. They default to false.
-
-The `version_information` setting holds the Chosen Version and Available
-Versions from the version_information transport parameter; see {{Section 3 of
-QUIC-VN}}.
-
-Implementations are not required to recognize, process, or support every
-parameter that they receive. For example, QUIC implementations ignore
-transport parameters that they do not support; see {{Section 7.4.2 of
-QUIC-TRANSPORT}}. The `unknown_parameters` field can log the raw values of such
-parameters, for example reserved (GREASE) parameters, private extensions, or
-experiments.
-
-For 0-RTT, a client uses remembered server transport parameters until the
-handshake completes, and then the values from the handshake; see
-{{Section 7.4.1 of QUIC-TRANSPORT}}. The `parameters_restored` event
-({{quic-parametersrestored}}) logs the remembered values, and `parameters_set`
-logs the values from the handshake.
-
 ~~~ cddl
 QUICParametersSet = {
     initiator: Initiator
@@ -714,6 +690,30 @@ UnknownParameter = {
 }
 ~~~
 {: #quic-parametersset-def title="QUICParametersSet definition"}
+
+Each setting starts the connection with its default value, or with no value if
+it has no default. A `parameters_set` event that includes a setting replaces
+its previous value; settings that the event omits keep their values.
+
+The `grease_quic_bit` and `reset_stream_at` settings are true if the transport
+parameter is present. They default to false.
+
+The `version_information` setting holds the Chosen Version and Available
+Versions from the version_information transport parameter; see {{Section 3 of
+QUIC-VN}}.
+
+Implementations are not required to recognize, process, or support every
+parameter that they receive. For example, QUIC implementations ignore
+transport parameters that they do not support; see {{Section 7.4.2 of
+QUIC-TRANSPORT}}. The `unknown_parameters` field can log the raw values of such
+parameters, for example reserved (GREASE) parameters, private extensions, or
+experiments.
+
+For 0-RTT, a client uses remembered server transport parameters until the
+handshake completes, and then the values from the handshake; see
+{{Section 7.4.1 of QUIC-TRANSPORT}}. The `parameters_restored` event
+({{quic-parametersrestored}}) logs the remembered values, and `parameters_set`
+logs the values from the handshake.
 
 ## parameters_restored {#quic-parametersrestored}
 
@@ -1398,21 +1398,6 @@ being validated.
 Packet-level events show the start and success of a validation, but not the
 endpoint's decision to stop it, which "failed" and "abandoned" record.
 
-The TupleValidationState values are:
-
-* "started": the endpoint sent the first PATH_CHALLENGE frame of the validation
-  ({{Section 8.2.1 of QUIC-TRANSPORT}}).
-* "succeeded": the endpoint received, on any tuple, a PATH_RESPONSE frame that
-  echoes the data of a PATH_CHALLENGE frame it sent on this tuple ({{Section
-  8.2.3 of QUIC-TRANSPORT}}). An acknowledgment of a packet that contained a
-  PATH_CHALLENGE frame does not validate the tuple.
-* "failed": the endpoint gave up the validation and considers the tuple
-  unusable, for example when its "path_validation" timer ({{quic-timerupdated}})
-  expired ({{Section 8.2.4 of QUIC-TRANSPORT}}).
-* "abandoned": the endpoint stopped the validation for another reason, for
-  example because the connection migrated to a different tuple ({{Section 8.2.4
-  of QUIC-TRANSPORT}}).
-
 ~~~ cddl
 QUICTupleValidationUpdated = {
     ? old: TupleValidationState
@@ -1431,6 +1416,21 @@ TupleValidationState =
 ~~~
 {: #quic-tuplevalidationupdated-def title="QUICTupleValidationUpdated definition"}
 
+The TupleValidationState values are:
+
+* "started": the endpoint sent the first PATH_CHALLENGE frame of the validation
+  ({{Section 8.2.1 of QUIC-TRANSPORT}}).
+* "succeeded": the endpoint received, on any tuple, a PATH_RESPONSE frame that
+  echoes the data of a PATH_CHALLENGE frame it sent on this tuple ({{Section
+  8.2.3 of QUIC-TRANSPORT}}). An acknowledgment of a packet that contained a
+  PATH_CHALLENGE frame does not validate the tuple.
+* "failed": the endpoint gave up the validation and considers the tuple
+  unusable, for example when its "path_validation" timer ({{quic-timerupdated}})
+  expired ({{Section 8.2.4 of QUIC-TRANSPORT}}).
+* "abandoned": the endpoint stopped the validation for another reason, for
+  example because the connection migrated to a different tuple ({{Section 8.2.4
+  of QUIC-TRANSPORT}}).
+
 ## migration_state_updated {#quic-migrationstateupdated}
 
 The `migration_state_updated` event logs the progress of a connection
@@ -1442,19 +1442,6 @@ the migration, and any decisions made, in a single event. Both the endpoint that
 migrates and its peer can log this event. Path validation of the new tuple is
 logged with `tuple_validation_updated` events ({{quic-tuplevalidationupdated}}).
 The `tuple` field identifies the tuple that the connection migrates to.
-
-The MigrationState values are:
-
-* "migration_started": the endpoint sent a non-probing packet on the new tuple
-  ({{Section 9.2 of QUIC-TRANSPORT}}), or received one from a new peer address
-  ({{Section 9.3 of QUIC-TRANSPORT}}). After a NAT rebinding, only the server
-  logs this value.
-* "migration_abandoned": the endpoint stopped the migration and returned to the
-  previous tuple, for example because validation of the new tuple failed
-  ({{Section 9.3.2 of QUIC-TRANSPORT}}).
-* "migration_complete": validation of the new tuple succeeded, or the endpoint
-  skipped it ({{Section 9.3 of QUIC-TRANSPORT}}), and the endpoint no longer
-  sends non-probing packets on the previous tuple.
 
 ~~~ cddl
 QUICMigrationStateUpdated = {
@@ -1473,33 +1460,23 @@ MigrationState =
 ~~~
 {: #quic-migrationstateupdated-def title="QUICMigrationStateUpdated definition"}
 
+The MigrationState values are:
+
+* "migration_started": the endpoint sent a non-probing packet on the new tuple
+  ({{Section 9.2 of QUIC-TRANSPORT}}), or received one from a new peer address
+  ({{Section 9.3 of QUIC-TRANSPORT}}). After a NAT rebinding, only the server
+  logs this value.
+* "migration_abandoned": the endpoint stopped the migration and returned to the
+  previous tuple, for example because validation of the new tuple failed
+  ({{Section 9.3.2 of QUIC-TRANSPORT}}).
+* "migration_complete": validation of the new tuple succeeded, or the endpoint
+  skipped it ({{Section 9.3 of QUIC-TRANSPORT}}), and the endpoint no longer
+  sends non-probing packets on the previous tuple.
+
 ## timer_updated {#quic-timerupdated}
 
 The `timer_updated` event is emitted when a timer changes state. It has Extra
 importance level.
-
-The `event_type` field takes one of three values:
-
-* "set": the timer is set
-* "expired": the timer expired
-* "cancelled": the timer was cancelled
-
-An update to an active timer's timeout is logged as a new "set" event.
-
-The recovery timer types correspond to timers in {{Section 6 of
-QUIC-RECOVERY}} and {{Appendix A.8 of QUIC-RECOVERY}}:
-
-* "ack": the time threshold loss detection timeout
-* "pto": the probe timeout
-* "loss_timeout": the single, multi-modal loss detection timer that covers
-  both
-
-The other timer types are:
-
-* "path_validation": {{Section 8.2.4 of QUIC-TRANSPORT}}
-* "idle_timeout": {{Section 10.1 of QUIC-TRANSPORT}}
-* "handshake_timeout": an implementation-specific limit on the duration of the
-  handshake
 
 QUIC uses a variety of timers, and how they are used can depend on the
 implementation. Implementers can add fields to this event through
@@ -1527,6 +1504,29 @@ QUICTimerUpdated = {
 }
 ~~~
 {: #quic-timerupdated-def title="QUICTimerUpdated definition"}
+
+The `event_type` field takes one of three values:
+
+* "set": the timer is set
+* "expired": the timer expired
+* "cancelled": the timer was cancelled
+
+An update to an active timer's timeout is logged as a new "set" event.
+
+The recovery timer types correspond to timers in {{Section 6 of
+QUIC-RECOVERY}} and {{Appendix A.8 of QUIC-RECOVERY}}:
+
+* "ack": the time threshold loss detection timeout
+* "pto": the probe timeout
+* "loss_timeout": the single, multi-modal loss detection timer that covers
+  both
+
+The other timer types are:
+
+* "path_validation": {{Section 8.2.4 of QUIC-TRANSPORT}}
+* "idle_timeout": {{Section 10.1 of QUIC-TRANSPORT}}
+* "handshake_timeout": an implementation-specific limit on the duration of the
+  handshake
 
 The `timer_id` field distinguishes timers of the same type. For a recovery
 timer, the `packet_number_space` field gives the packet number space that the
