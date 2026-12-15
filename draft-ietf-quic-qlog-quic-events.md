@@ -2703,7 +2703,7 @@ Description:
 : Event definitions related to the QUIC transport protocol.
 
 Reference:
-: This document
+: {{schema-def}}
 
 --- back
 

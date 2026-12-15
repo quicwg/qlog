@@ -944,7 +944,7 @@ Description:
 : Event definitions related to the HTTP/3 application protocol.
 
 Reference:
-: This document
+: {{schema-def}}
 
 Event schema URI:
 : urn:ietf:params:qlog:events:http
@@ -960,7 +960,7 @@ Description:
 : Event definitions for the Capsule Protocol.
 
 Reference:
-: This document
+: {{http-schema-def}}
 
 --- back
 
