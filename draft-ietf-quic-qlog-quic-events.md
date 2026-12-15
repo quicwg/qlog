@@ -2497,11 +2497,12 @@ and `trigger_frame_type_value` then holds the numerical value; see {{Section 9.4
 of QLOG-MAIN}}. A value of 0 means that the sender did not know the frame type,
 so it is also logged as "unknown", not "padding".
 
-The reason phrase in a CONNECTION_CLOSE frame is a byte sequence, which RFC
-9000 recommends be UTF-8; see {{Section 19.19 of QUIC-TRANSPORT}}. The `reason`
-field holds the reason phrase as text, and `reason_bytes` holds the raw bytes,
-for example when the value is not UTF-8 or when an endpoint does not want to
-decode it. Implementations SHOULD log at least one form and MAY log both.
+The reason phrase in a CONNECTION_CLOSE frame is a byte sequence, which
+{{Section 19.19 of QUIC-TRANSPORT}} recommends be UTF-8. The `reason` field
+holds the reason phrase decoded as UTF-8. A reason phrase that is not valid
+UTF-8 cannot be held in this field without loss. Implementations SHOULD log such
+a reason phrase in the `reason_bytes` field, which holds the bytes as received.
+Implementations SHOULD log at least one form and MAY log both.
 
 ~~~ cddl
 ErrorSpace = "transport" /
