@@ -819,10 +819,7 @@ QUICPacketReceived = {
     ? datagram_payload_checksum: uint32
     ? tuple: TupleID
 
-    ? trigger:
-        ; if packet was buffered because it couldn't be
-        ; decrypted before
-        "keys_available"
+    ? trigger: "keys_available"
 
     * $$quic-packetreceived-extension
 }
@@ -836,6 +833,10 @@ The `stateless_reset_token` field holds the Stateless Reset Token from a
 Stateless Reset ({{Section 10.3 of QUIC-TRANSPORT}}), and the
 `supported_versions` field holds the Supported Version fields from a Version
 Negotiation packet ({{Section 17.2.1 of QUIC-TRANSPORT}}).
+
+The `trigger` field is "keys_available" when the packet was buffered because it
+could not be decrypted, and the keys are now available; see
+{{quic-packetbuffered}}.
 
 The `datagram_payload_checksum` field is described in {{packet-coalescing}}.
 
@@ -904,11 +905,7 @@ QUICPacketBuffered = {
     ? datagram_payload_checksum: uint32
     ? tuple: TupleID
     ? trigger:
-        ; indicates the parser cannot keep up, temporarily buffers
-        ; packet for later processing
         "backpressure" /
-        ; if packet cannot be decrypted because the proper keys were
-        ; not yet available
         "keys_unavailable"
 
     * $$quic-packetbuffered-extension
@@ -918,6 +915,10 @@ QUICPacketBuffered = {
 
 The `header` field can contain only `packet_type`, because the other header
 fields might not be available yet.
+
+The `trigger` field is "keys_unavailable" when the packet cannot be decrypted
+because the keys are not yet available, and "backpressure" when the parser
+cannot keep up and buffers the packet for later processing.
 
 The `datagram_payload_checksum` field is described in {{packet-coalescing}}.
 
@@ -1058,9 +1059,7 @@ QUICStreamStateUpdated = {
     stream_side: "sending" /
                  "receiving"
     ? trigger:
-        ; stream state change was initiated by a local action
         "local" /
-        ; stream state change was initiated by a remote action
         "remote"
 
     * $$quic-streamstateupdated-extension
@@ -1108,8 +1107,9 @@ The "destroyed" state is defined by qlog: the implementation has freed the
 stream's state.
 
 The `trigger` field can show which endpoint initiated a state change, for
-example when a stream is closed because of a RESET_STREAM or STOP_SENDING
-frame.
+example when a stream is closed because of a RESET_STREAM or STOP_SENDING frame.
+It is "local" for a change initiated by a local action and "remote" for one
+initiated by a remote action.
 
 ## Frame-Related Events {#frame-related-events}
 
@@ -1304,9 +1304,7 @@ QUICDatagramDropped = {
                  "receiving"
     ? raw: RawInfo
     ? trigger:
-        ; insufficient space in a send or receive buffer
         "buffer_full" /
-        ; datagram data exceeds the maximum payload size
         "too_large" /
         text
 
@@ -1314,6 +1312,10 @@ QUICDatagramDropped = {
 }
 ~~~
 {: #quic-datagramdropped-def title="QUICDatagramDropped definition"}
+
+The `trigger` field is "buffer_full" when a send or receive buffer has
+insufficient space, and "too_large" when the datagram data exceeds the maximum
+payload size. Other reasons can be logged as free text.
 
 ## connection_data_blocked_updated {#quic-connectiondatablockedupdated}
 
