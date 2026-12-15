@@ -1474,9 +1474,10 @@ Event definitions can include most of the raw wire image, such as byte lengths
 and byte values, for example to investigate or tune packetization behavior, or
 to measure encoding and framing overhead. These fields are not always needed,
 can be large, and can have a considerable privacy and security impact; see
-{{privacy}}. Event definitions group them in an optional field named `raw` of
-type RawInfo. The meaning of entities, headers, trailers, and payloads depends
-on the protocol.
+{{privacy}}. Event definitions group them in an optional field named `raw`, of
+type RawInfo, or an array of RawInfo for an event that covers several entities.
+The meaning of entities, headers, trailers, and payloads depends on the
+protocol.
 
 ~~~ cddl
 RawInfo = {
