@@ -2714,6 +2714,34 @@ Oku, Nick Banks, and Jonathan Lennox for their feedback and suggestions.
 # Change Log
 {:numbered="false" removeinrfc="true"}
 
+## Since draft-ietf-quic-qlog-quic-events-14:
+{:numbered="false"}
+
+* Moved `tuple` into the QUIC packet event data; events without it use the
+  default TupleID (#617)
+* Added `reset_stream_at` to parameters_restored (#639)
+* Removed alpn_information and the TLS fields of parameters_set (#658)
+* Removed connection_id_updated (#660)
+* Changed QuicVersion to a wire value with an optional name (#666)
+* Added tuple_validation_updated, split out of migration_state_updated (#672)
+* Added the RFC 9368 version_information transport parameter and
+  version_negotiation_error (#678)
+* Said that a server that sends Version Negotiation does not log
+  version_information (#674)
+* Added the congestion controller name and parameters to
+  recovery_parameters_set (#676)
+* Logged payload-only Length fields in `raw.payload_length`, including for
+  Retry, Version Negotiation, and Stateless Reset packets (#669, #679)
+* Renamed `packet_type_bytes` and `frame_type_bytes` to `packet_type_value` and
+  `frame_type_value` (#684)
+* Split `trigger_frame_type` into a string and `trigger_frame_type_value` (#686)
+* Renamed the "resumption" token type to "new_token" (#710)
+* Logged frames in the order they appear in the packet (#689)
+* Applied the HTTP field UTF-8 rule to the CONNECTION_CLOSE reason phrase (#713)
+* Defined one identifier syntax for field names, namespaces, and event types
+  (#645)
+* Wide range of editorial and consistency changes
+
 ## Since draft-ietf-qlog-quic-events-13:
 {:numbered="false"}
 
