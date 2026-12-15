@@ -82,7 +82,7 @@ connection, unlike the connection IDs that endpoints use, which can change. It
 can also link packets such as Retry and Version Negotiation to the connection.
 Because the client chooses the ODCID, two connections can share one. A server
 that logs several connections to one file can add a locally generated random
-value to the `group_id`; see {{Section 14.3 of QLOG-MAIN}}.
+value to the `group_id`; see {{Section 8.2 of QLOG-MAIN}}.
 
 The ODCID can also be used as part of the qlog filename or file identifier,
 optionally suffixed by the vantage point type. For example,
