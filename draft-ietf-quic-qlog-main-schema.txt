@@ -5,12 +5,12 @@
 QUIC                                                             R. Marx
 Internet-Draft                                                    Akamai
 Intended status: Standards Track                            L. Niccolini
-Expires: 17 June 2027                                               Meta
+Expires: 18 June 2027                                               Meta
                                                               M. Seemann
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                        14 December 2026
+                                                        15 December 2026
 
 
              qlog: Structured Logging for Network Protocols
@@ -51,7 +51,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 17 June 2027.
+   This Internet-Draft will expire on 18 June 2027.
 
 Copyright Notice
 
@@ -222,8 +222,7 @@ Table of Contents
    byte string type (bstr), which has no JSON representation.
 
    An identifier is a field name, namespace identifier, or event type
-   identifier, such as "packet_sent", "quic", or "http3"; see
-   Section 1.3.
+   identifier, such as packet_sent, quic, or http3; see Section 1.3.
 
    All timestamps and time-related values (e.g., offsets) in qlog are in
    milliseconds.
@@ -297,7 +296,7 @@ Table of Contents
 
    *  Aggregation and transformation friendly (e.g., the top-level
       element for the non-streaming format is a container for individual
-      traces, group_ids can be used to tag events to a particular
+      traces, group_id values can be used to tag events to a particular
       context)
 
    *  Metadata is stored together with event data
@@ -327,7 +326,7 @@ Table of Contents
    defined by event schemas that declare or extend a namespace, which
    contains one or more related event types or their extensions.  For
    example, this document defines two event schemas for two generic
-   event namespaces loglevel and simulation (see Section 10).
+   event namespaces loglevel and simulation; see Section 10.
 
 2.1.  Default Values
 
@@ -345,11 +344,11 @@ Table of Contents
 
 3.  Abstract LogFile Class
 
-   A log file contains a collection of related events.  The abstract
-   LogFile class (Figure 2) contains the fields common to all log files.
-   Each concrete log file schema derives from it using the CDDL unwrap
-   operator (~) and can extend it with its own semantics and custom
-   fields.
+   A qlog file contains a collection of related events.  The abstract
+   LogFile class (Figure 2) contains the fields common to all qlog
+   files.  Each concrete log file schema derives from it using the CDDL
+   unwrap operator (~) and can extend it with its own semantics and
+   custom fields.
 
    LogFile = {
        file_schema: text
@@ -369,7 +368,7 @@ Table of Contents
 
    To make qlog files and their serialization format easier to identify,
    the file_schema and serialization_format fields and their values
-   SHOULD be in the first 256 bytes of the log file.
+   SHOULD be in the first 256 bytes of the file.
 
    The optional title and description fields provide additional free-
    text information about the file.
@@ -702,13 +701,11 @@ Table of Contents
 
    Meaning of the different values for the flow field:
 
-   *  "client" indicates that this vantage point follows client data
-      flow semantics (a "packet sent" event goes in the direction of the
-      server).
+   *  "client" indicates that the events follow the client's perspective
+      (a "packet sent" event goes in the direction of the server).
 
-   *  "server" indicates that this vantage point follows server data
-      flow semantics (a "packet sent" event goes in the direction of the
-      client).
+   *  "server" indicates that the events follow the server's perspective
+      (a "packet sent" event goes in the direction of the client).
 
    *  "unknown" indicates that the flow's direction is unknown.
 
@@ -864,12 +861,12 @@ Table of Contents
 
                       Figure 19: TimeFormat definition
 
-   relative_to_epoch:  A duration relative to the ReferenceTime epoch
+   "relative_to_epoch":  A duration relative to the ReferenceTime epoch
       field.  This approach produces the largest values.  It is suitable
       for stateless loggers.  The time_format field defaults to this
       value.
 
-   relative_to_previous_event:  A delta-encoded value: the duration
+   "relative_to_previous_event":  A delta-encoded value: the duration
       since the time of the previously logged event.  The first event in
       a trace is always relative to the ReferenceTime.  This approach
       produces the smallest values.  It is suitable for stateful
@@ -900,7 +897,7 @@ Table of Contents
    privacy, the reference time MAY have minimization or anonymization
    applied.
 
-   Example of a log using the relative_to_epoch format:
+   Example of a log using the "relative_to_epoch" format:
 
    "common_fields": {
        "time_format": "relative_to_epoch",
@@ -932,9 +929,9 @@ Table of Contents
      }
    ]
 
-                  Figure 20: Relative to epoch timestamps
+                  Figure 20: Relative-to-epoch timestamps
 
-   Example of a log using the relative_to_previous_event format:
+   Example of a log using the "relative_to_previous_event" format:
 
    "common_fields": {
        "time_format": "relative_to_previous_event",
@@ -968,7 +965,7 @@ Table of Contents
 
               Figure 21: Relative-to-previous-event timestamps
 
-   Example of a monotonic log using the relative_to_epoch format:
+   Example of a monotonic log using the "relative_to_epoch" format:
 
    "common_fields": {
        "time_format": "relative_to_epoch",
@@ -1012,7 +1009,7 @@ Table of Contents
    Tools then need a way to separate the events of different logical
    entities.
 
-   To do this, each event can carry a "group id" that names the
+   To do this, each event can carry a "group ID" that names the
    conceptual "group" it belongs to.  A post-processing step can then
    extract the events of each group.  A suitable identifier depends on
    the protocol and context.  In the example above, the QUIC Original
@@ -1032,7 +1029,7 @@ Table of Contents
                        Figure 23: GroupID definition
 
    JSON serialization example for events grouped either by QUIC
-   Connection IDs, or according to an endpoint-specific Quality of
+   connection IDs, or according to an endpoint-specific Quality of
    Service (QoS) logic that includes the service level:
 
    "events": [
@@ -1194,10 +1191,10 @@ Table of Contents
    and MAY be extended with new events.
 
    The value of a qlog event name field MUST be the concatenation of
-   namespace identifier, colon (':'), and event type identifier (for
+   namespace identifier, colon (":"), and event type identifier (for
    example: quic:packet_sent).  A name without this form is malformed;
    see Section 13.  The resulting concatenation MUST be globally unique,
-   so log files can contain events from multiple event schemas without
+   so qlog files can contain events from multiple event schemas without
    the risk of name collisions.  The designated expert checks this for
    the event types listed in the registry; see Section 9.1.  A (private
    or non-standard) event schema that does not list its event types
@@ -1207,9 +1204,8 @@ Table of Contents
 
    *  A definition for a new event namespace
 
-   *  An extension of an existing namespace (adding new events/data
-      types and/or extending existing events/data types within the
-      namespace with new fields)
+   *  An extension of an existing namespace, which adds new events or
+      data types, adds fields to existing ones, or both
 
    A single document can define multiple event schemas.  For example,
    this document defines the loglevel and simulation event schemas; see
@@ -1251,8 +1247,8 @@ Table of Contents
    *  Events from three private event schemas, detailing definitions for
       and extensions to two namespaces (pickle and cucumber)
 
-   The standardized schema URIs use a URN format; the private schemas
-   use a URI with a domain name.
+   The standardized event schema URIs use a URN format; private event
+   schemas use a URI with a domain name.
 
    "event_schemas": [
      "urn:ietf:params:qlog:events:loglevel",
@@ -1265,7 +1261,7 @@ Table of Contents
      "https://example.com/032025/cucumber.html"
    ]
 
-               Figure 28: Example event_schemas serialization
+               Figure 28: event_schemas serialization example
 
 9.1.  Event Schema URIs
 
@@ -1322,7 +1318,8 @@ Table of Contents
    called "sockets", that Section 3.9 of [CDDL] defines.  Other
    definitions extend a socket with "plugs".  Plugs for a "group socket"
    ($$) add fields to an existing event data definition, and plugs for a
-   "type socket" ($) add new event data definitions.
+   "type socket" ($) add choices to a type, such as new event data
+   definitions.
 
    An event data definition includes a group socket as an entry of the
    form * $$NAMESPACE-EVENTTYPE-extension.  Other event schemas use
@@ -1366,8 +1363,7 @@ Table of Contents
        ? additional_field_c: text
    }
 
-     Figure 29: Example of using a generic CDDL group socket to extend
-                     an existing event data definition
+                 Figure 29: Group socket extension example
 
    The data field of the Event type (Figure 16) has the type socket
    $ProtocolEventData, an open enum of the types allowed for data.  Each
@@ -1396,13 +1392,13 @@ Table of Contents
    ; the "data" field of a qlog event can now also be of type
    ; MyNSEvent1 and MyNSEvent2
 
-                   Figure 30: ProtocolEventData extension
+               Figure 30: ProtocolEventData extension example
 
    Event schemas defining new qlog events MUST extend $ProtocolEventData
-   with their event data types, so that aggregated qlog schemas can be
-   validated automatically.  They SHOULD also add a * $$NAMESPACE-
-   EVENTTYPE-extension group socket to each new event data definition,
-   so that other event schemas can extend it.
+   with their event data types, so that the combined CDDL of several
+   event schemas can be validated automatically.  They SHOULD also add a
+   * $$NAMESPACE-EVENTTYPE-extension group socket to each new event data
+   definition, so that other event schemas can extend it.
 
    Figure 31 shows both extension points in use for a conceptual QUIC
    packet_sent event:
@@ -1454,8 +1450,7 @@ Table of Contents
      }
    }
 
-      Figure 31: Example of an extended 'data' field for a conceptual
-                           QUIC packet_sent event
+                   Figure 31: Extended data field example
 
 9.2.1.  Triggers
 
@@ -1495,7 +1490,7 @@ Table of Contents
 
    Some events relate to a single network "path", which is usually
    aligned with a four-tuple of IP addresses and ports.  In some
-   situations, such as during QUIC's Connection Migration or when a
+   situations, such as during QUIC's connection migration or when a
    transport protocol can use multiple paths, it is useful to associate
    such events with a specific tuple.  A tuple is identified by a
    TupleID.
@@ -1523,13 +1518,13 @@ Table of Contents
    tuple information directly into the TupleID's contents or to log
    associated info in a separate event.  For example, QUIC defines a
    tuple field for packet-level events and has the tuple_assigned event
-   to couple the TupleID contents to a specific tuple configuration, see
+   to couple the TupleID contents to a specific tuple configuration; see
    Section 4.6 of [QLOG-QUIC].
 
 9.3.  Event Importance Levels
 
-   qlog defines three event importance levels, in decreasing order of
-   importance and expected usage:
+   This document defines three event importance levels, in decreasing
+   order of importance and expected usage:
 
    *  Core
 
@@ -1555,7 +1550,7 @@ Table of Contents
    tracking of internal behavior.
 
    Implementations might omit some details from events, such as frame
-   contents, for performance or privacy reasons (see Section 14).  In
+   contents, for performance or privacy reasons; see Section 14.  In
    that case, logging other events can recover some of the missing
    information.  For example, a QUIC implementation can omit the details
    of STREAM frames from its packet_received events and log
@@ -1576,7 +1571,8 @@ Table of Contents
    Event schemas assume a correct implementation when they let one
    logged value imply another, or when they leave out data that the wire
    already shows.  For example, the QUIC packet_sent event does not log
-   the encryption level, because the packet type implies it [QLOG-QUIC].
+   the encryption level, because the packet type implies it; see
+   Section 8.8 of [QLOG-QUIC].
 
    Some fields log a protocol codepoint, such as a frame type or an
    error code, as a string.  The codepoint is named by the protocol or
@@ -1601,7 +1597,7 @@ Table of Contents
    byte lengths and byte values, for example to investigate or tune
    packetization behavior, or to measure encoding and framing overhead.
    These fields are not always needed, can be large, and can have a
-   considerable privacy and security impact (see Section 14).  Event
+   considerable privacy and security impact; see Section 14.  Event
    definitions group them in an optional field named raw of type
    RawInfo.  The meaning of entities, headers, trailers, and payloads
    depends on the protocol.
@@ -1625,7 +1621,7 @@ Table of Contents
    omitting the data field permits protocol debugging without the risk
    of logging potentially sensitive data.  The data field, if logged, is
    not required to contain the contents of a full entity and can be
-   truncated, see Section 9.5.1.  The length fields, if logged, SHOULD
+   truncated; see Section 9.5.1.  The length fields, if logged, SHOULD
    indicate the actual lengths as defined above, even if the data field
    is omitted or truncated.
 
@@ -1651,8 +1647,8 @@ Table of Contents
    response body can be enough to identify the file it contained.
 
    The original length of a truncated value cannot be derived from the
-   value itself, so a schema definition can pair a hexstring field with
-   a separate length field, as RawInfo does.  The length field keeps the
+   value itself, so an event schema can pair a hexstring field with a
+   separate length field, as RawInfo does.  The length field keeps the
    original length when the value is truncated, and lets the value be
    omitted entirely, for example for privacy or security reasons.
 
@@ -1717,7 +1713,7 @@ Table of Contents
    severities to log free-form strings.  The loglevel event namespace
    provides events for the levels error, warning, info, debug, and
    verbose, so that implementations can replace their text-based logging
-   with qlog.  The namespace identifier is "loglevel".  The event schema
+   with qlog.  The namespace identifier is loglevel.  The event schema
    URI is urn:ietf:params:qlog:events:loglevel.
 
    LogLevelEventData = LogLevelError /
@@ -1728,7 +1724,8 @@ Table of Contents
 
    $ProtocolEventData /= LogLevelEventData
 
-        Figure 35: LogLevelEventData and ProtocolEventData extension
+       Figure 35: LogLevelEventData definition and ProtocolEventData
+                                 extension
 
    The event types are defined below; each identifier is the heading
    name.
@@ -1764,8 +1761,8 @@ Table of Contents
 10.1.3.  info
 
    Logs an unstructured string message, mainly for implementations that
-   use qlog as their only logging format.  The event has Extra
-   importance level.
+   use qlog as their only logging format.  It has Extra importance
+   level.
 
    LogLevelInfo = {
        message: text
@@ -1778,8 +1775,8 @@ Table of Contents
 10.1.4.  debug
 
    Logs an unstructured string message, mainly for implementations that
-   use qlog as their only logging format.  The event has Extra
-   importance level.
+   use qlog as their only logging format.  It has Extra importance
+   level.
 
    LogLevelDebug = {
        message: text
@@ -1792,8 +1789,8 @@ Table of Contents
 10.1.5.  verbose
 
    Logs an unstructured string message, mainly for implementations that
-   use qlog as their only logging format.  The event has Extra
-   importance level.
+   use qlog as their only logging format.  It has Extra importance
+   level.
 
    LogLevelVerbose = {
        message: text
@@ -1810,7 +1807,7 @@ Table of Contents
    bandwidth or latency can vary during the test, or the network can be
    disabled for a short time.  The simulation namespace defines events
    that log when these conditions change, so that they can be correlated
-   with other events.  The namespace identifier is "simulation".  The
+   with other events.  The namespace identifier is simulation.  The
    event schema URI is urn:ietf:params:qlog:events:simulation.
 
    SimulationEventData = SimulationScenario /
@@ -1818,7 +1815,8 @@ Table of Contents
 
    $ProtocolEventData /= SimulationEventData
 
-       Figure 41: SimulationEventData and ProtocolEventData extension
+      Figure 41: SimulationEventData definition and ProtocolEventData
+                                 extension
 
    The event types are defined below; each identifier is the heading
    name.
@@ -1883,7 +1881,7 @@ Table of Contents
    except that uint64 values can be encoded as JSON strings; see
    Section 11.3.
 
-   The serialization_format field (Section 3) of a log file holds the
+   The serialization_format field (Section 3) of a qlog file holds the
    media type of its format, as given in Section 11.1 and Section 11.2.
 
 11.1.  qlog to JSON Mapping
@@ -2057,20 +2055,21 @@ Table of Contents
 
 14.  Security and Privacy Considerations
 
-   Protocols such as TLS [RFC8446] and QUIC [RFC9000] encrypt much of
-   what they send, which limits what their wire image [RFC8546] reveals
-   to observers.  Logging can record information that the wire image
-   does not reveal, creating tension between observability, security and
-   privacy, especially if data can be correlated across data sources.
+   Protocols such as TLS [RFC9846] and QUIC [QUIC-TRANSPORT] encrypt
+   much of what they send, which limits what their wire image [RFC8546]
+   reveals to observers.  Logging can record information that the wire
+   image does not reveal, creating tension between observability,
+   security and privacy, especially if data can be correlated across
+   data sources.
 
-   qlog can record a broad and detailed range of data.  Operators and
-   implementers are responsible for deciding what to log, based on their
-   requirements and constraints.  Logged data can be compromised
-   (Section 5.1.2 of [RFC6973]), which risks the privacy of all
-   participants.  Participants who rely on protocol features, such as
-   encryption, to protect their data can be exposed through logging to
-   privacy risks that they are unaware of and cannot assess or respond
-   to.
+   The qlog format can record a broad and detailed range of data.
+   Operators and implementers are responsible for deciding what to log,
+   based on their requirements and constraints.  Logged data can be
+   compromised (Section 5.1.2 of [RFC6973]), which risks the privacy of
+   all participants.  Participants who rely on protocol features, such
+   as encryption, to protect their data can be exposed through logging
+   to privacy risks that they are unaware of and cannot assess or
+   respond to.
 
 14.1.  Data at Risk
 
@@ -2087,14 +2086,14 @@ Table of Contents
 
    *  IP addresses and transport protocol port numbers.
 
-   *  Session, Connection, or User identifiers e.g., QUIC Connection IDs
-      (Section 9.5 of [RFC9000]).
+   *  Session, Connection, or User identifiers e.g., QUIC connection IDs
+      (Section 9.5 of [QUIC-TRANSPORT]).
 
    *  System-level information e.g., CPU, process, or thread
       identifiers.
 
-   *  Stored State e.g., QUIC address validation and retry tokens, TLS
-      session tickets, and HTTP cookies.
+   *  Stored State e.g., QUIC address validation tokens, TLS session
+      tickets, and HTTP cookies.
 
    *  TLS decryption keys, passwords, and HTTP-level API access or
       authorization tokens.
@@ -2141,8 +2140,8 @@ Table of Contents
    Implementations that write qlog files might derive file names using
    properties of the network protocol.  This can help link an observed
    interaction with its corresponding qlog.  For example, a qlog for a
-   QUIC connection could use one of its Connection ID values in the
-   filename.
+   QUIC connection could use one of its connection ID values in the file
+   name.
 
    However, using property values this way carries risks because they
    might not have sufficient uniqueness to avoid naming collisions, and
@@ -2229,7 +2228,7 @@ Table of Contents
 
    Registered Parameter Identifier:  qlog
 
-   Reference:  This Document
+   Reference:  This document
 
    IANA Registry Reference:  <https://www.iana.org/assignments/qlog>
 
@@ -2294,14 +2293,14 @@ Table of Contents
 
    Reference:  [to a specification defining the event schema definition]
 
-   This document adds the following two entries to the "qlog event
+   This document registers the following two entries in the "qlog event
    schema URIs" registry:
 
    Event schema URI:  urn:ietf:params:qlog:events:loglevel
 
    Namespace:  loglevel
 
-   Event Types:  error,warning,info,debug,verbose
+   Event Types:  error, warning, info, debug, verbose
 
    Description:  Well-known logging levels for free-form text.
 
@@ -2311,7 +2310,7 @@ Table of Contents
 
    Namespace:  simulation
 
-   Event Types:  scenario,marker
+   Event Types:  scenario, marker
 
    Description:  Events for simulation testing.
 
@@ -2509,6 +2508,12 @@ Table of Contents
               2026, <https://datatracker.ietf.org/doc/html/draft-ietf-
               quic-qlog-quic-events-14>.
 
+   [QUIC-TRANSPORT]
+              Iyengar, J., Ed. and M. Thomson, Ed., "QUIC: A UDP-Based
+              Multiplexed and Secure Transport", RFC 9000,
+              DOI 10.17487/RFC9000, May 2021,
+              <https://www.rfc-editor.org/rfc/rfc9000>.
+
    [RFC1952]  Deutsch, P., "GZIP file format specification version 4.3",
               RFC 1952, DOI 10.17487/RFC1952, May 1996,
               <https://www.rfc-editor.org/rfc/rfc1952>.
@@ -2523,10 +2528,6 @@ Table of Contents
               Format", RFC 7932, DOI 10.17487/RFC7932, July 2016,
               <https://www.rfc-editor.org/rfc/rfc7932>.
 
-   [RFC8446]  Rescorla, E., "The Transport Layer Security (TLS) Protocol
-              Version 1.3", RFC 8446, DOI 10.17487/RFC8446, August 2018,
-              <https://www.rfc-editor.org/rfc/rfc8446>.
-
    [RFC8546]  Trammell, B. and M. Kuehlewind, "The Wire Image of a
               Network Protocol", RFC 8546, DOI 10.17487/RFC8546, April
               2019, <https://www.rfc-editor.org/rfc/rfc8546>.
@@ -2536,10 +2537,9 @@ Table of Contents
               DOI 10.17487/RFC8878, February 2021,
               <https://www.rfc-editor.org/rfc/rfc8878>.
 
-   [RFC9000]  Iyengar, J., Ed. and M. Thomson, Ed., "QUIC: A UDP-Based
-              Multiplexed and Secure Transport", RFC 9000,
-              DOI 10.17487/RFC9000, May 2021,
-              <https://www.rfc-editor.org/rfc/rfc9000>.
+   [RFC9846]  Rescorla, E., "The Transport Layer Security (TLS) Protocol
+              Version 1.3", RFC 9846, DOI 10.17487/RFC9846, July 2026,
+              <https://www.rfc-editor.org/rfc/rfc9846>.
 
 Acknowledgements
 
@@ -2549,8 +2549,8 @@ Acknowledgements
    Thanks to Jana Iyengar, Brian Trammell, Dmitri Tikhonov, Stephen
    Petrides, Jari Arkko, Marcus Ihlar, Victor Vasiliev, Mirja Kühlewind,
    Jeremy Lainé, Kazu Yamamoto, Christian Huitema, Hugo Landau, Will
-   Hawkins, Mathis Engelbart, Kazuho Oku, and Jonathan Lennox for their
-   feedback and suggestions.
+   Hawkins, Mathis Engelbart, Kazuho Oku, Nick Banks, Martin Thomson,
+   Dan Harkins, and Jonathan Lennox for their feedback and suggestions.
 
 Change Log
 

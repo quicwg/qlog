@@ -5,12 +5,12 @@
 QUIC                                                             R. Marx
 Internet-Draft                                                    Akamai
 Intended status: Standards Track                            L. Niccolini
-Expires: 17 June 2027                                               Meta
+Expires: 18 June 2027                                               Meta
                                                               M. Seemann
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                        14 December 2026
+                                                        15 December 2026
 
 
                      HTTP/3 qlog event definitions
@@ -46,7 +46,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 17 June 2027.
+   This Internet-Draft will expire on 18 June 2027.
 
 Copyright Notice
 
@@ -132,7 +132,7 @@ Table of Contents
    selected extensions: Extended CONNECT ([EXTENDED-CONNECT]),
    PRIORITY_UPDATE (Section 7 of [PRIORITIZATION]), ORIGIN ([ORIGIN]),
    and HTTP/3 Datagrams (Section 2.1 of [DGRAM-AND-CAPSULE]).  It also
-   defines a schema for the HTTP Capsule Protocol (Section 3 of
+   defines an event schema for the HTTP Capsule Protocol (Section 3 of
    [DGRAM-AND-CAPSULE]).
 
    This document defines two event namespaces: http3 (Section 2) and
@@ -185,19 +185,20 @@ Table of Contents
 
    The events described in this document can be used with or without
    logging the related QUIC events defined in [QLOG-QUIC].  When they
-   are logged together, the guidance in [QLOG-QUIC] on group IDs, file
-   names, and events without a known connection applies.
+   are logged together, the guidance on group IDs and file names
+   (Section 1.1 of [QLOG-QUIC]) and on events without a known connection
+   (Section 1.3 of [QLOG-QUIC]) applies.
 
    When they are logged without QUIC events, an implementation can
    assign a unique identifier to each HTTP/3 connection and use it as
    the value of the qlog group_id field; see Section 8.2 of [QLOG-MAIN].
-   The identifier can also be used as part of the qlog filename or file
+   The identifier can also be used as part of the qlog file name or file
    identifier, optionally suffixed by the vantage point type.  For
    example, 5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog could contain
    the server-side trace of the connection with identifier
-   5e1f0a8c3b2d4967.  A locally generated random value in the filename,
+   5e1f0a8c3b2d4967.  A locally generated random value in the file name,
    such as e5f30a7c91b2d648 in the example, avoids collisions between
-   connections that share an identifier.  See Section 14.3 of
+   connections that share an identifier; see Section 14.3 of
    [QLOG-MAIN].
 
 1.2.  Notational Conventions
@@ -209,8 +210,8 @@ Table of Contents
    capitals, as shown here.
 
    The event and data structure definitions in this document are
-   expressed in the Concise Data Definition Language [CDDL] and its
-   extensions described in Section 1.2 of [QLOG-MAIN].
+   expressed in the Concise Data Definition Language [CDDL] and the
+   custom types defined in Section 1.2 of [QLOG-MAIN].
 
    This document uses the following from [QLOG-MAIN]: the event
    namespace and event type concepts; the name, data, group_id, and
@@ -230,7 +231,7 @@ Table of Contents
 
    This document describes how the core HTTP/3 protocol and selected
    extensions can be expressed in qlog using a newly defined event
-   schema.  Per the requirements in Section 9 of [QLOG-MAIN], this
+   schema.  Per the requirements in Section 9.1 of [QLOG-MAIN], this
    document registers the http3 namespace.  The event schema URI is
    urn:ietf:params:qlog:events:http3.
 
@@ -252,11 +253,10 @@ Table of Contents
 
 3.  HTTP/3 Events
 
-   HTTP/3 events extend the $ProtocolEventData extension point defined
-   in Section 9.2 of [QLOG-MAIN].  Additionally, they allow for direct
-   extensibility by their use of per-event extension points via the $$
-   CDDL "group socket" syntax, as also described in Section 9.2 of
-   [QLOG-MAIN].
+   HTTP/3 events extend the $ProtocolEventData type socket defined in
+   Section 9.2 of [QLOG-MAIN].  Each event definition also includes a $$
+   group socket, so that other event schemas can add fields to it; see
+   Section 9.2 of [QLOG-MAIN].
 
    HTTP3EventData = HTTP3ParametersSet /
                     HTTP3ParametersRestored /
@@ -274,8 +274,9 @@ Table of Contents
 
    HTTP/3 events describe what happens at the HTTP/3 layer, and they
    don't always map one-to-one to QUIC events.  Data exchanged between
-   the HTTP/3 and QUIC layers is logged with the stream_data_moved and
-   datagram_data_moved events in [QLOG-QUIC].
+   the HTTP/3 and QUIC layers is logged with the stream_data_moved
+   (Section 5.14 of [QLOG-QUIC]) and datagram_data_moved (Section 5.15
+   of [QLOG-QUIC]) events.
 
    HTTP/3 frames are transmitted on QUIC streams, which allows them to
    span multiple QUIC packets.  Some implementations might send a single
@@ -287,13 +288,14 @@ Table of Contents
    appear before frame_parsed events because implementations need to
    read data from a stream in order to parse the frame header.
 
-   The concrete HTTP/3 event types are further defined below, their type
-   identifier is the heading name.
+   The concrete HTTP/3 event types are defined below; each identifier is
+   the heading name.
 
 3.1.  parameters_set
 
-   The parameters_set event logs HTTP/3 and QPACK settings, mostly those
-   carried in SETTINGS frames.  It has Base importance level.
+   The parameters_set event logs HTTP/3 and QPACK ([QPACK]) settings,
+   mostly those carried in SETTINGS frames.  It has Base importance
+   level.
 
    Each endpoint sends one SETTINGS frame, so each setting is set once
    and never changes; see Section 7.2.4 of [HTTP/3].  A trace therefore
@@ -334,9 +336,9 @@ Table of Contents
    The unknown_settings field can log settings that the implementation
    does not recognize, including reserved settings (Section 7.2.4.1 of
    [HTTP/3]).  Each entry's name is "unknown" or "reserved", and
-   identifier holds the setting identifier.  Settings defined by
-   extensions can instead be added through $$http3-parametersset-
-   extension.
+   identifier holds the setting identifier; see Section 9.4 of
+   [QLOG-MAIN].  Settings defined by extensions can instead be added
+   through $$http3-parametersset-extension.
 
 3.2.  parameters_restored
 
@@ -374,9 +376,9 @@ Table of Contents
    stream becomes known; see Sections 6.1 and 6.2 of [HTTP/3].  It has
    Base importance level.
 
-   Client bidirectional streams always have a stream_type value of
-   "request".  Server bidirectional streams have no defined use,
-   although extensions could change that.
+   Client-initiated bidirectional streams are always request streams.
+   Server-initiated bidirectional streams have no defined use, although
+   extensions could change that.
 
    Unidirectional streams in either direction begin with a variable-
    length integer type.  If the logger does not recognize the type,
@@ -384,9 +386,9 @@ Table of Contents
    [HTTP/3]), it can be "reserved".  In both cases, stream_type_value
    then holds the numerical value; see Section 9.4 of [QLOG-MAIN].
 
-   The generic $HTTP3StreamType is defined here as a CDDL "type socket"
-   extension point.  It can be extended to support additional HTTP/3
-   stream types.
+   The generic $HTTP3StreamType is defined as a CDDL "type socket"
+   extension point.  Event schemas add HTTP/3 stream types to it with
+   the /= operator; see Section 9.2 of [QLOG-MAIN].
 
    HTTP3StreamTypeSet = {
        ? initiator: Initiator
@@ -408,7 +410,7 @@ Table of Contents
 
                   Figure 4: HTTP3StreamTypeSet definition
 
-   For a push stream, the associated_push_id field holds the Push ID
+   For a push stream, the associated_push_id field holds the push ID
    that follows the stream type; see Section 6.2.2 of [HTTP/3].
 
 3.4.  priority_updated
@@ -445,7 +447,7 @@ Table of Contents
                  Figure 5: HTTP3PriorityUpdated definition
 
    For a request stream, the stream_id field holds the stream ID; for a
-   push stream, the push_id field holds the Push ID.
+   push stream, the push_id field holds the push ID.
 
 3.5.  frame_created
 
@@ -454,7 +456,7 @@ Table of Contents
 
    This event does not necessarily coincide with HTTP/3 data being
    passed to the QUIC layer.  For that, see the stream_data_moved event
-   in [QLOG-QUIC].
+   (Section 5.14 of [QLOG-QUIC]).
 
    HTTP3FrameCreated = {
        stream_id: uint64
@@ -472,7 +474,7 @@ Table of Contents
 
    This event does not necessarily coincide with HTTP/3 data being
    passed from the QUIC layer.  For that, see the stream_data_moved
-   event in [QLOG-QUIC].
+   event (Section 5.14 of [QLOG-QUIC]).
 
    HTTP3FrameParsed = {
        stream_id: uint64
@@ -496,7 +498,7 @@ Table of Contents
 
    This event does not necessarily coincide with the HTTP/3 Datagram
    being passed to the QUIC layer.  For that, see the
-   datagram_data_moved event in [QLOG-QUIC].
+   datagram_data_moved event (Section 5.15 of [QLOG-QUIC]).
 
    HTTP3DatagramCreated = {
        quarter_stream_id: uint64
@@ -520,7 +522,7 @@ Table of Contents
 
    This event does not necessarily coincide with the HTTP/3 Datagram
    being passed from the QUIC layer.  For that, see the
-   datagram_data_moved event in [QLOG-QUIC].
+   datagram_data_moved event (Section 5.15 of [QLOG-QUIC]).
 
    HTTP3DatagramParsed = {
        quarter_stream_id: uint64
@@ -755,7 +757,7 @@ Table of Contents
 4.2.8.  HTTP3ReservedFrame
 
    The frame_type_value field holds the numerical value of the frame
-   type.
+   type; see Section 9.4 of [QLOG-MAIN].
 
    HTTP3ReservedFrame = {
        frame_type: "reserved"
@@ -768,7 +770,7 @@ Table of Contents
 4.2.9.  HTTP3UnknownFrame
 
    The frame_type_value field holds the numerical value of the frame
-   type.
+   type; see Section 9.4 of [QLOG-MAIN].
 
    HTTP3UnknownFrame = {
        frame_type: "unknown"
@@ -801,7 +803,7 @@ Table of Contents
    Element ID; for a push stream, the push_id field holds the
    Prioritized Element ID.  An HTTP3Priority holds the Priority Field
    Value, which has the same representation as the Priority header field
-   value, for example "u=5, i".  See Section 7 of [PRIORITIZATION].
+   value, for example "u=5, i"; see Section 7 of [PRIORITIZATION].
 
 4.2.11.  HTTP3OriginFrame
 
@@ -850,7 +852,7 @@ Table of Contents
                 Figure 26: HTTP3ApplicationError definition
 
    HTTP3ApplicationError extends the $ApplicationError type socket
-   defined in [QLOG-QUIC].
+   defined in Section 8.15 of [QLOG-QUIC].
 
    $ApplicationError /= HTTP3ApplicationError
 
@@ -865,8 +867,8 @@ Table of Contents
 
    This document describes how the Capsule Protocol can be expressed in
    qlog using a newly defined event schema.  Per the requirements in
-   Section 9 of [QLOG-MAIN], this document registers the http namespace.
-   The event schema URI is urn:ietf:params:qlog:events:http.
+   Section 9.1 of [QLOG-MAIN], this document registers the http
+   namespace.  The event schema URI is urn:ietf:params:qlog:events:http.
 
 5.1.  Draft Event Schema Identification
 
@@ -886,11 +888,10 @@ Table of Contents
 
 6.  HTTP Events
 
-   HTTP events extend the $ProtocolEventData extension point defined in
-   Section 9.2 of [QLOG-MAIN].  Additionally, they allow for direct
-   extensibility by their use of per-event extension points via the $$
-   CDDL "group socket" syntax, as also described in Section 9.2 of
-   [QLOG-MAIN].
+   HTTP events extend the $ProtocolEventData type socket defined in
+   Section 9.2 of [QLOG-MAIN].  Each event definition also includes a $$
+   group socket, so that other event schemas can add fields to it; see
+   Section 9.2 of [QLOG-MAIN].
 
    HTTPEventData = HTTPCapsuleCreated /
                    HTTPCapsuleParsed
@@ -899,16 +900,16 @@ Table of Contents
 
     Figure 28: HTTPEventData definition and ProtocolEventData extension
 
-   The concrete HTTP event types are further defined below, their type
-   identifier is the heading name.
+   The concrete HTTP event types are defined below; each identifier is
+   the heading name.
 
 6.1.  capsule_created
 
-   The capsule_created event is emitted when a Capsule is created (see
-   Section 3 of [DGRAM-AND-CAPSULE]).  It has Core importance level.
+   The capsule_created event is emitted when a Capsule (Section 3 of
+   [DGRAM-AND-CAPSULE]) is created.  It has Core importance level.
 
    This event does not necessarily coincide with data being passed to
-   the transport layer.  In HTTP/3, capsules are sent inside DATA
+   the transport layer.  In HTTP/3, Capsules are sent inside DATA
    frames, so the frame_created event can be logged separately.
 
    HTTPCapsuleCreated = {
@@ -923,11 +924,11 @@ Table of Contents
 
 6.2.  capsule_parsed
 
-   The capsule_parsed event is emitted when a Capsule is parsed (see
-   Section 3 of [DGRAM-AND-CAPSULE]).  It has Core importance level.
+   The capsule_parsed event is emitted when a Capsule (Section 3 of
+   [DGRAM-AND-CAPSULE]) is parsed.  It has Core importance level.
 
    This event does not necessarily coincide with data being passed from
-   the transport layer.  In HTTP/3, capsules are received inside DATA
+   the transport layer.  In HTTP/3, Capsules are received inside DATA
    frames, so the frame_parsed event can be logged separately.
 
    HTTPCapsuleParsed = {
@@ -947,15 +948,15 @@ Table of Contents
 7.1.  HTTPCapsule
 
    The generic $HTTPCapsule is defined as a CDDL "type socket" extension
-   point.  Event schemas add capsule types to it with the /= operator;
+   point.  Event schemas add Capsule Types to it with the /= operator;
    see Section 9.2 of [QLOG-MAIN].
 
-   On the wire, the Capsule Length field of a capsule counts only the
+   On the wire, the Capsule Length field of a Capsule counts only the
    Capsule Value (Section 3.2 of [DGRAM-AND-CAPSULE]).  This value is
    logged in the raw.payload_length field, and raw.length holds the size
-   of the whole capsule.
+   of the whole Capsule.
 
-   The capsule types defined in this document are as follows:
+   The Capsule Types defined in this document are as follows:
 
    HTTPBaseCapsules = HTTPCapsuleDatagram /
                       HTTPCapsuleUnknown
@@ -976,7 +977,7 @@ Table of Contents
 7.1.2.  HTTPCapsuleUnknown
 
    The capsule_type_value field holds the numerical value of the capsule
-   type.
+   type; see Section 9.4 of [QLOG-MAIN].
 
    HTTPCapsuleUnknown = {
        capsule_type: "unknown"
@@ -1008,7 +1009,7 @@ Table of Contents
    Description:  Event definitions related to the HTTP/3 application
       protocol.
 
-   Reference:  This document
+   Reference:  Section 2
 
    Event schema URI:  urn:ietf:params:qlog:events:http
 
@@ -1018,7 +1019,7 @@ Table of Contents
 
    Description:  Event definitions for the Capsule Protocol.
 
-   Reference:  This document
+   Reference:  Section 5
 
 10.  Normative References
 
@@ -1069,6 +1070,11 @@ Table of Contents
               Draft, draft-ietf-quic-qlog-quic-events-14, 2 November
               2026, <https://datatracker.ietf.org/doc/html/draft-ietf-
               quic-qlog-quic-events-14>.
+
+   [QPACK]    Krasic, C., Bishop, M., and A. Frindell, Ed., "QPACK:
+              Field Compression for HTTP/3", RFC 9204,
+              DOI 10.17487/RFC9204, June 2022,
+              <https://www.rfc-editor.org/rfc/rfc9204>.
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,

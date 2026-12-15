@@ -5,12 +5,12 @@
 QUIC                                                             R. Marx
 Internet-Draft                                                    Akamai
 Intended status: Standards Track                            L. Niccolini
-Expires: 17 June 2027                                               Meta
+Expires: 18 June 2027                                               Meta
                                                               M. Seemann
                                                                         
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                        14 December 2026
+                                                        15 December 2026
 
 
                     QUIC event definitions for qlog
@@ -18,9 +18,8 @@ Expires: 17 June 2027                                               Meta
 
 Abstract
 
-   This document describes a qlog event schema containing concrete qlog
-   event definitions and their metadata for the core QUIC protocol and
-   selected extensions.
+   This document defines a qlog event schema containing concrete events
+   for the core QUIC protocol and selected extensions.
 
 Note to Readers
 
@@ -46,7 +45,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 17 June 2027.
+   This Internet-Draft will expire on 18 June 2027.
 
 Copyright Notice
 
@@ -69,7 +68,7 @@ Table of Contents
      1.2.  Raw Packet and Frame Information
      1.3.  Events without a Known Connection
      1.4.  Notational Conventions
-   2.  Event Schema Definition
+   2.  QUIC Event Schema Definition
      2.1.  Draft Event Schema Identification
    3.  QUIC Event Overview
    4.  Connectivity Events
@@ -185,13 +184,13 @@ Table of Contents
 
    This document defines a qlog event schema (Section 9 of [QLOG-MAIN])
    containing concrete events for the core QUIC protocol (see
-   [QUIC-TRANSPORT], [QUIC-RECOVERY], and [QUIC-TLS]) and some of its
+   [QUIC-TRANSPORT], [QUIC-RECOVERY], and [QUIC-TLS]) and selected
    extensions (see [QUIC-DATAGRAM], [GREASEBIT], [QUIC-VN], and
    [RESET-STREAM-AT]).
 
-   The event namespace with identifier quic is defined; see Section 2.
-   In this namespace multiple events derive from the qlog abstract Event
-   class (Section 8 of [QLOG-MAIN]), each extending the data field and
+   This document defines the quic event namespace (Section 2).  In this
+   namespace multiple events derive from the qlog abstract Event class
+   (Section 8 of [QLOG-MAIN]), each extending the data field and
    defining their name field values and semantics.  The data types that
    the events use are defined in Section 8.
 
@@ -204,16 +203,16 @@ Table of Contents
    endpoints use, which can change.  It can also link packets such as
    Retry and Version Negotiation to the connection.  Because the client
    chooses the ODCID, two connections can share one.  A server that logs
-   several connections to one file can add a locally generated random
-   value to the group_id; see Section 14.3 of [QLOG-MAIN].
+   several connections in one trace can add a locally generated random
+   value to the group_id; see Section 8.2 of [QLOG-MAIN].
 
-   The ODCID can also be used as part of the qlog filename or file
+   The ODCID can also be used as part of the qlog file name or file
    identifier, optionally suffixed by the vantage point type.  For
    example, 5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog could contain
    the server-side trace of the connection with ODCID 5e1f0a8c3b2d4967.
-   A locally generated random value in the filename, such as
+   A locally generated random value in the file name, such as
    e5f30a7c91b2d648 in the example, avoids collisions between
-   connections that share an ODCID.  See Section 14.3 of [QLOG-MAIN].
+   connections that share an ODCID; see Section 14.3 of [QLOG-MAIN].
 
 1.2.  Raw Packet and Frame Information
 
@@ -270,8 +269,8 @@ Table of Contents
    capitals, as shown here.
 
    The event and data structure definitions in this document are
-   expressed in the Concise Data Definition Language [CDDL] and its
-   extensions described in Section 1.2 of [QLOG-MAIN].
+   expressed in the Concise Data Definition Language [CDDL] and the
+   custom types defined in Section 1.2 of [QLOG-MAIN].
 
    This document uses the following from [QLOG-MAIN]: the event
    namespace and event type concepts; the name, data, group_id, and
@@ -302,11 +301,11 @@ Table of Contents
    document are intentionally agnostic to serialization formats.  The
    choice of format is an implementation decision.
 
-2.  Event Schema Definition
+2.  QUIC Event Schema Definition
 
    This document describes how the core QUIC protocol and selected
    extensions can be expressed in qlog using a newly defined event
-   schema.  Per the requirements in Section 9 of [QLOG-MAIN], this
+   schema.  Per the requirements in Section 9.1 of [QLOG-MAIN], this
    document registers the quic namespace.  The event schema URI is
    urn:ietf:params:qlog:events:quic.
 
@@ -329,7 +328,7 @@ Table of Contents
 3.  QUIC Event Overview
 
    Table 1 summarizes the name value of each event type that is defined
-   in this specification.
+   in this document.
 
    +======================================+============+==============+
    | Name value                           | Importance | Definition   |
@@ -415,11 +414,10 @@ Table of Contents
 
                            Table 1: QUIC Events
 
-   QUIC events extend the $ProtocolEventData extension point defined in
-   Section 9.2 of [QLOG-MAIN].  Additionally, they allow for direct
-   extensibility by their use of per-event extension points via the $$
-   CDDL "group socket" syntax, as also described in Section 9.2 of
-   [QLOG-MAIN].
+   QUIC events extend the $ProtocolEventData type socket defined in
+   Section 9.2 of [QLOG-MAIN].  Each event definition also includes a $$
+   group socket, so that other event schemas can add fields to it; see
+   Section 9.2 of [QLOG-MAIN].
 
    QuicEventData = QUICServerListening /
                    QUICConnectionStarted /
@@ -464,10 +462,9 @@ Table of Contents
 
      Figure 1: QuicEventData definition and ProtocolEventData extension
 
-   The concrete QUIC event types are further defined below, their type
-   identifier is the heading name.  The subdivisions in sections on
-   Connectivity, Transport, Security, and Recovery are purely for
-   readability.
+   The concrete QUIC event types are defined below; each identifier is
+   the heading name.  The subdivisions in sections on Connectivity,
+   Transport, Security, and Recovery are purely for readability.
 
 4.  Connectivity Events
 
@@ -506,9 +503,9 @@ Table of Contents
 
                  Figure 3: QUICConnectionStarted definition
 
-   All fields of TupleEndpointInfo (Section 8.5) are optional, so a
-   stack that cannot log IP addresses or ports (Section 8.4) can log
-   local and remote with only the fields it knows, such as
+   All fields of TupleEndpointInfo (Section 8.5) are optional, so an
+   implementation that cannot log IP addresses or ports (Section 8.4)
+   can log local and remote with only the fields it knows, such as
    connection_ids.
 
 4.3.  connection_closed
@@ -611,10 +608,6 @@ Table of Contents
    draining states.  This document defines the states most likely to be
    useful for debugging QUIC connections; the list is not exhaustive.
 
-   QUIC implementations SHOULD log the BaseConnectionStates, and can add
-   the GranularConnectionStates when more in-depth debugging is
-   required.  A tool can show both kinds in the same way.
-
    QUICConnectionStateUpdated = {
        ? old: $ConnectionState
        new: $ConnectionState
@@ -623,50 +616,54 @@ Table of Contents
    }
 
    BaseConnectionStates =
-       ; Initial packet sent/received
        "attempted" /
-
-       ; Handshake packet sent/received
        "handshake_started" /
-
-       ; Both sent a TLS Finished message
-       ; and verified the peer's TLS Finished message
-       ; 1-RTT packets can be sent
-       ; RFC 9001 Section 4.1.1
        "handshake_complete" /
-
-       ; CONNECTION_CLOSE sent/received,
-       ; stateless reset received or idle timeout
        "closed"
 
    GranularConnectionStates =
-       ; RFC 9000 Section 8.1
-       ; client sent Handshake packet OR
-       ; client used connection ID chosen by the server OR
-       ; client used valid address validation token
        "peer_validated" /
-
-       ; 1-RTT data can be sent by the server,
-       ; but handshake is not done yet
-       ; (server has sent TLS Finished; sometimes called 0.5 RTT data)
        "early_write" /
-
-       ; HANDSHAKE_DONE sent/received.
-       ; RFC 9001 Section 4.1.2
        "handshake_confirmed" /
-
-       ; CONNECTION_CLOSE sent
        "closing" /
-
-       ; CONNECTION_CLOSE or Stateless Reset received
        "draining" /
-
-       ; draining or closing period done, connection state discarded
        "closed"
 
    $ConnectionState /= BaseConnectionStates / GranularConnectionStates
 
               Figure 6: QUICConnectionStateUpdated definition
+
+   QUIC implementations SHOULD log the BaseConnectionStates, and can add
+   the GranularConnectionStates when more in-depth debugging is
+   required.  A tool can show both kinds in the same way.
+
+   The BaseConnectionStates values are:
+
+   *  "attempted": an Initial packet was sent or received.
+
+   *  "handshake_started": a Handshake packet was sent or received.
+
+   *  "handshake_complete": Section 4.1.1 of [QUIC-TLS]
+
+   *  "closed": a CONNECTION_CLOSE frame was sent or received, a
+      Stateless Reset was received, or the idle timeout expired.
+
+   The GranularConnectionStates values are:
+
+   *  "peer_validated": Section 8.1 of [QUIC-TRANSPORT]
+
+   *  "early_write": the server can send 1-RTT data because it has sent
+      its TLS Finished message, but the handshake is not complete.  This
+      data is sometimes called 0.5-RTT data.
+
+   *  "handshake_confirmed": Section 4.1.2 of [QUIC-TLS]
+
+   *  "closing": Section 10.2.1 of [QUIC-TRANSPORT]
+
+   *  "draining": Section 10.2.2 of [QUIC-TRANSPORT]
+
+   *  "closed": the closing or draining state ended, and the endpoint
+      discarded the connection state.
 
    The connection_state_updated event overlaps with the
    connection_closed and connection_started events, and with the frames
@@ -830,31 +827,6 @@ Table of Contents
 
    The initiator field is required.
 
-   Each setting starts the connection with its default value, or with no
-   value if it has no default.  A parameters_set event that includes a
-   setting replaces its previous value; settings that the event omits
-   keep their values.
-
-   The grease_quic_bit and reset_stream_at settings are true if the
-   transport parameter is present, and default to false.
-
-   The version_information setting holds the Chosen Version and
-   Available Versions from the version_information transport parameter;
-   see Section 3 of [QUIC-VN].
-
-   Implementations are not required to recognize, process, or support
-   every parameter that they receive.  For example, QUIC implementations
-   ignore transport parameters that they do not support; see
-   Section 7.4.2 of [QUIC-TRANSPORT].  The unknown_parameters field can
-   log the raw values of such parameters, for example reserved (GREASE)
-   parameters, private extensions, or experiments.
-
-   For 0-RTT, a client uses remembered server transport parameters until
-   the handshake completes, and then the values from the handshake; see
-   Section 7.4.1 of [QUIC-TRANSPORT].  The parameters_restored event
-   (Section 5.3) logs the remembered values, and parameters_set logs the
-   values from the handshake.
-
    QUICParametersSet = {
        initiator: Initiator
 
@@ -911,6 +883,31 @@ Table of Contents
    }
 
                   Figure 10: QUICParametersSet definition
+
+   Each setting starts the connection with its default value, or with no
+   value if it has no default.  A parameters_set event that includes a
+   setting replaces its previous value; settings that the event omits
+   keep their values.
+
+   The grease_quic_bit and reset_stream_at settings are true if the
+   transport parameter is present.  They default to false.
+
+   The version_information setting holds the Chosen Version and
+   Available Versions from the version_information transport parameter;
+   see Section 3 of [QUIC-VN].
+
+   Implementations are not required to recognize, process, or support
+   every parameter that they receive.  For example, QUIC implementations
+   ignore transport parameters that they do not support; see
+   Section 7.4.2 of [QUIC-TRANSPORT].  The unknown_parameters field can
+   log the raw values of such parameters, for example reserved (GREASE)
+   parameters, private extensions, or experiments.
+
+   For 0-RTT, a client uses remembered server transport parameters until
+   the handshake completes, and then the values from the handshake; see
+   Section 7.4.1 of [QUIC-TRANSPORT].  The parameters_restored event
+   (Section 5.3) logs the remembered values, and parameters_set logs the
+   values from the handshake.
 
 5.3.  parameters_restored
 
@@ -1018,10 +1015,7 @@ Table of Contents
        ? datagram_payload_checksum: uint32
        ? tuple: TupleID
 
-       ? trigger:
-           ; if packet was buffered because it couldn't be
-           ; decrypted before
-           "keys_available"
+       ? trigger: "keys_available"
 
        * $$quic-packetreceived-extension
    }
@@ -1035,6 +1029,10 @@ Table of Contents
    a Stateless Reset (Section 10.3 of [QUIC-TRANSPORT]), and the
    supported_versions field holds the Supported Version fields from a
    Version Negotiation packet (Section 17.2.1 of [QUIC-TRANSPORT]).
+
+   The trigger field is "keys_available" when the packet was buffered
+   because it could not be decrypted, and the keys are now available;
+   see Section 5.7.
 
    The datagram_payload_checksum field is described in Section 9.
 
@@ -1075,7 +1073,7 @@ Table of Contents
    *  "internal_error": not initialized, out of memory
 
    *  "rejected": limits reached, DDoS protection, unwilling to track
-      more paths
+      more tuples
 
    *  "unsupported": unknown or unsupported version
 
@@ -1111,11 +1109,7 @@ Table of Contents
        ? datagram_payload_checksum: uint32
        ? tuple: TupleID
        ? trigger:
-           ; indicates the parser cannot keep up, temporarily buffers
-           ; packet for later processing
            "backpressure" /
-           ; if packet cannot be decrypted because the proper keys were
-           ; not yet available
            "keys_unavailable"
 
        * $$quic-packetbuffered-extension
@@ -1125,6 +1119,11 @@ Table of Contents
 
    The header field can contain only packet_type, because the other
    header fields might not be available yet.
+
+   The trigger field is "keys_unavailable" when the packet cannot be
+   decrypted because the keys are not yet available, and "backpressure"
+   when the parser cannot keep up and buffers the packet for later
+   processing.
 
    The datagram_payload_checksum field is described in Section 9.
 
@@ -1266,9 +1265,7 @@ Table of Contents
        stream_side: "sending" /
                     "receiving"
        ? trigger:
-           ; stream state change was initiated by a local action
            "local" /
-           ; stream state change was initiated by a remote action
            "remote"
 
        * $$quic-streamstateupdated-extension
@@ -1313,14 +1310,15 @@ Table of Contents
       "receive", "size_known", "data_read", and "reset_read".
 
    *  The states "data_received" and "reset_received" occur on both
-      sides.
+      sides (Sections 3.1 and 3.2 of [QUIC-TRANSPORT]).
 
    The "destroyed" state is defined by qlog: the implementation has
    freed the stream's state.
 
    The trigger field can show which endpoint initiated a state change,
    for example when a stream is closed because of a RESET_STREAM or
-   STOP_SENDING frame.
+   STOP_SENDING frame.  It is "local" for a change initiated by a local
+   action and "remote" for one initiated by a remote action.
 
 5.13.  Frame-Related Events
 
@@ -1497,16 +1495,17 @@ Table of Contents
 
 5.16.  datagram_dropped
 
-   The datagram_dropped event indicates that QUIC DATAGRAM data (see
-   [RFC9221]) was discarded locally, before sending or after reception.
-   It has Base importance level.
+   The datagram_dropped event indicates that QUIC datagram data (see
+   [QUIC-DATAGRAM]) was discarded locally, before sending or after
+   reception.  It has Base importance level.
 
    The direction field identifies the sending or receiving side, and
    trigger indicates the reason for discarding the data.  The raw.length
-   field MUST count discarded payload bytes, excluding packet and frame
-   headers.
+   field gives the number of bytes discarded.  Because this event covers
+   datagram data only, there are no packet or frame headers, and
+   raw.length MUST reflect that.
 
-   Received DATAGRAM data can be discarded while its packet is still
+   Received datagram data can be discarded while its packet is still
    acknowledged.  For drops of entire QUIC packets, use packet_dropped
    (Section 5.6).
 
@@ -1515,9 +1514,7 @@ Table of Contents
                     "receiving"
        ? raw: RawInfo
        ? trigger:
-           ; insufficient space in a send or receive buffer
            "buffer_full" /
-           ; datagram data exceeds the maximum payload size
            "too_large" /
            text
 
@@ -1525,6 +1522,10 @@ Table of Contents
    }
 
                  Figure 25: QUICDatagramDropped definition
+
+   The trigger field is "buffer_full" when a send or receive buffer has
+   insufficient space, and "too_large" when the datagram data exceeds
+   the maximum payload size.  Other reasons can be logged as free text.
 
 5.17.  connection_data_blocked_updated
 
@@ -1607,28 +1608,9 @@ Table of Contents
    PATH_CHALLENGE frames logs this event.  The tuple field identifies
    the tuple being validated.
 
-   Packet events show the start and success of a validation, but not the
-   endpoint's decision to stop it, which "failed" and "abandoned"
-   record.
-
-   The TupleValidationState values are:
-
-   *  "started": the endpoint sent the first PATH_CHALLENGE frame of the
-      validation (Section 8.2.1 of [QUIC-TRANSPORT]).
-
-   *  "succeeded": the endpoint received, on any tuple, a PATH_RESPONSE
-      frame that echoes the data of a PATH_CHALLENGE frame it sent on
-      this tuple (Section 8.2.3 of [QUIC-TRANSPORT]).  An acknowledgment
-      of a packet that contained a PATH_CHALLENGE frame does not
-      validate the tuple.
-
-   *  "failed": the endpoint gave up the validation and considers the
-      tuple unusable, for example when its path_validation timer
-      (Section 5.22) expired (Section 8.2.4 of [QUIC-TRANSPORT]).
-
-   *  "abandoned": the endpoint stopped the validation for another
-      reason, for example because the connection migrated to a different
-      tuple (Section 8.2.4 of [QUIC-TRANSPORT]).
+   Packet-level events show the start and success of a validation, but
+   not the endpoint's decision to stop it, which "failed" and
+   "abandoned" record.
 
    QUICTupleValidationUpdated = {
        ? old: TupleValidationState
@@ -1647,35 +1629,38 @@ Table of Contents
 
               Figure 29: QUICTupleValidationUpdated definition
 
+   The TupleValidationState values are:
+
+   *  "started": the endpoint sent the first PATH_CHALLENGE frame of the
+      validation (Section 8.2.1 of [QUIC-TRANSPORT]).
+
+   *  "succeeded": the endpoint received, on any tuple, a PATH_RESPONSE
+      frame that echoes the data of a PATH_CHALLENGE frame it sent on
+      this tuple (Section 8.2.3 of [QUIC-TRANSPORT]).  An acknowledgment
+      of a packet that contained a PATH_CHALLENGE frame does not
+      validate the tuple.
+
+   *  "failed": the endpoint gave up the validation and considers the
+      tuple unusable, for example when its "path_validation" timer
+      (Section 5.22) expired (Section 8.2.4 of [QUIC-TRANSPORT]).
+
+   *  "abandoned": the endpoint stopped the validation for another
+      reason, for example because the connection migrated to a different
+      tuple (Section 8.2.4 of [QUIC-TRANSPORT]).
+
 5.21.  migration_state_updated
 
    The migration_state_updated event logs the progress of a connection
    migration; see Section 9 of [QUIC-TRANSPORT].  It has Extra
    importance level.
 
-   Most details of a migration can be inferred from packet events,
+   Most details of a migration can be inferred from packet-level events,
    together with tuple_assigned events.  However, it can be useful to
    log the progress of the migration, and any decisions made, in a
    single event.  Both the endpoint that migrates and its peer can log
    this event.  Path validation of the new tuple is logged with
    tuple_validation_updated events (Section 5.20).  The tuple field
    identifies the tuple that the connection migrates to.
-
-   The MigrationState values are:
-
-   *  "migration_started": the endpoint sent a non-probing packet on the
-      new tuple (Section 9.2 of [QUIC-TRANSPORT]), or received one from
-      a new peer address (Section 9.3 of [QUIC-TRANSPORT]).  After a NAT
-      rebinding, only the server logs this value.
-
-   *  "migration_abandoned": the endpoint stopped the migration and
-      returned to the previous tuple, for example because validation of
-      the new tuple failed (Section 9.3.2 of [QUIC-TRANSPORT]).
-
-   *  "migration_complete": validation of the new tuple succeeded, or
-      the endpoint skipped it (Section 9.3 of [QUIC-TRANSPORT]), and the
-      endpoint no longer sends non-probing packets on the previous
-      tuple.
 
    QUICMigrationStateUpdated = {
        ? old: MigrationState
@@ -1693,10 +1678,53 @@ Table of Contents
 
               Figure 30: QUICMigrationStateUpdated definition
 
+   The MigrationState values are:
+
+   *  "migration_started": the endpoint sent a non-probing packet on the
+      new tuple (Section 9.2 of [QUIC-TRANSPORT]), or received one from
+      a new peer address (Section 9.3 of [QUIC-TRANSPORT]).  After a NAT
+      rebinding, only the server logs this value.
+
+   *  "migration_abandoned": the endpoint stopped the migration and
+      returned to the previous tuple, for example because validation of
+      the new tuple failed (Section 9.3.2 of [QUIC-TRANSPORT]).
+
+   *  "migration_complete": validation of the new tuple succeeded, or
+      the endpoint skipped it (Section 9.3 of [QUIC-TRANSPORT]), and the
+      endpoint no longer sends non-probing packets on the previous
+      tuple.
+
 5.22.  timer_updated
 
    The timer_updated event is emitted when a timer changes state.  It
    has Extra importance level.
+
+   QUIC uses a variety of timers, and how they are used can depend on
+   the implementation.  Implementers can add fields to this event
+   through $$quic-timerupdated-extension, or add timer types through
+   $TimerType.
+
+   $TimerType /= "ack" /
+                 "pto" /
+                 "loss_timeout" /
+                 "path_validation" /
+                 "handshake_timeout" /
+                 "idle_timeout"
+
+   QUICTimerUpdated = {
+       ? timer_type: $TimerType
+       ? timer_id: uint64
+       ? packet_number_space: $PacketNumberSpace
+       event_type: "set" /
+                   "expired" /
+                   "cancelled"
+
+       ? delta: float32
+
+       * $$quic-timerupdated-extension
+   }
+
+                   Figure 31: QUICTimerUpdated definition
 
    The event_type field takes one of three values:
 
@@ -1728,39 +1756,12 @@ Table of Contents
    *  "handshake_timeout": an implementation-specific limit on the
       duration of the handshake
 
-   QUIC uses a variety of timers, and how they are used can depend on
-   the implementation.  Implementers can add fields to this event
-   through $$quic-timerupdated-extension, or add timer types through
-   $TimerType.
-
-   $TimerType /= "ack" /
-                 "pto" /
-                 "loss_timeout" /
-                 "path_validation" /
-                 "handshake_timeout" /
-                 "idle_timeout"
-
-   QUICTimerUpdated = {
-       ? timer_type: $TimerType
-       ? timer_id: uint64
-       ? packet_number_space: $PacketNumberSpace
-       event_type: "set" /
-                   "expired" /
-                   "cancelled"
-
-       ? delta: float32
-
-       * $$quic-timerupdated-extension
-   }
-
-                   Figure 31: QUICTimerUpdated definition
-
    The timer_id field distinguishes timers of the same type.  For a
    recovery timer, the packet_number_space field gives the packet number
    space that the timer applies to.
 
-   If event_type is "set", the delta field holds the time in
-   milliseconds from this event's timestamp until the timer expires.
+   If event_type is "set", the delta field holds the time from this
+   event's timestamp until the timer expires.
 
 6.  Security Events
 
@@ -1794,7 +1795,7 @@ Table of Contents
 
    The key_phase field holds the full key phase of 1-RTT keys, which
    identifies the generation of keys; it corresponds to @M and @N in
-   Figure 9 of Section 6 of [QUIC-TLS].  The Key Phase bit in the packet
+   Figure 9 in Section 6 of [QUIC-TLS].  The Key Phase bit in the packet
    header is the least significant bit of this value.
 
 6.2.  key_discarded
@@ -1885,9 +1886,9 @@ Table of Contents
    The congestion_controller field contains the name of the congestion
    control algorithm, for example "newreno" for the algorithm in
    Section 7 of [QUIC-RECOVERY].  This document does not define values
-   for this field.  Stacks can implement the same algorithm differently,
-   so the same name in traces from two stacks does not mean that they
-   behave the same.
+   for this field.  Implementations can realize the same algorithm
+   differently, so the same name in traces from two implementations does
+   not mean that they behave the same.
 
    The congestion control fields of this event apply to any congestion
    controller that has a parameter with the same meaning.  For example,
@@ -1966,8 +1967,8 @@ Table of Contents
 
    This document does not define values for the event's fields.
    Congestion control algorithms have different states and different
-   causes for moving between them, and stacks can implement the same
-   algorithm differently.  For example, the NewReno controller in
+   causes for moving between them, and implementations can realize the
+   same algorithm differently.  For example, the NewReno controller in
    Section 7.3 of [QUIC-RECOVERY] has three states: slow start,
    recovery, and congestion avoidance.
 
@@ -2085,23 +2086,23 @@ Table of Contents
    }
 
    ECNState =
-       ; ECN testing in progress
        "testing" /
-       ; ECN state unknown, waiting for acknowledgements
-       ; for testing packets
        "unknown" /
-       ; ECN testing failed
        "failed" /
-       ; testing was successful
        "capable"
 
                  Figure 39: QUICECNStateUpdated definition
+
+   The ECNState values are the ECN states defined in Appendix A.4 of
+   [QUIC-TRANSPORT].
 
    The trigger field can be used to log why the state changed, for
    example which ECN validation check in Section 13.4.2 of
    [QUIC-TRANSPORT] failed.
 
 8.  QUIC Data Type Definitions
+
+   The following data type definitions can be used in QUIC events.
 
 8.1.  QuicVersion
 
@@ -2167,8 +2168,8 @@ Table of Contents
 
                     Figure 44: IPAddressPort definition
 
-   Some QUIC stacks do not handle sockets directly, so they cannot log
-   IP addresses or ports.
+   Some QUIC implementations do not handle sockets directly, so they
+   cannot log IP addresses or ports.
 
    The ip field holds the IP address as text, such as "192.0.2.1" for
    IPv4 or "2001:db8::1" for IPv6, or as raw bytes in a hexstring.  Raw
@@ -2335,9 +2336,6 @@ Table of Contents
 
    A StatelessResetToken holds a 16-byte stateless reset token; see
    Section 10.3 of [QUIC-TRANSPORT].
-
-   The stateless reset token is defined in Section 10.3 of
-   [QUIC-TRANSPORT].
 
 8.11.  KeyType
 
@@ -2707,10 +2705,11 @@ Table of Contents
    is also logged as "unknown", not "padding".
 
    The reason phrase in a CONNECTION_CLOSE frame is a byte sequence,
-   which RFC 9000 recommends be UTF-8; see Section 19.19 of
-   [QUIC-TRANSPORT].  The reason field holds the reason phrase as text,
-   and reason_bytes holds the raw bytes, for example when the value is
-   not UTF-8 or when an endpoint does not want to decode it.
+   which Section 19.19 of [QUIC-TRANSPORT] recommends be UTF-8.  The
+   reason field holds the reason phrase decoded as UTF-8.  A reason
+   phrase that is not valid UTF-8 cannot be held in this field without
+   loss.  Implementations SHOULD log such a reason phrase in the
+   reason_bytes field, which holds the bytes as received.
    Implementations SHOULD log at least one form and MAY log both.
 
    ErrorSpace = "transport" /
@@ -2746,7 +2745,7 @@ Table of Contents
 8.13.22.  UnknownFrame
 
    The frame_type_value field holds the numerical value of the frame
-   type.
+   type; see Section 9.4 of [QLOG-MAIN].
 
    UnknownFrame = {
        frame_type: "unknown"
@@ -2758,7 +2757,7 @@ Table of Contents
 
 8.13.23.  DatagramFrame
 
-   The QUIC DATAGRAM frame is defined in Section 4 of [QUIC-DATAGRAM].
+   The DATAGRAM frame is defined in Section 4 of [QUIC-DATAGRAM].
 
    The raw.payload_length field holds the length of the datagram data.
    If the DATAGRAM frame has a Length field, raw.payload_length MUST be
@@ -2774,9 +2773,9 @@ Table of Contents
 
 8.14.  TransportError
 
-   The generic $TransportError is defined here as a CDDL "type socket"
-   extension point.  It can be extended to support additional transport
-   errors.
+   The generic $TransportError is defined as a CDDL "type socket"
+   extension point.  Event schemas add transport errors to it with the
+   /= operator; see Section 9.2 of [QLOG-MAIN].
 
    $TransportError /= "no_error" /
                       "internal_error" /
@@ -2821,15 +2820,14 @@ Table of Contents
 
 8.16.  CryptoError
 
-   RFC 9001 converts a TLS alert into a QUIC error code by adding the
-   alert's AlertDescription value to 0x0100; see Section 4.8 of
-   [QUIC-TLS].
+   A TLS alert is converted into a QUIC error code by adding the alert's
+   AlertDescription value to 0x0100; see Section 4.8 of [QUIC-TLS].
 
    A fixed list of strings does not fit this range well, so a
-   CryptoError value is crypto_error_ followed by the resulting QUIC
-   error code in lowercase hexadecimal, from crypto_error_0x100 to
-   crypto_error_0x1ff.  For example, a handshake_failure alert, which is
-   0x0128 in QUIC, is logged as crypto_error_0x128.
+   CryptoError value is "crypto_error_" followed by the resulting QUIC
+   error code in lowercase hexadecimal, from "crypto_error_0x100" to
+   "crypto_error_0x1ff".  For example, a handshake_failure alert, which
+   is 0x0128 in QUIC, is logged as "crypto_error_0x128".
 
    ; all strings from "crypto_error_0x100" to "crypto_error_0x1ff"
    CryptoError = text .regexp "crypto_error_0x1[0-9a-f][0-9a-f]"
@@ -2844,10 +2842,12 @@ Table of Contents
    packets shared a datagram.
 
    To let tools match packet-level events to UDP datagram events, the
-   optional datagram_payload_checksum field carries a 32-bit CRC32c of
-   the UDP payload, calculated as described in Section 11.3 of
-   [RFC9868].  The UDP datagram events carry one checksum per datagram,
-   in their datagram_payload_checksums field.
+   optional datagram_payload_checksum field of the packet_sent,
+   packet_received, packet_dropped, and packet_buffered events carries a
+   32-bit CRC32c of the UDP payload, calculated as described in
+   Section 11.3 of [RFC9868].  The udp_datagrams_sent and
+   udp_datagrams_received events carry one checksum per datagram, in
+   their datagram_payload_checksums field.
 
 10.  Security and Privacy Considerations
 
@@ -2881,7 +2881,7 @@ Table of Contents
    Description:  Event definitions related to the QUIC transport
       protocol.
 
-   Reference:  This document
+   Reference:  Section 2
 
 12.  References
 
@@ -2947,11 +2947,6 @@ Table of Contents
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
 
-   [RFC9221]  Pauly, T., Kinnear, E., and D. Schinazi, "An Unreliable
-              Datagram Extension to QUIC", RFC 9221,
-              DOI 10.17487/RFC9221, March 2022,
-              <https://www.rfc-editor.org/rfc/rfc9221>.
-
    [RFC9868]  Touch, J. and C. Heard, Ed., "Transport Options for UDP",
               RFC 9868, DOI 10.17487/RFC9868, October 2025,
               <https://www.rfc-editor.org/rfc/rfc9868>.
@@ -2980,8 +2975,8 @@ Acknowledgements
    Thanks to Jana Iyengar, Brian Trammell, Dmitri Tikhonov, Stephen
    Petrides, Jari Arkko, Marcus Ihlar, Victor Vasiliev, Mirja Kühlewind,
    Jeremy Lainé, Kazu Yamamoto, Christian Huitema, Hugo Landau, Will
-   Hawkins, Mathis Engelbart, Kazuho Oku, and Jonathan Lennox for their
-   feedback and suggestions.
+   Hawkins, Mathis Engelbart, Kazuho Oku, Nick Banks, and Jonathan
+   Lennox for their feedback and suggestions.
 
 Change Log
 
