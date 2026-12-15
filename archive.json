@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T11:14:02.570487+00:00",
+  "timestamp": "2026-12-15T17:56:54.300914+00:00",
   "repo": "quicwg/qlog",
   "labels": [
     {
@@ -11420,15 +11420,15 @@
       "id": "I_kwDOCrLn6M8AAAABlMlOlQ",
       "title": "don't log version_information on a server that sends a Version Negotiation packet",
       "url": "https://github.com/quicwg/qlog/issues/673",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "marten-seemann",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "A server that doesn't support the client's version logs `version_information` with `server_versions` and `client_versions`, and then `packet_sent` for the Version Negotiation packet, whose `supported_versions` repeat `server_versions`. The server hasn't created a connection at that point, and since packet types are version-specific, it can't even tell that it received an Initial.\n\nI suggest limiting the server's `version_information` to connections it accepts, with `server_versions` and `chosen_version`. The version the client attempted is then not logged; a server that wants it could log the packet that triggered the Version Negotiation.\n",
       "createdAt": "2026-12-04T11:36:10Z",
-      "updatedAt": "2026-12-04T11:36:10Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-14T10:44:03Z",
+      "closedAt": "2026-12-14T10:44:03Z",
       "comments": []
     },
     {
@@ -11436,15 +11436,15 @@
       "id": "I_kwDOCrLn6M8AAAABlpInjA",
       "title": "no standard way to log the congestion controller and its parameters",
       "url": "https://github.com/quicwg/qlog/issues/675",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "marten-seemann",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "`recovery_parameters_set` doesn't say which congestion controller a connection uses, or which parameters it runs with, for example a different initial congestion window. Implementations can only log this in custom fields, which every implementation defines differently, so tools can't use them.\n\n#377 proposed adding the name, and was closed in favor of custom fields.\n\nI'd suggest adding two fields to `recovery_parameters_set`:\n\n```cddl\n? congestion_controller: text\n? congestion_controller_parameters: {* identifier => any}\n```\n\nThe name would be free text, like the states in `congestion_state_updated`, so qlog doesn't need to define anything per algorithm. Tools can't interpret the parameters, but they can still display them.\n",
       "createdAt": "2026-12-06T02:45:00Z",
-      "updatedAt": "2026-12-06T02:45:00Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-14T11:05:13Z",
+      "closedAt": "2026-12-14T11:05:13Z",
       "comments": []
     },
     {
@@ -11452,15 +11452,15 @@
       "id": "I_kwDOCrLn6M8AAAABlybgqQ",
       "title": "Incorporate RFC 9368 and RFC 9369 more (reconsider #241)",
       "url": "https://github.com/quicwg/qlog/issues/677",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "#241 was closed with \"we're not explicitly supporting RFC 9368\", leaving RFC 9368 to an extension. #482 later reopened the general position that by adding support for RESET_STREAM_AT.\n\nSection 8.1 also now names QUIC version 2 (RFC 9369). Section 4 of that says \"Any QUIC endpoint that supports QUIC version 2 MUST send, process, and validate the version_information transport parameter specified in [QUIC-VN]\". So we probably want to join the dots better. \n\nThe #482 reasoning applies here, and the changes needed to support it are small. RFC 9369 needs nothing beyond the version name. RFC 9368 needs a field in `parameters_set`, an error value, and two sentences in Section 5.1 for compatible negotiation, where the server can pick a version other than the client's (RFC 9368 Section 2.3).",
       "createdAt": "2026-12-06T18:16:23Z",
-      "updatedAt": "2026-12-06T18:28:57Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-14T11:34:52Z",
+      "closedAt": "2026-12-14T11:34:52Z",
       "comments": []
     },
     {
@@ -11484,15 +11484,15 @@
       "id": "I_kwDOCrLn6M8AAAABndnHkg",
       "title": "log frames in the order they appear in the packet",
       "url": "https://github.com/quicwg/qlog/issues/688",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "marten-seemann",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "The draft doesn't say whether the `frames` array of `packet_sent` and `packet_received` follows the order of the frames in the packet. That order is useful when debugging, for example to see how an implementation packed a packet. Implementations SHOULD log frames in the order they appear in the packet.\n\nPADDING frames would then be logged as one PaddingFrame per run of consecutive PADDING frames, at the run's position in the packet. [Section 8.13.1](https://quicwg.org/qlog/draft-ietf-quic-qlog-quic-events.html#section-8.13.1) currently says to log a single PaddingFrame per packet instead. Per-run logging still avoids logging hundreds of single-byte frames, which was the reason for aggregating padding in #34.",
       "createdAt": "2026-12-11T11:16:11Z",
-      "updatedAt": "2026-12-11T11:16:11Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-14T11:54:21Z",
+      "closedAt": "2026-12-14T11:54:21Z",
       "comments": []
     }
   ],
@@ -36091,24 +36091,26 @@
       "id": "PR_kwDOCrLn6M8AAAABUIRhQw",
       "title": "Don't log version_information on a server that sends Version Negotiation",
       "url": "https://github.com/quicwg/qlog/pull/674",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "marten-seemann",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Fixes #673.",
       "createdAt": "2026-12-04T11:45:14Z",
-      "updatedAt": "2026-12-06T17:55:03Z",
+      "updatedAt": "2026-12-14T10:44:02Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "aa417636c663a3d6394157e0b27e6ba07c098245",
       "headRepository": "marten-seemann/internet-drafts",
       "headRefName": "server-version-negotiation-version-information",
-      "headRefOid": "99c98fe859b81b3d4ae2cfdcc54546354f598c84",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "4bdf708d310d07fc1f508635370b466ec842f902",
+      "closedAt": "2026-12-14T10:44:02Z",
+      "mergedAt": "2026-12-14T10:44:02Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "9f6e0bf6b16c797332e7ada479179d96a9883203"
+      },
       "comments": [],
       "reviews": [
         {
@@ -36158,24 +36160,26 @@
       "id": "PR_kwDOCrLn6M8AAAABUgGQLg",
       "title": "add congestion controller name and parameters to recovery_parameters_set",
       "url": "https://github.com/quicwg/qlog/pull/676",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "marten-seemann",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Fixes #675.",
       "createdAt": "2026-12-06T02:55:05Z",
-      "updatedAt": "2026-12-06T17:10:12Z",
+      "updatedAt": "2026-12-14T11:05:12Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "aa417636c663a3d6394157e0b27e6ba07c098245",
       "headRepository": "marten-seemann/internet-drafts",
       "headRefName": "congestion-controller",
-      "headRefOid": "82eb296a2586c9a19dde9d7c379305da944dafd5",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "5b945f9d8431c497f5635ff20799167d36105018",
+      "closedAt": "2026-12-14T11:05:11Z",
+      "mergedAt": "2026-12-14T11:05:11Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "b0a11416e84563fe7d67158a7579b2454af25228"
+      },
       "comments": [
         {
           "author": "LPardue",
@@ -36183,6 +36187,13 @@
           "body": "Overall LGTM. It seems weird we have a standard way to log cc state update names but not to identify the cc itself, so I support the PR.",
           "createdAt": "2026-12-06T11:52:51Z",
           "updatedAt": "2026-12-06T17:10:12Z"
+        },
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "Pushed some additional suggestions on https://github.com/quicwg/qlog/pull/676/commits/5b945f9d8431c497f5635ff20799167d36105018 before merging",
+          "createdAt": "2026-12-14T11:05:00Z",
+          "updatedAt": "2026-12-14T11:05:00Z"
         }
       ],
       "reviews": [
@@ -36205,6 +36216,26 @@
               "updatedAt": "2026-12-06T11:51:22Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOCrLn6M8AAAABeUGiUg",
+          "commit": {
+            "abbreviatedOid": "82eb296"
+          },
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-14T11:04:11Z",
+          "updatedAt": "2026-12-14T11:04:12Z",
+          "comments": [
+            {
+              "originalPosition": 6,
+              "body": "will do this separately",
+              "createdAt": "2026-12-14T11:04:11Z",
+              "updatedAt": "2026-12-14T11:04:12Z"
+            }
+          ]
         }
       ]
     },
@@ -36213,24 +36244,26 @@
       "id": "PR_kwDOCrLn6M8AAAABUnyr8A",
       "title": "Incorporate RFC 9368 version negotiation",
       "url": "https://github.com/quicwg/qlog/pull/678",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "LPardue",
       "authorAssociation": "MEMBER",
       "assignees": [],
       "labels": [],
       "body": "_Drafted with AI assistance; I reviewed the diff and the cited RFC sections._\n\nAdds the RFC 9368 version_information transport parameter to `parameters_set`, `version_negotiation_error` to `$TransportError`, and compatible negotiation to the `version_information` usage text. Closes #677. Builds on #674, so this PR shows its commit until #674 merges.",
       "createdAt": "2026-12-06T18:28:55Z",
-      "updatedAt": "2026-12-09T07:10:25Z",
+      "updatedAt": "2026-12-14T11:34:53Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
-      "baseRefOid": "ebdc3e01870d28cee39d33d2fd227134cc6fed4b",
+      "baseRefOid": "b0a11416e84563fe7d67158a7579b2454af25228",
       "headRepository": "quicwg/qlog",
       "headRefName": "rfc9368-677",
-      "headRefOid": "32a81c123607cbb81b73c760ccb8ebdde1c2e63e",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "bd17a87b42629f5462e49d6df453906ee47eee16",
+      "closedAt": "2026-12-14T11:34:51Z",
+      "mergedAt": "2026-12-14T11:34:51Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "d8b9536c7f6011f73c1b8bb530c35dbd885646c1"
+      },
       "comments": [],
       "reviews": [
         {
@@ -36485,24 +36518,26 @@
       "id": "PR_kwDOCrLn6M8AAAABWCYmXQ",
       "title": "log frames in the order they appear in the packet",
       "url": "https://github.com/quicwg/qlog/pull/689",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "marten-seemann",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Fixes #688.",
       "createdAt": "2026-12-11T11:18:00Z",
-      "updatedAt": "2026-12-11T11:26:55Z",
+      "updatedAt": "2026-12-14T11:54:20Z",
       "baseRepository": "quicwg/qlog",
       "baseRefName": "main",
       "baseRefOid": "c81e0d528b4ebd71d2787366c5ea131ccd391644",
       "headRepository": "marten-seemann/internet-drafts",
       "headRefName": "packet-frame-order",
-      "headRefOid": "86ec99e36f157c650bb6d0b6d3637c84d2820a4f",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "8ad9149b359cc13fbacf2dbc654f08862e89b0ee",
+      "closedAt": "2026-12-14T11:54:20Z",
+      "mergedAt": "2026-12-14T11:54:20Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "34a846220d64c8416762b081ee30f402f13b3ecc"
+      },
       "comments": [
         {
           "author": "LPardue",
@@ -36510,8 +36545,802 @@
           "body": "The text looks good. However, there are 5 events that have frames: [* $QuicFrame] and we should apply the same guidance consistently to them all",
           "createdAt": "2026-12-11T11:26:55Z",
           "updatedAt": "2026-12-11T11:26:55Z"
+        },
+        {
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "body": "I pushed some commits that centralise the guidance and point to it.",
+          "createdAt": "2026-12-14T11:54:06Z",
+          "updatedAt": "2026-12-14T11:54:06Z"
         }
       ],
+      "reviews": []
+    },
+    {
+      "number": 690,
+      "id": "PR_kwDOCrLn6M8AAAABWvlQMQ",
+      "title": "Tighten Event, Grouping, and CommonFields wording",
+      "url": "https://github.com/quicwg/qlog/pull/690",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nTightens the wording in VantagePoint, Abstract Event Class, Timestamps, Grouping, SystemInformation, and CommonFields",
+      "createdAt": "2026-12-14T12:22:54Z",
+      "updatedAt": "2026-12-14T12:24:00Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "34a846220d64c8416762b081ee30f402f13b3ecc",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "main-schema-tone-events",
+      "headRefOid": "b1f8adc8e1b5250d74a362713bcfba1b3780a349",
+      "closedAt": "2026-12-14T12:23:57Z",
+      "mergedAt": "2026-12-14T12:23:57Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "396f0f00dd8db93ea85cf3b7e47a143cace843f0"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 691,
+      "id": "PR_kwDOCrLn6M8AAAABWvzuoA",
+      "title": "Tighten Methods of Access and IANA wording, and fix ODCID and file name examples",
+      "url": "https://github.com/quicwg/qlog/pull/691",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nTightens the wording in Methods of Access and Generation and IANA Considerations, and makes the ODCID and file name examples match RFC 9000 and File Naming and Creation",
+      "createdAt": "2026-12-14T12:37:10Z",
+      "updatedAt": "2026-12-14T12:39:53Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "396f0f00dd8db93ea85cf3b7e47a143cace843f0",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "main-schema-tone-access-iana",
+      "headRefOid": "d6c49329c5082ca56e112052c2bc9ccff8cf3e09",
+      "closedAt": "2026-12-14T12:39:52Z",
+      "mergedAt": "2026-12-14T12:39:52Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "90a30e55d23c43bf683a176a23bb22fe8e5245e6"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 692,
+      "id": "PR_kwDOCrLn6M8AAAABWwGQXA",
+      "title": "Tighten event schema, namespace, RawInfo, and tooling wording",
+      "url": "https://github.com/quicwg/qlog/pull/692",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nTightens the wording in Concrete Event Types and Event Schemas, the loglevel and simulation namespaces, Raw Packet and Frame Information, and Tooling Considerations",
+      "createdAt": "2026-12-14T12:55:11Z",
+      "updatedAt": "2026-12-14T12:55:58Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "90a30e55d23c43bf683a176a23bb22fe8e5245e6",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "main-schema-tone-schemas",
+      "headRefOid": "d772afc85fef9c663e8f673fe97ce1a7c16be0ba",
+      "closedAt": "2026-12-14T12:55:55Z",
+      "mergedAt": "2026-12-14T12:55:55Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "0b8e8e0fd7f10d1eecf34d5ecd40793a79b8c6ba"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 693,
+      "id": "PR_kwDOCrLn6M8AAAABWwXJpQ",
+      "title": "Tighten Abstract and Introduction wording",
+      "url": "https://github.com/quicwg/qlog/pull/693",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nTightens the wording in the Abstract and Introduction",
+      "createdAt": "2026-12-14T13:10:50Z",
+      "updatedAt": "2026-12-14T13:11:18Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "0b8e8e0fd7f10d1eecf34d5ecd40793a79b8c6ba",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "main-schema-tone-intro",
+      "headRefOid": "5ddfcbcdf9e6bea1ec237b510df450860c55d76a",
+      "closedAt": "2026-12-14T13:11:16Z",
+      "mergedAt": "2026-12-14T13:11:16Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "5aa6303508ef9ba47bd209b500d21696cfd34d3e"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 694,
+      "id": "PR_kwDOCrLn6M8AAAABWyVtfA",
+      "title": "Move Truncated Values under Raw Packet and Frame Information",
+      "url": "https://github.com/quicwg/qlog/pull/694",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nMoves Truncated Values next to RawInfo, tightens its wording, and makes its example valid JSON",
+      "createdAt": "2026-12-14T15:01:14Z",
+      "updatedAt": "2026-12-14T15:04:06Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "5aa6303508ef9ba47bd209b500d21696cfd34d3e",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "main-schema-truncated-values",
+      "headRefOid": "48ca2330485268d2f73df5ef6bee0fd2d57d7fe8",
+      "closedAt": "2026-12-14T15:04:04Z",
+      "mergedAt": "2026-12-14T15:04:04Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "12e3fda9a7e683524db90551833c7a16cd61db95"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 695,
+      "id": "PR_kwDOCrLn6M8AAAABWy2kxA",
+      "title": "Restructure Serializing qlog",
+      "url": "https://github.com/quicwg/qlog/pull/695",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nRestructures Serializing qlog so each rule appears once, tightens its wording, and drops stale text; each commit is one step",
+      "createdAt": "2026-12-14T15:28:03Z",
+      "updatedAt": "2026-12-14T15:30:36Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "12e3fda9a7e683524db90551833c7a16cd61db95",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "main-schema-serializing",
+      "headRefOid": "235d7dcbadbcc73532cfcb7a6c8c70c404f52a31",
+      "closedAt": "2026-12-14T15:30:33Z",
+      "mergedAt": "2026-12-14T15:30:33Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "ecfb3b020830d783da19ff55d5d7ff8b28cf9751"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 696,
+      "id": "PR_kwDOCrLn6M8AAAABWzbOLw",
+      "title": "Align the log file and event schema URI sections",
+      "url": "https://github.com/quicwg/qlog/pull/696",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nAligns the shared rules in the log file and event schema URI sections and names the reserved URN form in the event schema rejection rule",
+      "createdAt": "2026-12-14T15:59:53Z",
+      "updatedAt": "2026-12-14T16:00:57Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "ecfb3b020830d783da19ff55d5d7ff8b28cf9751",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "main-schema-schema-uris",
+      "headRefOid": "b3540730761c656dcf67859dad24037bc0b36867",
+      "closedAt": "2026-12-14T16:00:55Z",
+      "mergedAt": "2026-12-14T16:00:55Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "bbf5ec5e28f4c35b48dc65b2f7a096ea97a6a076"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 697,
+      "id": "PR_kwDOCrLn6M8AAAABW06VXw",
+      "title": "Tighten BCP 14 wording across the drafts",
+      "url": "https://github.com/quicwg/qlog/pull/697",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nFixes keyword look-alikes, actors, and conditions in five places, one commit each",
+      "createdAt": "2026-12-14T17:22:23Z",
+      "updatedAt": "2026-12-14T17:26:02Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "bbf5ec5e28f4c35b48dc65b2f7a096ea97a6a076",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "bcp14-editorial",
+      "headRefOid": "83dd462819a0e060e55b343a89cab0f303caa14d",
+      "closedAt": "2026-12-14T17:26:00Z",
+      "mergedAt": "2026-12-14T17:26:00Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "f156c89b3b7b810805d3d8631d05b35d71cac419"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 698,
+      "id": "PR_kwDOCrLn6M8AAAABW1QiFQ",
+      "title": "Describe when spin_bit_updated is emitted without a SHOULD NOT",
+      "url": "https://github.com/quicwg/qlog/pull/698",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nStates the spin_bit_updated emission rule in RFC 9000 terms and drops the SHOULD NOT that restated it",
+      "createdAt": "2026-12-14T17:42:43Z",
+      "updatedAt": "2026-12-14T17:44:14Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "f156c89b3b7b810805d3d8631d05b35d71cac419",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "spin-bit-updated-wording",
+      "headRefOid": "2f817c2bb2a5229bcfe32b4f801e8e666ef29313",
+      "closedAt": "2026-12-14T17:44:11Z",
+      "mergedAt": "2026-12-14T17:44:11Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "c98f1f6de85dae634986fe4fc2b86c6008381c44"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 699,
+      "id": "PR_kwDOCrLn6M8AAAABW1o3hQ",
+      "title": "Align the CDDL continuation lines",
+      "url": "https://github.com/quicwg/qlog/pull/699",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nAligns CDDL alternatives consistently across all three drafts; whitespace only, so `git diff -w` is empty",
+      "createdAt": "2026-12-14T18:05:36Z",
+      "updatedAt": "2026-12-14T18:07:54Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "c98f1f6de85dae634986fe4fc2b86c6008381c44",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "cddl-tidy",
+      "headRefOid": "6263c4eeeafce51ca1279185e5f11dcac937031d",
+      "closedAt": "2026-12-14T18:07:52Z",
+      "mergedAt": "2026-12-14T18:07:52Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "4a4548f34fe928b6a9b88f9b89730f546fc935fa"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 700,
+      "id": "PR_kwDOCrLn6M8AAAABW2OoTA",
+      "title": "Tidy CDDL comments and indentation",
+      "url": "https://github.com/quicwg/qlog/pull/700",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nMoves explanatory CDDL comments into prose, fixes RFC citations in comments, and indents map fields consistently; one commit per step",
+      "createdAt": "2026-12-14T18:41:50Z",
+      "updatedAt": "2026-12-14T18:55:18Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "4a4548f34fe928b6a9b88f9b89730f546fc935fa",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "cddl-tidy-comments",
+      "headRefOid": "229982ab81ae57f220e4f12449c0af6b69389521",
+      "closedAt": "2026-12-14T18:55:15Z",
+      "mergedAt": "2026-12-14T18:55:15Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "64691f968cd86e5e450c9ba5520e146a0b0b05fa"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 701,
+      "id": "PR_kwDOCrLn6M8AAAABW3NYAQ",
+      "title": "Tighten the parameters_set and parameters_restored text",
+      "url": "https://github.com/quicwg/qlog/pull/701",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nPoints the QUIC and H3 parameters_set and parameters_restored text at RFC 9000 and RFC 9114 instead of paraphrasing them, and drops a MUST NOT from a CDDL comment",
+      "createdAt": "2026-12-14T19:43:19Z",
+      "updatedAt": "2026-12-14T19:45:41Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "64691f968cd86e5e450c9ba5520e146a0b0b05fa",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "parameters-events",
+      "headRefOid": "410b75114dd098bb2edcf09acc501c8cb3bd98ae",
+      "closedAt": "2026-12-14T19:45:39Z",
+      "mergedAt": "2026-12-14T19:45:39Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "fd291b6b573d72b0eb1c5d7ad401bfd880881b85"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOCrLn6M8AAAABecqYLA",
+          "commit": {
+            "abbreviatedOid": "410b751"
+          },
+          "author": "LPardue",
+          "authorAssociation": "MEMBER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-14T19:45:25Z",
+          "updatedAt": "2026-12-14T19:45:25Z",
+          "comments": [
+            {
+              "originalPosition": 49,
+              "body": "for those following along, this is dropped and there is no prose substitute because paraphrasing/summarizing another document's requirements is error prone. The new text makes a more generic statement of applicability",
+              "createdAt": "2026-12-14T19:45:25Z",
+              "updatedAt": "2026-12-14T19:45:25Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 702,
+      "id": "PR_kwDOCrLn6M8AAAABW3-BYQ",
+      "title": "Move more explanatory CDDL comments into prose",
+      "url": "https://github.com/quicwg/qlog/pull/702",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nMoves explanatory CDDL comments in the QUIC and H3 drafts into prose below their figures, mapping them to the RFCs they describe; one commit per comment",
+      "createdAt": "2026-12-14T20:31:11Z",
+      "updatedAt": "2026-12-14T20:32:16Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "fd291b6b573d72b0eb1c5d7ad401bfd880881b85",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "cddl-comment-scan",
+      "headRefOid": "d803395be2cb5b9c0b01ad3c8f7c03d16262b1d7",
+      "closedAt": "2026-12-14T20:32:14Z",
+      "mergedAt": "2026-12-14T20:32:14Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "90b7cf7f90824c8b102c614a7ac46ad8457aa971"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 703,
+      "id": "PR_kwDOCrLn6M8AAAABW4IQ9A",
+      "title": "Tighten CDDL comment wording in the recovery events",
+      "url": "https://github.com/quicwg/qlog/pull/703",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nDrops redundant \"qlog defined\" labels, moves the recovery_parameters_set change notes into prose with a pointer to RFC 9002, and makes the RFC 9002 group labels consistent",
+      "createdAt": "2026-12-14T20:41:38Z",
+      "updatedAt": "2026-12-14T20:42:31Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "90b7cf7f90824c8b102c614a7ac46ad8457aa971",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "cddl-comment-tone",
+      "headRefOid": "4f9f520dd2fdf875f59f606b0995ccf5e809c7f5",
+      "closedAt": "2026-12-14T20:42:30Z",
+      "mergedAt": "2026-12-14T20:42:30Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "e49f37fd8458eb87998707a4f5d859675c6832bd"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 704,
+      "id": "PR_kwDOCrLn6M8AAAABW4iwsw",
+      "title": "Move CDDL comments into prose in QUIC and the main schema",
+      "url": "https://github.com/quicwg/qlog/pull/704",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nStates units and field and value descriptions in prose instead of CDDL comments, and drops comments that repeat existing prose; one commit per step",
+      "createdAt": "2026-12-14T21:08:18Z",
+      "updatedAt": "2026-12-14T21:09:33Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "e49f37fd8458eb87998707a4f5d859675c6832bd",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "cddl-units",
+      "headRefOid": "7dd5660d5458f5e7e123a9b85b98afc6a5eb1953",
+      "closedAt": "2026-12-14T21:09:31Z",
+      "mergedAt": "2026-12-14T21:09:31Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "30cb2a2b247bfbcb031df1516345cc73b6ab8104"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 705,
+      "id": "PR_kwDOCrLn6M8AAAABW45wAA",
+      "title": "Move the remaining explanatory CDDL comments into prose",
+      "url": "https://github.com/quicwg/qlog/pull/705",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nMoves the remaining explanatory CDDL comments in the QUIC and H3 drafts into prose, and maps trigger and stream state values to RFC sections; one commit per step",
+      "createdAt": "2026-12-14T21:32:20Z",
+      "updatedAt": "2026-12-14T21:39:49Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "30cb2a2b247bfbcb031df1516345cc73b6ab8104",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "cddl-comment-tone-2",
+      "headRefOid": "9727b84bec2f633fe8a864c1fe606fa3ba67b0e4",
+      "closedAt": "2026-12-14T21:39:47Z",
+      "mergedAt": "2026-12-14T21:39:47Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "f9aeef113744761bba57b944e13769c803b7a658"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 706,
+      "id": "PR_kwDOCrLn6M8AAAABW5PGaQ",
+      "title": "Remove three small duplications",
+      "url": "https://github.com/quicwg/qlog/pull/706",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nStates the socket limitation and the packet_type rule once instead of per event, and calls common_fields a key-value map",
+      "createdAt": "2026-12-14T21:54:40Z",
+      "updatedAt": "2026-12-14T21:55:48Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "f9aeef113744761bba57b944e13769c803b7a658",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "small-dedup",
+      "headRefOid": "1348023ed7fbde0c590adf8223b11b8547f3cd09",
+      "closedAt": "2026-12-14T21:55:45Z",
+      "mergedAt": "2026-12-14T21:55:45Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "75475d9e3bd4355ef2f48f740c6af3c27c92099d"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 707,
+      "id": "PR_kwDOCrLn6M8AAAABW5cqXQ",
+      "title": "Add an unknown clock type and define a missing reference_time",
+      "url": "https://github.com/quicwg/qlog/pull/707",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nAdds \"unknown\" to clock_type and says that a trace without reference_time has an unknown clock type and epoch",
+      "createdAt": "2026-12-14T22:09:07Z",
+      "updatedAt": "2026-12-14T22:15:49Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "75475d9e3bd4355ef2f48f740c6af3c27c92099d",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "reference-time-unknown",
+      "headRefOid": "e874da37e6b0590dfa0974be79451f9a90abdc66",
+      "closedAt": "2026-12-14T22:15:47Z",
+      "mergedAt": "2026-12-14T22:15:47Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "b68cc9fe19536e2ed297b3b9687e8d35798df20f"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 708,
+      "id": "PR_kwDOCrLn6M8AAAABW5tSgQ",
+      "title": "Scope group_id uniqueness to a trace",
+      "url": "https://github.com/quicwg/qlog/pull/708",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nSays that group_id values differ between groups in the same trace, so traces in one file can share a value, for example the ODCID of one connection",
+      "createdAt": "2026-12-14T22:27:36Z",
+      "updatedAt": "2026-12-14T22:28:33Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "b68cc9fe19536e2ed297b3b9687e8d35798df20f",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "group-id-scope",
+      "headRefOid": "080da5d39e9097958ae99bd4a21f9875e4555605",
+      "closedAt": "2026-12-14T22:28:30Z",
+      "mergedAt": "2026-12-14T22:28:30Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "41fac3014183eb10094d76b3befd5f42bff31b73"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 709,
+      "id": "PR_kwDOCrLn6M8AAAABW5warQ",
+      "title": "State only the time unit in Use of CDDL",
+      "url": "https://github.com/quicwg/qlog/pull/709",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nDrops \"float64\" from the general time rule, which QUIC's float32 and integer time fields contradicted; the event time field stays float64",
+      "createdAt": "2026-12-14T22:31:18Z",
+      "updatedAt": "2026-12-14T22:36:09Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "41fac3014183eb10094d76b3befd5f42bff31b73",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "time-unit-rule",
+      "headRefOid": "44b4a654008e25b5f97a74cb6950cb11e0dbdb40",
+      "closedAt": "2026-12-14T22:36:07Z",
+      "mergedAt": "2026-12-14T22:36:07Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "d9ea051851339ab751f7a0db0ec7dc89338f196a"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 710,
+      "id": "PR_kwDOCrLn6M8AAAABW52x6w",
+      "title": "Rename the resumption token type to new_token",
+      "url": "https://github.com/quicwg/qlog/pull/710",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nRenames the \"resumption\" token type to \"new_token\", matching RFC 9000's NEW_TOKEN frame, and says which value goes with which kind of token.\n\nOf the surveyed implementations, only Cloudflare's qlog crate uses a token type, and it has to use it incorrectly: quiche never emits \"resumption\" and labels NEW_TOKEN tokens \"retry\" instead.",
+      "createdAt": "2026-12-14T22:38:44Z",
+      "updatedAt": "2026-12-14T22:39:40Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "d9ea051851339ab751f7a0db0ec7dc89338f196a",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "token-type-new-token",
+      "headRefOid": "9d0218fecede052ec02e755cb6e17bcc8b948159",
+      "closedAt": "2026-12-14T22:39:37Z",
+      "mergedAt": "2026-12-14T22:39:37Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "3ad5ffa40c1eecfd62f567c6e2c70f46cff5a779"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 711,
+      "id": "PR_kwDOCrLn6M8AAAABW57Wfw",
+      "title": "Describe the non-recovery timer types",
+      "url": "https://github.com/quicwg/qlog/pull/711",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nDescribes the path_validation, idle_timeout, and handshake_timeout timer types, linking the first two to RFC 9000",
+      "createdAt": "2026-12-14T22:44:06Z",
+      "updatedAt": "2026-12-14T22:47:19Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "3ad5ffa40c1eecfd62f567c6e2c70f46cff5a779",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "timer-types",
+      "headRefOid": "d784a6f4a73fb4778c15dd17026bf971869ca0af",
+      "closedAt": "2026-12-14T22:47:17Z",
+      "mergedAt": "2026-12-14T22:47:17Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "489200c5a76fa71e099806d4f8d211f76cacfbd6"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 712,
+      "id": "PR_kwDOCrLn6M8AAAABW5_qMw",
+      "title": "Move Raw Packet and Frame Information into Section 9",
+      "url": "https://github.com/quicwg/qlog/pull/712",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed every change._\n\nMoves the RawInfo section next to the other guidance for event schema authors and updates the QUIC and H3 citations that the renumbering shifts",
+      "createdAt": "2026-12-14T22:49:05Z",
+      "updatedAt": "2026-12-14T22:50:09Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "489200c5a76fa71e099806d4f8d211f76cacfbd6",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "raw-info-under-9",
+      "headRefOid": "0299750ab9fed24d02a82de44c02f26019379338",
+      "closedAt": "2026-12-14T22:50:06Z",
+      "mergedAt": "2026-12-14T22:50:06Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "0f03a20daa0c6aafb68bd83b50973ee4b677cc67"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 713,
+      "id": "PR_kwDOCrLn6M8AAAABW8xXUA",
+      "title": "Cross-document consistency fixes",
+      "url": "https://github.com/quicwg/qlog/pull/713",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed and approved each commit._\n\nAligns wording, terms, citations, and anchors across the three drafts after the December editorial pass, and applies the #607 UTF-8 rule to the CONNECTION_CLOSE reason phrase.",
+      "createdAt": "2026-12-15T02:49:11Z",
+      "updatedAt": "2026-12-15T02:50:04Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "0f03a20daa0c6aafb68bd83b50973ee4b677cc67",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "cross-doc-consistency",
+      "headRefOid": "99e46ecdd9043a83e1a02b2334730f561a345c65",
+      "closedAt": "2026-12-15T02:50:01Z",
+      "mergedAt": "2026-12-15T02:50:01Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "89c051fcc068bd2f870c307c614b66a121bfb891"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 714,
+      "id": "PR_kwDOCrLn6M8AAAABW9AqVw",
+      "title": "Define the UDP datagram event arrays per datagram",
+      "url": "https://github.com/quicwg/qlog/pull/714",
+      "state": "OPEN",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "_Drafted with AI assistance; I reviewed the text and the history in #195 and #263._\n\nDefines the `raw`, `ecn`, and `datagram_payload_checksums` arrays in `udp_datagrams_sent` and `udp_datagrams_received` as one entry per datagram, and adds a MUST that the arrays have the same number of entries, matching `count` when present.",
+      "createdAt": "2026-12-15T03:09:18Z",
+      "updatedAt": "2026-12-15T03:09:18Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "89c051fcc068bd2f870c307c614b66a121bfb891",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "udp-datagram-arrays",
+      "headRefOid": "fd3d93483d0cc6792250dcf633f4a8e35ede35d7",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 715,
+      "id": "PR_kwDOCrLn6M8AAAABW9MNvA",
+      "title": "Update the Change Logs for the next drafts",
+      "url": "https://github.com/quicwg/qlog/pull/715",
+      "state": "MERGED",
+      "author": "LPardue",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "editorial"
+      ],
+      "body": "_Drafted with AI assistance; I reviewed each entry against the merged PRs._\n\nAdds Change Log entries for the next revisions of all three drafts, restores the entries from the November submission that never reached main (0f711e1), and fixes the draft name in the QUIC Change Log headings.",
+      "createdAt": "2026-12-15T03:25:42Z",
+      "updatedAt": "2026-12-15T03:26:23Z",
+      "baseRepository": "quicwg/qlog",
+      "baseRefName": "main",
+      "baseRefOid": "89c051fcc068bd2f870c307c614b66a121bfb891",
+      "headRepository": "quicwg/qlog",
+      "headRefName": "changelogs",
+      "headRefOid": "d2fae342e499dad413de25a77a9ee7b9af255c35",
+      "closedAt": "2026-12-15T03:26:21Z",
+      "mergedAt": "2026-12-15T03:26:21Z",
+      "mergedBy": "LPardue",
+      "mergeCommit": {
+        "oid": "1afd7111138563dba952bcc113b10bc740b51cd6"
+      },
+      "comments": [],
       "reviews": []
     }
   ]
