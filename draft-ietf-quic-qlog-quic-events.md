@@ -141,8 +141,8 @@ in the Concise Data Definition Language {{!CDDL=RFC8610}} and its
 extensions described in {{Section 1.2 of QLOG-MAIN}}.
 
 This document uses the following from {{QLOG-MAIN}}: the event namespace and
-event type concepts; the name, data, group_id, and time-related fields; and the
-TupleID and RawInfo types.
+event type concepts; the `name`, `data`, `group_id`, and time-related fields;
+and the TupleID and RawInfo types.
 
 Unless otherwise stated, a protocol codepoint value ({{Section 9.4 of
 QLOG-MAIN}}) is logged without variable-length integer encoding.
@@ -193,8 +193,8 @@ The namespace identifier itself is not affected by this requirement.
 
 # QUIC Event Overview
 
-{{quic-events}} summarizes the name value of each event type that is defined in
-this specification.
+{{quic-events}} summarizes the `name` value of each event type that is defined
+in this specification.
 
 | Name value                            | Importance |  Definition |
 |:--------------------------------------|:-----------| :------------|
@@ -1417,7 +1417,7 @@ The TupleValidationState values are:
   8.2.3 of QUIC-TRANSPORT}}). An acknowledgment of a packet that contained a
   PATH_CHALLENGE frame does not validate the tuple.
 * "failed": the endpoint gave up the validation and considers the tuple
-  unusable, for example when its `path_validation` timer ({{quic-timerupdated}})
+  unusable, for example when its "path_validation" timer ({{quic-timerupdated}})
   expired ({{Section 8.2.4 of QUIC-TRANSPORT}}).
 * "abandoned": the endpoint stopped the validation for another reason, for
   example because the connection migrated to a different tuple ({{Section 8.2.4
@@ -2621,11 +2621,11 @@ them by extending the `$ApplicationError` socket; see
 A TLS alert is converted into a QUIC error code by adding the alert's
 AlertDescription value to 0x0100; see {{Section 4.8 of QUIC-TLS}}.
 
-A fixed list of strings does not fit this range well, so a CryptoError value
-is `crypto_error_` followed by the resulting QUIC error code in lowercase
-hexadecimal, from `crypto_error_0x100` to `crypto_error_0x1ff`. For example, a
+A fixed list of strings does not fit this range well, so a CryptoError value is
+"crypto_error_" followed by the resulting QUIC error code in lowercase
+hexadecimal, from "crypto_error_0x100" to "crypto_error_0x1ff". For example, a
 handshake_failure alert, which is 0x0128 in QUIC, is logged as
-`crypto_error_0x128`.
+"crypto_error_0x128".
 
 ~~~ cddl
 ; all strings from "crypto_error_0x100" to "crypto_error_0x1ff"

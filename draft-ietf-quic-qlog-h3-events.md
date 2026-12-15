@@ -79,7 +79,7 @@ This document defines two event namespaces: `http3` ({{schema-def}}) and
 the qlog abstract Event class ({{Section 8 of QLOG-MAIN}}), each extending the
 `data` field and defining their `name` field values and semantics.
 
-{{h3-events}} summarizes the name value of each event type in the `http3`
+{{h3-events}} summarizes the `name` value of each event type in the `http3`
 namespace. The data types that the events use are defined in {{h3-data-types}}
 and {{http-data-types}}.
 
@@ -96,7 +96,7 @@ and {{http-data-types}}.
 | http3:push_resolved          | Extra      | {{h3-pushresolved}} |
 {: #h3-events title="HTTP/3 Events"}
 
-{{http-events}} summarizes the name value of each event type in the `http`
+{{http-events}} summarizes the `name` value of each event type in the `http`
 namespace.
 
 | Name value                   | Importance |  Definition |
@@ -131,8 +131,8 @@ in the Concise Data Definition Language {{!CDDL=RFC8610}} and its
 extensions described in {{Section 1.2 of QLOG-MAIN}}.
 
 This document uses the following from {{QLOG-MAIN}}: the event namespace and
-event type concepts; the name, data, group_id, and time-related fields; and the
-RawInfo type.
+event type concepts; the `name`, `data`, `group_id`, and time-related fields;
+and the RawInfo type.
 
 Unless otherwise stated, a protocol codepoint value ({{Section 9.4 of
 QLOG-MAIN}}) is logged without variable-length integer encoding.
@@ -286,9 +286,9 @@ HTTP3ParametersRestored = {
 The `stream_type_set` event is emitted when the type of an HTTP/3 stream becomes
 known; see {{Sections 6.1 and 6.2 of RFC9114}}. It has Base importance level.
 
-Client bidirectional streams always have a stream_type value of "request".
-Server bidirectional streams have no defined use, although extensions could
-change that.
+Client-initiated bidirectional streams are always request streams.
+Server-initiated bidirectional streams have no defined use, although extensions
+could change that.
 
 Unidirectional streams in either direction begin with a variable-length
 integer type. If the logger does not recognize the type, `stream_type` can be
@@ -607,7 +607,7 @@ HTTP3CancelPushFrame = {
 
 ### HTTP3SettingsFrame
 
-The settings field can contain zero or more entries. Each setting has a name
+The `settings` field can contain zero or more entries. Each setting has a `name`
 field, which corresponds to Setting Name as defined (or as would be defined if
 registered) in the "HTTP/3 Settings" registry maintained at
 <https://www.iana.org/assignments/http3-parameters>.

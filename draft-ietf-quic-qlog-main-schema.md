@@ -147,7 +147,7 @@ as "82dc" or "4cdbfd9bf0". It is used instead of the CDDL byte string type
 (`bstr`), which has no JSON representation.
 
 An `identifier` is a field name, namespace identifier, or event type identifier,
-such as "packet_sent", "quic", or "http3"; see {{identifiers}}.
+such as `packet_sent`, `quic`, or `http3`; see {{identifiers}}.
 
 All timestamps and time-related values (e.g., offsets) in qlog are in
 milliseconds.
@@ -207,7 +207,7 @@ The qlog design has these main tenets:
 * Extensible and pragmatic
 * Aggregation and transformation friendly (e.g., the top-level element
   for the non-streaming format is a container for individual traces,
-  group_ids can be used to tag events to a particular context)
+  `group_id` values can be used to tag events to a particular context)
 * Metadata is stored together with event data
 
 The design uses a logical hierarchy:
@@ -761,12 +761,12 @@ TimeFormat = "relative_to_epoch" /
 ~~~
 {: #time-format-def title="TimeFormat definition"}
 
-relative_to_epoch:
+"relative_to_epoch":
 : A duration relative to the ReferenceTime `epoch` field. This approach produces
   the largest values. It is suitable for stateless loggers. The `time_format`
   field defaults to this value.
 
-relative_to_previous_event:
+"relative_to_previous_event":
 : A delta-encoded value: the duration since the time of the previously logged
   event. The first event in a trace is always relative to the ReferenceTime.
   This approach produces the smallest values. It is suitable for stateful
@@ -794,7 +794,7 @@ endpoint, can have different `reference_time` values, so their times are not
 directly comparable. For reasons of privacy, the reference time MAY have
 minimization or anonymization applied.
 
-Example of a log using the relative_to_epoch format:
+Example of a log using the "relative_to_epoch" format:
 
 ~~~
 "common_fields": {
@@ -829,7 +829,7 @@ Example of a log using the relative_to_epoch format:
 ~~~
 {: #rel-epoch-time-ex title="Relative to epoch timestamps"}
 
-Example of a log using the relative_to_previous_event format:
+Example of a log using the "relative_to_previous_event" format:
 
 ~~~
 "common_fields": {
@@ -864,7 +864,7 @@ Example of a log using the relative_to_previous_event format:
 ~~~
 {: #rel-last-event-time-ex title="Relative-to-previous-event timestamps"}
 
-Example of a monotonic log using the relative_to_epoch format:
+Example of a monotonic log using the "relative_to_epoch" format:
 
 ~~~
 "common_fields": {
@@ -1089,13 +1089,13 @@ identifier syntax; see {{identifiers}}.
 Namespaces are mutable and MAY be extended with new events.
 
 The value of a qlog event `name` field MUST be the concatenation of namespace
-identifier, colon (':'), and event type identifier (for example:
-quic:packet_sent). A `name` without this form is malformed; see {{tooling}}. The
-resulting concatenation MUST be globally unique, so log
-files can contain events from multiple event schemas without the risk of name
-collisions. The designated expert checks this for the event types listed in
-the registry; see {{event-schema-reg}}. A (private or non-standard) event schema that does not list its
-event types there cannot rely on its event names being unique.
+identifier, colon (":"), and event type identifier (for example:
+`quic:packet_sent`). A `name` without this form is malformed; see {{tooling}}.
+The resulting concatenation MUST be globally unique, so log files can contain
+events from multiple event schemas without the risk of name collisions. The
+designated expert checks this for the event types listed in the registry; see
+{{event-schema-reg}}. A (private or non-standard) event schema that does not
+list its event types there cannot rely on its event names being unique.
 
 A single event schema contains exactly one of the following:
 
@@ -1337,7 +1337,7 @@ $$quic-packetsent-extension //= (
   }
 }
 ~~~~~~~~
-{: #data-ex title="Example of an extended 'data' field for a conceptual QUIC packet_sent event"}
+{: #data-ex title="Example of an extended data field for a conceptual QUIC packet_sent event"}
 
 ### Triggers {#trigger-field}
 
@@ -1500,7 +1500,7 @@ permits protocol debugging without the risk of logging potentially sensitive
 data. The `data` field, if logged, is not required to contain the contents of a
 full entity and can be truncated, see {{truncated-values}}. The length fields,
 if logged, SHOULD indicate the actual lengths as defined above, even if the
-data field is omitted or truncated.
+`data` field is omitted or truncated.
 
 If an entity has an on-the-wire field that gives its length or the length of
 its payload, documents that define event schemas SHOULD log that value in
@@ -1510,11 +1510,11 @@ on-the-wire length counts. For example, on the wire, the Length field of a QUIC
 STREAM frame counts only the stream data, so it is logged in
 `raw.payload_length`.
 
-This document does not specify explicit header_length or trailer_length fields.
-In protocols without trailers, header_length can be calculated by subtracting
-the payload_length from the length. In protocols with trailers (e.g., QUIC's
-AEAD tag), documents that define event schemas SHOULD specify how to support
-header_length calculation.
+This document does not specify explicit `header_length` or `trailer_length`
+fields. In protocols without trailers, `header_length` can be calculated by
+subtracting the `payload_length` from the `length`. In protocols with trailers
+(e.g., QUIC's AEAD tag), documents that define event schemas SHOULD specify how
+to support `header_length` calculation.
 
 ### Truncated Values {#truncated-values}
 
@@ -1589,10 +1589,10 @@ cases.
 ## Loglevel Events {#loglevel-events}
 
 Text-based logging typically uses a small set of well-known levels or severities
-to log free-form strings. The loglevel event namespace provides events for the
+to log free-form strings. The `loglevel` event namespace provides events for the
 levels error, warning, info, debug, and verbose, so that implementations can
 replace their text-based logging with qlog. The namespace identifier is
-"loglevel". The event schema URI is `urn:ietf:params:qlog:events:loglevel`.
+`loglevel`. The event schema URI is `urn:ietf:params:qlog:events:loglevel`.
 
 ~~~ cddl
 LogLevelEventData = LogLevelError /
@@ -1684,9 +1684,9 @@ LogLevelVerbose = {
 Interoperability and benchmarking tests of a protocol implementation can change
 the test conditions over time. For example, the network bandwidth or latency can
 vary during the test, or the network can be disabled for a short time. The
-simulation namespace defines events that log when these conditions change, so
+`simulation` namespace defines events that log when these conditions change, so
 that they can be correlated with other events. The namespace identifier is
-"simulation". The event schema URI is `urn:ietf:params:qlog:events:simulation`.
+`simulation`. The event schema URI is `urn:ietf:params:qlog:events:simulation`.
 
 ~~~ cddl
 SimulationEventData = SimulationScenario /
