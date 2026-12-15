@@ -909,7 +909,7 @@ sources. For example, a server might log the events of all incoming connections
 to one large, streamed qlog file. Tools then need a way to separate the events
 of different logical entities.
 
-To do this, each event can carry a "group id" that names the conceptual "group"
+To do this, each event can carry a "group ID" that names the conceptual "group"
 it belongs to. A post-processing step can then extract the events of each group.
 A suitable identifier depends on the protocol and context. In the example above,
 the QUIC Original Destination Connection ID stays the same for the whole
@@ -928,7 +928,7 @@ GroupID = text
 ~~~
 {: #group-id-def title="GroupID definition"}
 
-JSON serialization example for events grouped either by QUIC Connection IDs, or
+JSON serialization example for events grouped either by QUIC connection IDs, or
 according to an endpoint-specific Quality of Service (QoS) logic that includes
 the service level:
 
@@ -1378,7 +1378,7 @@ QUICPacketDropped = {
 
 Some events relate to a single network "path", which is usually aligned with a
 four-tuple of IP addresses and ports. In some situations, such as during QUIC's
-Connection Migration or when a transport protocol can use multiple paths, it is
+connection migration or when a transport protocol can use multiple paths, it is
 useful to associate such events with a specific tuple. A tuple is identified by
 a TupleID.
 
@@ -1953,13 +1953,13 @@ sources (e.g., captures of encrypted packets):
 
 * IP addresses and transport protocol port numbers.
 
-* Session, Connection, or User identifiers e.g., QUIC Connection IDs ({{Section
+* Session, Connection, or User identifiers e.g., QUIC connection IDs ({{Section
   9.5 of ?RFC9000}}).
 
 * System-level information e.g., CPU, process, or thread identifiers.
 
-* Stored State e.g., QUIC address validation and retry tokens, TLS session
-  tickets, and HTTP cookies.
+* Stored State e.g., QUIC address validation tokens, TLS session tickets, and
+  HTTP cookies.
 
 * TLS decryption keys, passwords, and HTTP-level API access or authorization tokens.
 
@@ -2001,7 +2001,7 @@ are advised to:
 Implementations that write qlog files might derive file names using properties
 of the network protocol. This can help link an observed interaction with its
 corresponding qlog. For example, a qlog for a QUIC connection could use one of
-its Connection ID values in the filename.
+its connection ID values in the filename.
 
 However, using property values this way carries risks because they might not
 have sufficient uniqueness to avoid naming collisions, and they might be

@@ -886,7 +886,7 @@ The `trigger` field gives a general reason for dropping the packet, and the
 example situations for each trigger value include:
 
 - "internal_error": not initialized, out of memory
-- "rejected": limits reached, DDoS protection, unwilling to track more paths
+- "rejected": limits reached, DDoS protection, unwilling to track more tuples
 - "unsupported": unknown or unsupported version
 - "invalid": packet parsing or validation error
 - "duplicate": duplicate packet
@@ -1296,7 +1296,7 @@ QUICDatagramDataMoved = {
 
 ## datagram_dropped {#quic-datagramdropped}
 
-The `datagram_dropped` event indicates that QUIC DATAGRAM data (see
+The `datagram_dropped` event indicates that QUIC datagram data (see
 {{QUIC-DATAGRAM}}) was discarded locally, before sending or after reception. It
 has Base importance level.
 
@@ -1305,7 +1305,7 @@ indicates the reason for discarding the data. The `raw.length` field gives the
 number of bytes discarded. Because this event covers datagram data only, there
 are no packet or frame headers, and `raw.length` MUST reflect that.
 
-Received DATAGRAM data can be discarded while its packet is still acknowledged.
+Received datagram data can be discarded while its packet is still acknowledged.
 For drops of entire QUIC packets, use `packet_dropped` ({{quic-packetdropped}}).
 
 ~~~ cddl
@@ -1405,7 +1405,7 @@ migration ({{quic-migrationstateupdated}}). The endpoint that sends the
 PATH_CHALLENGE frames logs this event. The `tuple` field identifies the tuple
 being validated.
 
-Packet events show the start and success of a validation, but not the
+Packet-level events show the start and success of a validation, but not the
 endpoint's decision to stop it, which "failed" and "abandoned" record.
 
 The TupleValidationState values are:
@@ -1446,9 +1446,9 @@ TupleValidationState =
 The `migration_state_updated` event logs the progress of a connection
 migration; see {{Section 9 of QUIC-TRANSPORT}}. It has Extra importance level.
 
-Most details of a migration can be inferred from packet events, together with
-`tuple_assigned` events. However, it can be useful to log the progress of the
-migration, and any decisions made, in a single event. Both the endpoint that
+Most details of a migration can be inferred from packet-level events, together
+with `tuple_assigned` events. However, it can be useful to log the progress of
+the migration, and any decisions made, in a single event. Both the endpoint that
 migrates and its peer can log this event. Path validation of the new tuple is
 logged with `tuple_validation_updated` events ({{quic-tuplevalidationupdated}}).
 The `tuple` field identifies the tuple that the connection migrates to.
@@ -1859,17 +1859,15 @@ QUICECNStateUpdated = {
 }
 
 ECNState =
-    ; ECN testing in progress
     "testing" /
-    ; ECN state unknown, waiting for acknowledgements
-    ; for testing packets
     "unknown" /
-    ; ECN testing failed
     "failed" /
-    ; testing was successful
     "capable"
 ~~~
 {: #quic-ecnstateupdated-def title="QUICECNStateUpdated definition"}
+
+The ECNState values are the ECN states defined in {{Appendix A.4 of
+QUIC-TRANSPORT}}.
 
 The `trigger` field can be used to log why the state changed, for example which
 ECN validation check in {{Section 13.4.2 of QUIC-TRANSPORT}} failed.
