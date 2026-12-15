@@ -1297,8 +1297,8 @@ QUICDatagramDataMoved = {
 ## datagram_dropped {#quic-datagramdropped}
 
 The `datagram_dropped` event indicates that QUIC DATAGRAM data (see
-{{!RFC9221}}) was discarded locally, before sending or after reception. It has
-Base importance level.
+{{QUIC-DATAGRAM}}) was discarded locally, before sending or after reception. It
+has Base importance level.
 
 The `direction` field identifies the sending or receiving side, and `trigger`
 indicates the reason for discarding the data. The `raw.length` field MUST count
