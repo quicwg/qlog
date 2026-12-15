@@ -2630,10 +2630,11 @@ during the handshake; see {{Section 12.2 of QUIC-TRANSPORT}}. Neither QUIC nor
 UDP provides a way to tell which packets shared a datagram.
 
 To let tools match packet-level events to UDP datagram events, the optional
-`datagram_payload_checksum` field carries a 32-bit CRC32c of the UDP payload,
-calculated as described in {{Section 11.3 of !RFC9868}}. The UDP datagram
-events carry one checksum per datagram, in their `datagram_payload_checksums`
-field.
+`datagram_payload_checksum` field of the `packet_sent`, `packet_received`,
+`packet_dropped`, and `packet_buffered` events carries a 32-bit CRC32c of the
+UDP payload, calculated as described in {{Section 11.3 of !RFC9868}}. The
+`udp_datagrams_sent` and `udp_datagrams_received` events carry one checksum per
+datagram, in their `datagram_payload_checksums` field.
 
 # Security and Privacy Considerations
 
