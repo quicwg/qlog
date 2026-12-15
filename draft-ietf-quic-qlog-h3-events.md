@@ -71,8 +71,9 @@ This document defines a qlog event schema ({{Section 9 of QLOG-MAIN}})
 containing concrete events for the core HTTP/3 protocol {{RFC9114}} and selected
 extensions: Extended CONNECT ({{!EXTENDED-CONNECT=RFC9220}}), PRIORITY_UPDATE
 ({{Section 7 of !PRIORITIZATION=RFC9218}}), ORIGIN ({{!ORIGIN=RFC9412}}), and
-HTTP/3 Datagrams ({{Section 2.1 of !DGRAM-AND-CAPSULE=RFC9297}}). It also defines
-a schema for the HTTP Capsule Protocol ({{Section 3 of DGRAM-AND-CAPSULE}}).
+HTTP/3 Datagrams ({{Section 2.1 of !DGRAM-AND-CAPSULE=RFC9297}}). It also
+defines an event schema for the HTTP Capsule Protocol ({{Section 3 of
+DGRAM-AND-CAPSULE}}).
 
 This document defines two event namespaces: `http3` ({{schema-def}}) and
 `http` ({{http-schema-def}}). In each namespace, multiple events derive from
@@ -115,20 +116,21 @@ events without a known connection ({{Section 1.3 of QLOG-QUIC}}) applies.
 When they are logged without QUIC events, an implementation can assign a unique
 identifier to each HTTP/3 connection and use it as the value of the qlog
 `group_id` field; see {{Section 8.2 of QLOG-MAIN}}. The identifier can also be
-used as part of the qlog filename or file identifier, optionally suffixed by the
-vantage point type. For example, 5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog
-could contain the server-side trace of the connection with identifier
-5e1f0a8c3b2d4967. A locally generated random value in the filename, such as
-e5f30a7c91b2d648 in the example, avoids collisions between connections that
-share an identifier. See {{Section 14.3 of QLOG-MAIN}}.
+used as part of the qlog file name or file identifier, optionally suffixed by
+the vantage point type. For example,
+5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog could contain the server-side
+trace of the connection with identifier 5e1f0a8c3b2d4967. A locally generated
+random value in the file name, such as e5f30a7c91b2d648 in the example, avoids
+collisions between connections that share an identifier; see {{Section 14.3 of
+QLOG-MAIN}}.
 
 ## Notational Conventions
 
 {::boilerplate bcp14-tagged}
 
-The event and data structure definitions in this document are expressed
-in the Concise Data Definition Language {{!CDDL=RFC8610}} and its
-extensions described in {{Section 1.2 of QLOG-MAIN}}.
+The event and data structure definitions in this document are expressed in the
+Concise Data Definition Language {{!CDDL=RFC8610}} and the custom types defined
+in {{Section 1.2 of QLOG-MAIN}}.
 
 This document uses the following from {{QLOG-MAIN}}: the event namespace and
 event type concepts; the `name`, `data`, `group_id`, and time-related fields;
@@ -166,10 +168,9 @@ The namespace identifier itself is not affected by this requirement.
 
 # HTTP/3 Events {#h3-ev}
 
-HTTP/3 events extend the `$ProtocolEventData` extension point defined in
-{{Section 9.2 of QLOG-MAIN}}. Additionally, they allow for direct extensibility by their use of
-per-event extension points via the `$$` CDDL "group socket" syntax, as also
-described in {{Section 9.2 of QLOG-MAIN}}.
+HTTP/3 events extend the `$ProtocolEventData` type socket defined in {{Section
+9.2 of QLOG-MAIN}}. Each event definition also includes a `$$` group socket, so
+that other event schemas can add fields to it; see {{Section 9.2 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTP3EventData = HTTP3ParametersSet /
@@ -728,8 +729,8 @@ HTTP3Priority = text
 For a request stream, the `stream_id` field holds the Prioritized Element ID;
 for a push stream, the `push_id` field holds the Prioritized Element ID. An
 HTTP3Priority holds the Priority Field Value, which has the same representation
-as the Priority header field value, for example "u=5, i". See
-{{Section 7 of PRIORITIZATION}}.
+as the Priority header field value, for example "u=5, i"; see {{Section 7 of
+PRIORITIZATION}}.
 
 ### HTTP3OriginFrame
 
@@ -813,10 +814,9 @@ The namespace identifier itself is not affected by this requirement.
 
 # HTTP Events {#http-ev}
 
-HTTP events extend the `$ProtocolEventData` extension point defined in
-{{Section 9.2 of QLOG-MAIN}}. Additionally, they allow for direct extensibility by their use of
-per-event extension points via the `$$` CDDL "group socket" syntax, as also
-described in {{Section 9.2 of QLOG-MAIN}}.
+HTTP events extend the `$ProtocolEventData` type socket defined in {{Section 9.2
+of QLOG-MAIN}}. Each event definition also includes a `$$` group socket, so that
+other event schemas can add fields to it; see {{Section 9.2 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTPEventData = HTTPCapsuleCreated /
@@ -831,8 +831,8 @@ name.
 
 ## capsule_created {#http-capsulecreated}
 
-The `capsule_created` event is emitted when a Capsule is created (see
-{{Section 3 of DGRAM-AND-CAPSULE}}). It has Core importance level.
+The `capsule_created` event is emitted when a Capsule ({{Section 3 of
+DGRAM-AND-CAPSULE}}) is created. It has Core importance level.
 
 This event does not necessarily coincide with data being passed to the transport
 layer. In HTTP/3, Capsules are sent inside DATA frames, so the `frame_created`
@@ -851,8 +851,8 @@ HTTPCapsuleCreated = {
 
 ## capsule_parsed {#http-capsuleparsed}
 
-The `capsule_parsed` event is emitted when a Capsule is parsed (see
-{{Section 3 of DGRAM-AND-CAPSULE}}). It has Core importance level.
+The `capsule_parsed` event is emitted when a Capsule ({{Section 3 of
+DGRAM-AND-CAPSULE}}) is parsed. It has Core importance level.
 
 This event does not necessarily coincide with data being passed from the
 transport layer. In HTTP/3, Capsules are received inside DATA frames, so the
