@@ -1924,11 +1924,11 @@ vantage point.
 
 # Security and Privacy Considerations {#privacy}
 
-Protocols such as TLS {{?RFC8446}} and QUIC {{?RFC9000}} encrypt much of what
-they send, which limits what their wire image {{?RFC8546}} reveals to observers.
-Logging can record information that the wire image does not reveal, creating
-tension between observability, security and privacy, especially if data can be
-correlated across data sources.
+Protocols such as TLS {{?RFC9846}} and QUIC {{?QUIC-TRANSPORT=RFC9000}} encrypt
+much of what they send, which limits what their wire image {{?RFC8546}} reveals
+to observers. Logging can record information that the wire image does not
+reveal, creating tension between observability, security and privacy, especially
+if data can be correlated across data sources.
 
 The qlog format can record a broad and detailed range of data. Operators and
 implementers are responsible for deciding what to log, based on their
@@ -1953,7 +1953,7 @@ sources (e.g., captures of encrypted packets):
 * IP addresses and transport protocol port numbers.
 
 * Session, Connection, or User identifiers e.g., QUIC connection IDs ({{Section
-  9.5 of ?RFC9000}}).
+  9.5 of QUIC-TRANSPORT}}).
 
 * System-level information e.g., CPU, process, or thread identifiers.
 
