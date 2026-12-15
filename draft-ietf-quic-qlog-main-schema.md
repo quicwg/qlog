@@ -1071,15 +1071,14 @@ different value for a given field, this field MUST NOT be added to
 Concrete event types, as well as related data types, are grouped in event
 namespaces which in turn are defined in one or multiple event schemas.
 
-As an example, the `QUICPacketSent` and `PacketHeader` event and data types
-would be part of the `quic` namespace, which is defined in an event schema with
-URI `urn:ietf:params:qlog:events:quic`. A later extension that adds a new QUIC
-frame `QUICNewFrame` would also be part of the `quic` namespace, but defined in
-a new event schema with URI
-`urn:ietf:params:qlog:events:quic#new-frame-extension`. Similarly, the first
-document that defines qlog events for a new hypothetical protocol called "IPoAC"
-would define and register both the new event namespace `ipoac` and the event
-schema URI `urn:ietf:params:qlog:events:ipoac`.
+As an example, the QUICPacketSent and PacketHeader event and data types would be
+part of the `quic` namespace, which is defined in an event schema with URI
+`urn:ietf:params:qlog:events:quic`. A later extension that adds a new QUIC frame
+QUICNewFrame would also be part of the `quic` namespace, but defined in a new
+event schema with URI `urn:ietf:params:qlog:events:quic#new-frame-extension`.
+Similarly, the first document that defines qlog events for a new hypothetical
+protocol called "IPoAC" would define and register both the new event namespace
+`ipoac` and the event schema URI `urn:ietf:params:qlog:events:ipoac`.
 
 Concrete event types MUST belong to a single event namespace and MUST have an
 event type identifier that uses the identifier syntax; see {{identifiers}}.
@@ -1217,7 +1216,7 @@ By convention, the socket name is the namespace identifier, a hyphen, the event
 type identifier with each "_" removed, and the suffix `-extension`. For example,
 the `quic:packet_sent` event uses `$$quic-packetsent-extension`. A data type
 that is not event data uses its CDDL type name in lowercase in place of the
-event type identifier. For example, `PacketHeader` uses
+event type identifier. For example, PacketHeader uses
 `$$quic-packetheader-extension`. A plug uses the socket name that the original
 definition declares, so a definition can use a different name. For example, a
 different name avoids two definitions that share a socket.

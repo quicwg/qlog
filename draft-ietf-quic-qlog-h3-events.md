@@ -527,7 +527,7 @@ HTTP3DataFrame = {
 ### HTTP3HeadersFrame
 
 The payload of an HTTP/3 HEADERS frame is the QPACK-encoding of an HTTP field
-section; see {{Section 7.2.2 of RFC9114}}. `HTTP3HeadersFrame`, in contrast,
+section; see {{Section 7.2.2 of RFC9114}}. HTTP3HeadersFrame, in contrast,
 contains the HTTP field section without QPACK encoding.
 
 ~~~ cddl
@@ -582,18 +582,17 @@ would be represented in a JSON serialization as:
 ~~~
 {: #h3-headersframe-ex title="HTTP3HeadersFrame example"}
 
-{{Section 5 of RFC9110}} defines the characters allowed in HTTP field names
-and values, and a message that uses other characters is malformed; see
-{{Section 4.1.2 of RFC9114}}. It can however be useful to also log these
-invalid HTTP fields. The `name` and `value` fields of `HTTP3HTTPField` hold the
-field name or value decoded as UTF-8. A name or value that is not valid UTF-8,
-such as a field value containing obs-text ({{Section 5.5 of RFC9110}}), cannot
-be held in these fields without loss. Implementations SHOULD log such a name or
-value in the `name_bytes` or `value_bytes` field, which holds the bytes as
-received.
-An instance of `HTTP3HTTPField` MUST include either the `name` or `name_bytes`
-field and MAY include both. An `HTTP3HTTPField` MAY include a `value` or
-`value_bytes` field or neither.
+{{Section 5 of RFC9110}} defines the characters allowed in HTTP field names and
+values, and a message that uses other characters is malformed; see {{Section
+4.1.2 of RFC9114}}. It can however be useful to also log these invalid HTTP
+fields. The `name` and `value` fields of HTTP3HTTPField hold the field name or
+value decoded as UTF-8. A name or value that is not valid UTF-8, such as a field
+value containing obs-text ({{Section 5.5 of RFC9110}}), cannot be held in these
+fields without loss. Implementations SHOULD log such a name or value in the
+`name_bytes` or `value_bytes` field, which holds the bytes as received. An
+instance of HTTP3HTTPField MUST include either the `name` or `name_bytes` field
+and MAY include both. An HTTP3HTTPField MAY include a `value` or `value_bytes`
+field or neither.
 
 ### HTTP3CancelPushFrame
 
