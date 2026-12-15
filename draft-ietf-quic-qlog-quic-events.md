@@ -442,50 +442,42 @@ QUICConnectionStateUpdated = {
 }
 
 BaseConnectionStates =
-    ; Initial packet sent/received
     "attempted" /
-
-    ; Handshake packet sent/received
     "handshake_started" /
-
-    ; Both sent a TLS Finished message
-    ; and verified the peer's TLS Finished message
-    ; 1-RTT packets can be sent
-    ; RFC 9001 Section 4.1.1
     "handshake_complete" /
-
-    ; CONNECTION_CLOSE sent/received,
-    ; stateless reset received or idle timeout
     "closed"
 
 GranularConnectionStates =
-    ; RFC 9000 Section 8.1
-    ; client sent Handshake packet OR
-    ; client used connection ID chosen by the server OR
-    ; client used valid address validation token
     "peer_validated" /
-
-    ; 1-RTT data can be sent by the server,
-    ; but handshake is not done yet
-    ; (server has sent TLS Finished; sometimes called 0.5 RTT data)
     "early_write" /
-
-    ; HANDSHAKE_DONE sent/received.
-    ; RFC 9001 Section 4.1.2
     "handshake_confirmed" /
-
-    ; CONNECTION_CLOSE sent
     "closing" /
-
-    ; CONNECTION_CLOSE or Stateless Reset received
     "draining" /
-
-    ; draining or closing period done, connection state discarded
     "closed"
 
 $ConnectionState /= BaseConnectionStates / GranularConnectionStates
 ~~~
 {: #quic-connectionstateupdated-def title="QUICConnectionStateUpdated definition"}
+
+The BaseConnectionStates values are:
+
+* "attempted": an Initial packet was sent or received.
+* "handshake_started": a Handshake packet was sent or received.
+* "handshake_complete": {{Section 4.1.1 of QUIC-TLS}}
+* "closed": a CONNECTION_CLOSE frame was sent or received, a Stateless Reset was
+  received, or the idle timeout expired.
+
+The GranularConnectionStates values are:
+
+* "peer_validated": {{Section 8.1 of QUIC-TRANSPORT}}
+* "early_write": the server can send 1-RTT data because it has sent its TLS
+  Finished message, but the handshake is not complete. This data is sometimes
+  called 0.5-RTT data.
+* "handshake_confirmed": {{Section 4.1.2 of QUIC-TLS}}
+* "closing": {{Section 10.2.1 of QUIC-TRANSPORT}}
+* "draining": {{Section 10.2.2 of QUIC-TRANSPORT}}
+* "closed": the closing or draining state ended, and the endpoint discarded the
+  connection state.
 
 The `connection_state_updated` event overlaps with the `connection_closed` and
 `connection_started` events, and with the frames logged in events such as
