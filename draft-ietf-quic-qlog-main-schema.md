@@ -827,7 +827,7 @@ Example of a log using the "relative_to_epoch" format:
   }
 ]
 ~~~
-{: title="Relative to epoch timestamps"}
+{: title="Relative-to-epoch timestamps"}
 
 Example of a log using the "relative_to_previous_event" format:
 
@@ -1151,7 +1151,7 @@ URI with a domain name.
   "https://example.com/032025/cucumber.html"
 ]
 ~~~
-{: title="Example event_schemas serialization"}
+{: title="event_schemas serialization example"}
 
 ## Event Schema URIs {#event-schema-uris}
 
@@ -1248,7 +1248,7 @@ MyNSEventX = {
     ? additional_field_c: text
 }
 ~~~~~~~~
-{: #group-socket-ex title="Example of using a generic CDDL group socket to extend an existing event data definition"}
+{: #group-socket-ex title="Group socket extension example"}
 
 The `data` field of the Event type ({{event-def}}) has the type socket
 `$ProtocolEventData`, an open enum of the types allowed for `data`. Each new
@@ -1277,7 +1277,7 @@ $ProtocolEventData /= MyNSEvent1 / MyNSEvent2
 ; the "data" field of a qlog event can now also be of type
 ; MyNSEvent1 and MyNSEvent2
 ~~~~~~~~
-{: #protocol-event-data-ex title="ProtocolEventData extension"}
+{: #protocol-event-data-ex title="ProtocolEventData extension example"}
 
 Event schemas defining new qlog events MUST extend `$ProtocolEventData` with
 their event data types, so that the combined CDDL of several event schemas can
@@ -1336,7 +1336,7 @@ $$quic-packetsent-extension //= (
   }
 }
 ~~~~~~~~
-{: #data-field-ex title="Example of an extended data field for a conceptual QUIC packet_sent event"}
+{: #data-field-ex title="Extended data field example"}
 
 ### Triggers
 
