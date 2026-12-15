@@ -202,8 +202,8 @@ events. Furthermore, `stream_data_moved` events can appear before
 `frame_parsed` events because implementations need to read data from a stream
 in order to parse the frame header.
 
-The concrete HTTP/3 event types are further defined below, their type identifier
-is the heading name.
+The concrete HTTP/3 event types are defined below; each identifier is the
+heading name.
 
 ## parameters_set {#h3-parametersset}
 
@@ -296,8 +296,9 @@ integer type. If the logger does not recognize the type, `stream_type` can be
 "reserved". In both cases, `stream_type_value` then holds the numerical value;
 see {{Section 9.4 of QLOG-MAIN}}.
 
-The generic `$HTTP3StreamType` is defined here as a CDDL "type socket" extension
-point. It can be extended to support additional HTTP/3 stream types.
+The generic `$HTTP3StreamType` is defined as a CDDL "type socket" extension
+point. Event schemas add HTTP/3 stream types to it with the `/=` operator; see
+{{Section 9.2 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTP3StreamTypeSet = {
@@ -320,8 +321,8 @@ $HTTP3StreamType /= "request" /
 ~~~
 {: #h3-streamtypeset-def title="HTTP3StreamTypeSet definition"}
 
-For a push stream, the `associated_push_id` field holds the Push ID that
-follows the stream type; see {{Section 6.2.2 of RFC9114}}.
+For a push stream, the `associated_push_id` field holds the push ID that follows
+the stream type; see {{Section 6.2.2 of RFC9114}}.
 
 ## priority_updated {#h3-priorityupdated}
 
@@ -357,7 +358,7 @@ HTTP3PriorityUpdated = {
 {: #h3-priorityupdated-def title="HTTP3PriorityUpdated definition"}
 
 For a request stream, the `stream_id` field holds the stream ID; for a push
-stream, the `push_id` field holds the Push ID.
+stream, the `push_id` field holds the push ID.
 
 ## frame_created {#h3-framecreated}
 
@@ -825,8 +826,8 @@ $ProtocolEventData /= HTTPEventData
 ~~~
 {: #http-events-def title="HTTPEventData definition and ProtocolEventData extension"}
 
-The concrete HTTP event types are further defined below, their type identifier
-is the heading name.
+The concrete HTTP event types are defined below; each identifier is the heading
+name.
 
 ## capsule_created {#http-capsulecreated}
 
