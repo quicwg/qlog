@@ -231,7 +231,7 @@ packet being sent or received. This document declares an abstract Event class
 events derive from. Concrete events are defined by event schemas that declare or
 extend a namespace, which contains one or more related event types or their
 extensions. For example, this document defines two event schemas for two generic
-event namespaces `loglevel` and `simulation` (see {{generic-event-schema}}).
+event namespaces `loglevel` and `simulation`; see {{generic-event-schema}}.
 
 ## Default Values {#default-values}
 
@@ -248,8 +248,8 @@ field keeps its value from an earlier event.
 
 # Abstract LogFile Class {#abstract-logfile}
 
-A log file contains a collection of related events. The abstract LogFile class
-({{abstract-logfile-def}}) contains the fields common to all log files. Each
+A qlog file contains a collection of related events. The abstract LogFile class
+({{abstract-logfile-def}}) contains the fields common to all qlog files. Each
 concrete log file schema derives from it using the CDDL unwrap operator (~) and
 can extend it with its own semantics and custom fields.
 
@@ -272,7 +272,7 @@ format using a media type {{!RFC2046}}. It is case-insensitive.
 
 To make qlog files and their serialization format easier to identify, the
 `file_schema` and `serialization_format` fields and their values SHOULD be in
-the first 256 bytes of the log file.
+the first 256 bytes of the file.
 
 The optional `title` and `description` fields provide additional free-text
 information about the file.
@@ -603,10 +603,10 @@ privacy.
 
 Meaning of the different values for the `flow` field:
 
-  * "client" indicates that this vantage point follows client data flow
-    semantics (a "packet sent" event goes in the direction of the server).
-  * "server" indicates that this vantage point follows server data flow
-    semantics (a "packet sent" event goes in the direction of the client).
+  * "client" indicates that the events follow the client's perspective (a
+    "packet sent" event goes in the direction of the server).
+  * "server" indicates that the events follow the server's perspective (a
+    "packet sent" event goes in the direction of the client).
   * "unknown" indicates that the flow's direction is unknown.
 
 If `vantage_point` contains "unknown" values, a tool can infer the semantics
@@ -1091,7 +1091,7 @@ Namespaces are mutable and MAY be extended with new events.
 The value of a qlog event `name` field MUST be the concatenation of namespace
 identifier, colon (":"), and event type identifier (for example:
 `quic:packet_sent`). A `name` without this form is malformed; see {{tooling}}.
-The resulting concatenation MUST be globally unique, so log files can contain
+The resulting concatenation MUST be globally unique, so qlog files can contain
 events from multiple event schemas without the risk of name collisions. The
 designated expert checks this for the event types listed in the registry; see
 {{event-schema-reg}}. A (private or non-standard) event schema that does not
@@ -1100,8 +1100,8 @@ list its event types there cannot rely on its event names being unique.
 A single event schema contains exactly one of the following:
 
 * A definition for a new event namespace
-* An extension of an existing namespace (adding new events/data types and/or
-  extending existing events/data types within the namespace with new fields)
+* An extension of an existing namespace, which adds new events or data types,
+  adds fields to existing ones, or both
 
 A single document can define multiple event schemas. For example, this document
 defines the `loglevel` and `simulation` event schemas; see {{loglevel-events}}
@@ -1137,8 +1137,8 @@ In the following hypothetical example, a qlog trace contains events belonging to
 * Events from three private event schemas, detailing definitions for and
   extensions to two namespaces (`pickle` and `cucumber`)
 
-The standardized schema URIs use a URN format; the private schemas use a URI
-with a domain name.
+The standardized event schema URIs use a URN format; private event schemas use a
+URI with a domain name.
 
 ~~~
 "event_schemas": [
@@ -1281,10 +1281,10 @@ $ProtocolEventData /= MyNSEvent1 / MyNSEvent2
 {: #protocoleventdata-def title="ProtocolEventData extension"}
 
 Event schemas defining new qlog events MUST extend `$ProtocolEventData` with
-their event data types, so that aggregated qlog schemas can be validated
-automatically. They SHOULD also add a `* $$NAMESPACE-EVENTTYPE-extension` group
-socket to each new event data definition, so that other event schemas can extend
-it.
+their event data types, so that the combined CDDL of several event schemas can
+be validated automatically. They SHOULD also add a `*
+$$NAMESPACE-EVENTTYPE-extension` group socket to each new event data definition,
+so that other event schemas can extend it.
 
 {{data-ex}} shows both extension points in use for a conceptual QUIC
 `packet_sent` event:
@@ -1404,12 +1404,12 @@ that use the `tuple` field. Implementers are for example free to encode or
 serialize tuple information directly into the TupleID's contents or to log
 associated info in a separate event. For example, QUIC defines a `tuple` field
 for packet-level events and has the `tuple_assigned` event to couple the TupleID
-contents to a specific tuple configuration, see {{Section 4.6 of QLOG-QUIC}}.
+contents to a specific tuple configuration; see {{Section 4.6 of QLOG-QUIC}}.
 
 ## Event Importance Levels {#importance}
 
-qlog defines three event importance levels, in decreasing order of importance
-and expected usage:
+This document defines three event importance levels, in decreasing order of
+importance and expected usage:
 
 * Core
 * Base
@@ -1431,9 +1431,9 @@ Extra-level events are mostly useful for low-level debugging of the
 implementation, rather than the protocol. They allow fine-grained tracking of
 internal behavior.
 
-Implementations might omit some details from events, such as frame contents,
-for performance or privacy reasons (see {{privacy}}). In that case, logging
-other events can recover some of the missing information. For example, a QUIC
+Implementations might omit some details from events, such as frame contents, for
+performance or privacy reasons; see {{privacy}}. In that case, logging other
+events can recover some of the missing information. For example, a QUIC
 implementation can omit the details of STREAM frames from its `packet_received`
 events and log `stream_state_updated` events instead.
 
@@ -1474,8 +1474,8 @@ holds the raw bytes. That second field is named after the text field with a
 Event definitions can include most of the raw wire image, such as byte lengths
 and byte values, for example to investigate or tune packetization behavior, or
 to measure encoding and framing overhead. These fields are not always needed,
-can be large, and can have a considerable privacy and security impact (see
-{{privacy}}). Event definitions group them in an optional field named `raw` of
+can be large, and can have a considerable privacy and security impact; see
+{{privacy}}. Event definitions group them in an optional field named `raw` of
 type RawInfo. The meaning of entities, headers, trailers, and payloads depends
 on the protocol.
 
@@ -1498,7 +1498,7 @@ All fields in RawInfo are defined as optional. It is acceptable to log any field
 without the others. Logging length related fields and omitting the `data` field
 permits protocol debugging without the risk of logging potentially sensitive
 data. The `data` field, if logged, is not required to contain the contents of a
-full entity and can be truncated, see {{truncated-values}}. The length fields,
+full entity and can be truncated; see {{truncated-values}}. The length fields,
 if logged, SHOULD indicate the actual lengths as defined above, even if the
 `data` field is omitted or truncated.
 
@@ -1523,9 +1523,9 @@ privacy. For example, logging only the first 100 bytes of an HTTP response body
 can be enough to identify the file it contained.
 
 The original length of a truncated value cannot be derived from the value
-itself, so a schema definition can pair a `hexstring` field with a separate
-length field, as RawInfo does. The length field keeps the original length when
-the value is truncated, and lets the value be omitted entirely, for example for
+itself, so an event schema can pair a `hexstring` field with a separate length
+field, as RawInfo does. The length field keeps the original length when the
+value is truncated, and lets the value be omitted entirely, for example for
 privacy or security reasons.
 
 If the full value is logged, the length field can be left out to reduce
@@ -1603,7 +1603,7 @@ LogLevelEventData = LogLevelError /
 
 $ProtocolEventData /= LogLevelEventData
 ~~~
-{: #loglevel-events-def title="LogLevelEventData and ProtocolEventData extension"}
+{: #loglevel-events-def title="LogLevelEventData definition and ProtocolEventData extension"}
 
 The event types are defined below; each identifier is the heading name.
 
@@ -1694,7 +1694,7 @@ SimulationEventData = SimulationScenario /
 
 $ProtocolEventData /= SimulationEventData
 ~~~
-{: #sim-events-def title="SimulationEventData and ProtocolEventData extension"}
+{: #sim-events-def title="SimulationEventData definition and ProtocolEventData extension"}
 
 The event types are defined below; each identifier is the heading name.
 
@@ -1758,7 +1758,7 @@ Both formats use UTF-8, as required by {{Section 8.1 of !RFC8259}} and
 mapping defined in {{Appendix E of CDDL}} SHOULD be used, except that uint64
 values can be encoded as JSON strings; see {{json-interop}}.
 
-The `serialization_format` field ({{abstract-logfile}}) of a log file holds the
+The `serialization_format` field ({{abstract-logfile}}) of a qlog file holds the
 media type of its format, as given in {{format-json}} and {{format-json-seq}}.
 
 ## qlog to JSON Mapping {#format-json}
@@ -1931,13 +1931,13 @@ Logging can record information that the wire image does not reveal, creating
 tension between observability, security and privacy, especially if data can be
 correlated across data sources.
 
-qlog can record a broad and detailed range of data. Operators and implementers
-are responsible for deciding what to log, based on their requirements and
-constraints. Logged data can be compromised ({{Section 5.1.2 of ?RFC6973}}),
-which risks the privacy of all participants. Participants who rely on protocol
-features, such as encryption, to protect their data can be exposed through
-logging to privacy risks that they are unaware of and cannot assess or respond
-to.
+The qlog format can record a broad and detailed range of data. Operators and
+implementers are responsible for deciding what to log, based on their
+requirements and constraints. Logged data can be compromised ({{Section 5.1.2 of
+?RFC6973}}), which risks the privacy of all participants. Participants who rely
+on protocol features, such as encryption, to protect their data can be exposed
+through logging to privacy risks that they are unaware of and cannot assess or
+respond to.
 
 ## Data at Risk {#data-at-risk}
 
@@ -2001,7 +2001,7 @@ are advised to:
 Implementations that write qlog files might derive file names using properties
 of the network protocol. This can help link an observed interaction with its
 corresponding qlog. For example, a qlog for a QUIC connection could use one of
-its connection ID values in the filename.
+its connection ID values in the file name.
 
 However, using property values this way carries risks because they might not
 have sufficient uniqueness to avoid naming collisions, and they might be

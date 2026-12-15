@@ -42,9 +42,8 @@ informative:
 
 --- abstract
 
-This document describes a qlog event schema containing concrete qlog event
-definitions and their metadata for the core QUIC protocol and selected
-extensions.
+This document defines a qlog event schema containing concrete events for the
+core QUIC protocol and selected extensions.
 
 --- note_Note_to_Readers
 
@@ -62,16 +61,15 @@ of this document.
 This document defines a qlog event schema ({{Section 9 of QLOG-MAIN}})
 containing concrete events for the core QUIC protocol (see
 {{!QUIC-TRANSPORT=RFC9000}}, {{!QUIC-RECOVERY=RFC9002}}, and
-{{!QUIC-TLS=RFC9001}}) and some of its extensions (see
-{{!QUIC-DATAGRAM=RFC9221}}, {{!GREASEBIT=RFC9287}}, {{!QUIC-VN=RFC9368}}, and
+{{!QUIC-TLS=RFC9001}}) and selected extensions (see {{!QUIC-DATAGRAM=RFC9221}},
+{{!GREASEBIT=RFC9287}}, {{!QUIC-VN=RFC9368}}, and
 {{!RESET-STREAM-AT=I-D.ietf-quic-reliable-stream-reset}}).
 
-
-The event namespace with identifier `quic` is defined; see {{schema-def}}. In
-this namespace multiple events derive from the qlog abstract Event class
-({{Section 8 of QLOG-MAIN}}), each extending the `data` field and defining their
-`name` field values and semantics. The data types that the events use are
-defined in {{quic-data-types}}.
+This document defines the `quic` event namespace ({{schema-def}}). In this
+namespace multiple events derive from the qlog abstract Event class ({{Section 8
+of QLOG-MAIN}}), each extending the `data` field and defining their `name` field
+values and semantics. The data types that the events use are defined in
+{{quic-data-types}}.
 
 ## Use of Group IDs
 
@@ -84,13 +82,13 @@ Because the client chooses the ODCID, two connections can share one. A server
 that logs several connections in one trace can add a locally generated random
 value to the `group_id`; see {{Section 8.2 of QLOG-MAIN}}.
 
-The ODCID can also be used as part of the qlog filename or file identifier,
+The ODCID can also be used as part of the qlog file name or file identifier,
 optionally suffixed by the vantage point type. For example,
 5e1f0a8c3b2d4967_server_e5f30a7c91b2d648.qlog could contain the server-side
-trace of the connection with ODCID 5e1f0a8c3b2d4967. A locally generated
-random value in the filename, such as e5f30a7c91b2d648 in the example, avoids
-collisions between connections that share an ODCID. See
-{{Section 14.3 of QLOG-MAIN}}.
+trace of the connection with ODCID 5e1f0a8c3b2d4967. A locally generated random
+value in the file name, such as e5f30a7c91b2d648 in the example, avoids
+collisions between connections that share an ODCID; see {{Section 14.3 of
+QLOG-MAIN}}.
 
 ## Raw Packet and Frame Information
 
@@ -136,9 +134,9 @@ options include:
 
 {::boilerplate bcp14-tagged}
 
-The event and data structure definitions in this document are expressed
-in the Concise Data Definition Language {{!CDDL=RFC8610}} and its
-extensions described in {{Section 1.2 of QLOG-MAIN}}.
+The event and data structure definitions in this document are expressed in the
+Concise Data Definition Language {{!CDDL=RFC8610}} and the custom types defined
+in {{Section 1.2 of QLOG-MAIN}}.
 
 This document uses the following from {{QLOG-MAIN}}: the event namespace and
 event type concepts; the `name`, `data`, `group_id`, and time-related fields;
@@ -171,7 +169,7 @@ As is the case for {{QLOG-MAIN}}, the qlog schema definitions in this document
 are intentionally agnostic to serialization formats. The choice of format is an
 implementation decision.
 
-# Event Schema Definition {#schema-def}
+# QUIC Event Schema Definition {#schema-def}
 
 This document describes how the core QUIC protocol and selected extensions can
 be expressed in qlog using a newly defined event schema. Per the requirements in
@@ -194,7 +192,7 @@ The namespace identifier itself is not affected by this requirement.
 # QUIC Event Overview
 
 {{quic-events}} summarizes the `name` value of each event type that is defined
-in this specification.
+in this document.
 
 | Name value                            | Importance |  Definition |
 |:--------------------------------------|:-----------| :------------|
@@ -238,10 +236,9 @@ in this specification.
 | quic:ecn_state_updated            | Extra      | {{quic-ecnstateupdated}} |
 {: #quic-events title="QUIC Events"}
 
-QUIC events extend the `$ProtocolEventData` extension point defined in
-{{Section 9.2 of QLOG-MAIN}}. Additionally, they allow for direct extensibility by their use of
-per-event extension points via the `$$` CDDL "group socket" syntax, as also
-described in {{Section 9.2 of QLOG-MAIN}}.
+QUIC events extend the `$ProtocolEventData` type socket defined in {{Section 9.2
+of QLOG-MAIN}}. Each event definition also includes a `$$` group socket, so that
+other event schemas can add fields to it; see {{Section 9.2 of QLOG-MAIN}}.
 
 ~~~ cddl
 QuicEventData = QUICServerListening /
@@ -331,8 +328,8 @@ QUICConnectionStarted = {
 ~~~
 {: #quic-connectionstarted-def title="QUICConnectionStarted definition"}
 
-All fields of TupleEndpointInfo ({{tupleendpointinfo}}) are optional, so a
-stack that cannot log IP addresses or ports ({{ipaddressport}}) can log
+All fields of TupleEndpointInfo ({{tupleendpointinfo}}) are optional, so an
+implementation that cannot log IP addresses or ports ({{ipaddressport}}) can log
 `local` and `remote` with only the fields it knows, such as `connection_ids`.
 
 ## connection_closed {#quic-connectionclosed}
@@ -641,7 +638,7 @@ it has no default. A `parameters_set` event that includes a setting replaces
 its previous value; settings that the event omits keep their values.
 
 The `grease_quic_bit` and `reset_stream_at` settings are true if the transport
-parameter is present, and default to false.
+parameter is present. They default to false.
 
 The `version_information` setting holds the Chosen Version and Available
 Versions from the version_information transport parameter; see {{Section 3 of
@@ -801,11 +798,11 @@ The `is_mtu_probe_packet` field defaults to false.
 If the packet is not part of normal transmission, the `trigger` field shows why
 it was sent:
 
-- "retransmit_reordered": {{Section 6.1.1 of QUIC-RECOVERY}}
-- "retransmit_timeout": {{Section 6.1.2 of QUIC-RECOVERY}}
-- "pto_probe": {{Section 6.2.4 of QUIC-RECOVERY}}
-- "retransmit_crypto": {{Section 6.2.3 of QUIC-RECOVERY}}
-- "cc_bandwidth_probe": a congestion controller probe for available bandwidth
+* "retransmit_reordered": {{Section 6.1.1 of QUIC-RECOVERY}}
+* "retransmit_timeout": {{Section 6.1.2 of QUIC-RECOVERY}}
+* "pto_probe": {{Section 6.2.4 of QUIC-RECOVERY}}
+* "retransmit_crypto": {{Section 6.2.3 of QUIC-RECOVERY}}
+* "cc_bandwidth_probe": a congestion controller probe for available bandwidth
 
 ## packet_received {#quic-packetreceived}
 
@@ -877,16 +874,16 @@ The `trigger` field gives a general reason for dropping the packet, and the
 `details` field can hold additional implementation-specific information. Some
 example situations for each trigger value include:
 
-- "internal_error": not initialized, out of memory
-- "rejected": limits reached, DDoS protection, unwilling to track more tuples
-- "unsupported": unknown or unsupported version
-- "invalid": packet parsing or validation error
-- "duplicate": duplicate packet
-- "connection_unknown": packet does not relate to a known connection or
+* "internal_error": not initialized, out of memory
+* "rejected": limits reached, DDoS protection, unwilling to track more tuples
+* "unsupported": unknown or unsupported version
+* "invalid": packet parsing or validation error
+* "duplicate": duplicate packet
+* "connection_unknown": packet does not relate to a known connection or
   connection ID
-- "decryption_failure": decryption failed
-- "keys_unavailable": decryption keys were unavailable
-- "general": situations not clearly covered in the other categories
+* "decryption_failure": decryption failed
+* "keys_unavailable": decryption keys were unavailable
+* "general": situations not clearly covered in the other categories
 
 Packets dropped as "unsupported" or "connection_unknown" often cannot be tied to
 a connection; see {{handling-unknown-connections}}.
@@ -1104,7 +1101,8 @@ Most GranularStreamStates are stream states from {{QUIC-TRANSPORT}}:
   "send", "data_sent", and "reset_sent".
 * The receiving-side states ({{Section 3.2 of QUIC-TRANSPORT}}) are "receive",
   "size_known", "data_read", and "reset_read".
-* The states "data_received" and "reset_received" occur on both sides.
+* The states "data_received" and "reset_received" occur on both sides
+  ({{Sections 3.1 and 3.2 of QUIC-TRANSPORT}}).
 
 The "destroyed" state is defined by qlog: the implementation has freed the
 stream's state.
@@ -1534,8 +1532,8 @@ The `timer_id` field distinguishes timers of the same type. For a recovery
 timer, the `packet_number_space` field gives the packet number space that the
 timer applies to.
 
-If `event_type` is "set", the `delta` field holds the time in milliseconds from
-this event's timestamp until the timer expires.
+If `event_type` is "set", the `delta` field holds the time from this event's
+timestamp until the timer expires.
 
 # Security Events {#sec-ev}
 
@@ -1657,9 +1655,9 @@ QUICRecoveryParametersSet = {
 
 The `congestion_controller` field contains the name of the congestion control
 algorithm, for example "newreno" for the algorithm in {{Section 7 of
-QUIC-RECOVERY}}. This document does not define values for this field. Stacks can
-implement the same algorithm differently, so the same name in traces from two
-stacks does not mean that they behave the same.
+QUIC-RECOVERY}}. This document does not define values for this field.
+Implementations can realize the same algorithm differently, so the same name in
+traces from two implementations does not mean that they behave the same.
 
 The congestion control fields of this event apply to any congestion controller
 that has a parameter with the same meaning. For example,
@@ -1733,11 +1731,11 @@ detection and recovery algorithms, can be added through
 The `congestion_state_updated` event indicates when the congestion controller
 enters a new state that changes its behavior. It has Base importance level.
 
-This document does not define values for the event's fields. Congestion
-control algorithms have different states and different causes for moving
-between them, and stacks can implement the same algorithm differently. For
-example, the NewReno controller in {{Section 7.3 of QUIC-RECOVERY}} has three
-states: slow start, recovery, and congestion avoidance.
+This document does not define values for the event's fields. Congestion control
+algorithms have different states and different causes for moving between them,
+and implementations can realize the same algorithm differently. For example, the
+NewReno controller in {{Section 7.3 of QUIC-RECOVERY}} has three states: slow
+start, recovery, and congestion avoidance.
 
 ~~~ cddl
 QUICCongestionStateUpdated = {
@@ -1794,9 +1792,9 @@ probe. The loss of such a packet is not a reliable sign of congestion; see
 The `trigger` field SHOULD be logged. Its value shows how loss detection
 declared the packet lost:
 
-- "reordering_threshold": {{Section 6.1.1 of QUIC-RECOVERY}}
-- "time_threshold": {{Section 6.1.2 of QUIC-RECOVERY}}
-- "pto_expired": the probe timeout expired, and the sender declared the packet
+* "reordering_threshold": {{Section 6.1.1 of QUIC-RECOVERY}}
+* "time_threshold": {{Section 6.1.2 of QUIC-RECOVERY}}
+* "pto_expired": the probe timeout expired, and the sender declared the packet
   lost instead of sending a probe; see {{Section 6.2.4 of QUIC-RECOVERY}}
 
 ## marked_for_retransmit {#quic-markedforretransmit}
@@ -1937,7 +1935,7 @@ IPAddressPort = {
 ~~~
 {: #ipaddressport-def title="IPAddressPort definition"}
 
-Some QUIC stacks do not handle sockets directly, so they cannot log IP
+Some QUIC implementations do not handle sockets directly, so they cannot log IP
 addresses or ports.
 
 The `ip` field holds the IP address as text, such as "192.0.2.1" for IPv4 or
