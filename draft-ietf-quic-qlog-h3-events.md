@@ -75,36 +75,36 @@ HTTP/3 Datagrams ({{Section 2.1 of !DGRAM-AND-CAPSULE=RFC9297}}). It also
 defines an event schema for the HTTP Capsule Protocol ({{Section 3 of
 DGRAM-AND-CAPSULE}}).
 
-This document defines two event namespaces: `http3` ({{schema-def}}) and
-`http` ({{http-schema-def}}). In each namespace, multiple events derive from
+This document defines two event namespaces: `http3` ({{http3-schema}}) and
+`http` ({{http-schema}}). In each namespace, multiple events derive from
 the qlog abstract Event class ({{Section 8 of QLOG-MAIN}}), each extending the
 `data` field and defining their `name` field values and semantics.
 
-{{h3-events}} summarizes the `name` value of each event type in the `http3`
-namespace. The data types that the events use are defined in {{h3-data-types}}
+{{http3-event-table}} summarizes the `name` value of each event type in the `http3`
+namespace. The data types that the events use are defined in {{http3-data-types}}
 and {{http-data-types}}.
 
 | Name value                   | Importance |  Definition |
 |:-----------------------------|:-----------|:------------|
-| http3:parameters_set         | Base       | {{h3-parametersset}} |
-| http3:parameters_restored    | Base       | {{h3-parametersrestored}} |
-| http3:stream_type_set        | Base       | {{h3-streamtypeset}} |
-| http3:priority_updated       | Base       | {{h3-priorityupdated}} |
-| http3:frame_created          | Core       | {{h3-framecreated}} |
-| http3:frame_parsed           | Core       | {{h3-frameparsed}} |
-| http3:datagram_created       | Base       | {{h3-datagramcreated}} |
-| http3:datagram_parsed        | Base       | {{h3-datagramparsed}} |
-| http3:push_resolved          | Extra      | {{h3-pushresolved}} |
-{: #h3-events title="HTTP/3 Events"}
+| http3:parameters_set         | Base       | {{http3-parametersset}} |
+| http3:parameters_restored    | Base       | {{http3-parametersrestored}} |
+| http3:stream_type_set        | Base       | {{http3-streamtypeset}} |
+| http3:priority_updated       | Base       | {{http3-priorityupdated}} |
+| http3:frame_created          | Core       | {{http3-framecreated}} |
+| http3:frame_parsed           | Core       | {{http3-frameparsed}} |
+| http3:datagram_created       | Base       | {{http3-datagramcreated}} |
+| http3:datagram_parsed        | Base       | {{http3-datagramparsed}} |
+| http3:push_resolved          | Extra      | {{http3-pushresolved}} |
+{: #http3-event-table title="HTTP/3 Events"}
 
-{{http-events}} summarizes the `name` value of each event type in the `http`
+{{http-event-table}} summarizes the `name` value of each event type in the `http`
 namespace.
 
 | Name value                   | Importance |  Definition |
 |:-----------------------------|:-----------|:------------|
 | http:capsule_created         | Core       | {{http-capsulecreated}} |
 | http:capsule_parsed          | Core       | {{http-capsuleparsed}} |
-{: #http-events title="HTTP Events"}
+{: #http-event-table title="HTTP Events"}
 
 ## Usage with QUIC
 
@@ -146,7 +146,7 @@ As is the case for {{QLOG-MAIN}}, the qlog schema definitions in this document
 are intentionally agnostic to serialization formats. The choice of format is an
 implementation decision.
 
-# HTTP/3 Event Schema Definition {#schema-def}
+# HTTP/3 Event Schema Definition {#http3-schema}
 
 This document describes how the core HTTP/3 protocol and selected extensions can
 be expressed in qlog using a newly defined event schema. Per the requirements in
@@ -166,7 +166,7 @@ document is identified using the URI `urn:ietf:params:qlog:events:http3-07`.
 
 The namespace identifier itself is not affected by this requirement.
 
-# HTTP/3 Events {#h3-ev}
+# HTTP/3 Events
 
 HTTP/3 events extend the `$ProtocolEventData` type socket defined in {{Section
 9.2 of QLOG-MAIN}}. Each event definition also includes a `$$` group socket, so
@@ -185,7 +185,7 @@ HTTP3EventData = HTTP3ParametersSet /
 
 $ProtocolEventData /= HTTP3EventData
 ~~~
-{: #h3-events-def title="HTTP3EventData definition and ProtocolEventData
+{: title="HTTP3EventData definition and ProtocolEventData
 extension"}
 
 HTTP/3 events describe what happens at the HTTP/3 layer, and they don't always
@@ -197,7 +197,7 @@ HTTP/3 frames are transmitted on QUIC streams, which allows them to span
 multiple QUIC packets. Some implementations might send a single large frame,
 rather than a sequence of smaller frames, in order to amortize frame header
 overhead. HTTP/3 frame headers are represented by the `frame_created`
-({{h3-framecreated}}) and `frame_parsed` ({{h3-frameparsed}}) events.
+({{http3-framecreated}}) and `frame_parsed` ({{http3-frameparsed}}) events.
 Subsequent frame payload data transfer is indicated by `stream_data_moved`
 events. Furthermore, `stream_data_moved` events can appear before
 `frame_parsed` events because implementations need to read data from a stream
@@ -206,7 +206,7 @@ in order to parse the frame header.
 The concrete HTTP/3 event types are defined below; each identifier is the
 heading name.
 
-## parameters_set {#h3-parametersset}
+## parameters_set {#http3-parametersset}
 
 The `parameters_set` event logs HTTP/3 and QPACK ({{!QPACK=RFC9204}}) settings,
 mostly those carried in SETTINGS frames. It has Base importance level.
@@ -240,7 +240,7 @@ HTTP3ParametersSet = {
     * $$http3-parametersset-extension
 }
 ~~~
-{: #h3-parametersset-def title="HTTP3ParametersSet definition"}
+{: title="HTTP3ParametersSet definition"}
 
 The `waits_for_settings` field is defined by qlog and has no corresponding
 HTTP/3 setting. It is true if the implementation waits for the peer's SETTINGS
@@ -252,7 +252,7 @@ entry's `name` is "unknown" or "reserved", and `identifier` holds the setting
 identifier; see {{Section 9.4 of QLOG-MAIN}}. Settings defined by extensions can
 instead be added through `$$http3-parametersset-extension`.
 
-## parameters_restored {#h3-parametersrestored}
+## parameters_restored {#http3-parametersrestored}
 
 The `parameters_restored` event indicates which settings an endpoint restored
 from a previous connection for 0-RTT, and their values; see
@@ -260,7 +260,7 @@ from a previous connection for 0-RTT, and their values; see
 because only the client sends 0-RTT data. It has Base importance level.
 
 When the server's SETTINGS frame arrives, the settings it carries can be logged
-with the `parameters_set` event ({{h3-parametersset}}).
+with the `parameters_set` event ({{http3-parametersset}}).
 
 ~~~ cddl
 HTTP3ParametersRestored = {
@@ -280,9 +280,9 @@ HTTP3ParametersRestored = {
     * $$http3-parametersrestored-extension
 }
 ~~~
-{: #h3-parametersrestored-def title="HTTP3ParametersRestored definition"}
+{: title="HTTP3ParametersRestored definition"}
 
-## stream_type_set {#h3-streamtypeset}
+## stream_type_set {#http3-streamtypeset}
 
 The `stream_type_set` event is emitted when the type of an HTTP/3 stream becomes
 known; see {{Sections 6.1 and 6.2 of RFC9114}}. It has Base importance level.
@@ -320,12 +320,12 @@ $HTTP3StreamType /= "request" /
                     "qpack_encode" /
                     "qpack_decode"
 ~~~
-{: #h3-streamtypeset-def title="HTTP3StreamTypeSet definition"}
+{: title="HTTP3StreamTypeSet definition"}
 
 For a push stream, the `associated_push_id` field holds the push ID that follows
 the stream type; see {{Section 6.2.2 of RFC9114}}.
 
-## priority_updated {#h3-priorityupdated}
+## priority_updated {#http3-priorityupdated}
 
 The `priority_updated` event is emitted when the priority of a request stream or
 push stream is initialized or updated through mechanisms defined in
@@ -356,12 +356,12 @@ HTTP3PriorityUpdated = {
     * $$http3-priorityupdated-extension
 }
 ~~~
-{: #h3-priorityupdated-def title="HTTP3PriorityUpdated definition"}
+{: title="HTTP3PriorityUpdated definition"}
 
 For a request stream, the `stream_id` field holds the stream ID; for a push
 stream, the `push_id` field holds the push ID.
 
-## frame_created {#h3-framecreated}
+## frame_created {#http3-framecreated}
 
 The `frame_created` event is emitted when an HTTP/3 frame is created. It has
 Core importance level.
@@ -378,9 +378,9 @@ HTTP3FrameCreated = {
     * $$http3-framecreated-extension
 }
 ~~~
-{: #h3-framecreated-def title="HTTP3FrameCreated definition"}
+{: title="HTTP3FrameCreated definition"}
 
-## frame_parsed {#h3-frameparsed}
+## frame_parsed {#http3-frameparsed}
 
 The `frame_parsed` event is emitted when an HTTP/3 frame is parsed. It has Core
 importance level.
@@ -397,10 +397,10 @@ HTTP3FrameParsed = {
     * $$http3-frameparsed-extension
 }
 ~~~
-{: #h3-frameparsed-def title="HTTP3FrameParsed definition"}
+{: title="HTTP3FrameParsed definition"}
 
 
-## datagram_created {#h3-datagramcreated}
+## datagram_created {#http3-datagramcreated}
 
 The `datagram_created` event is emitted when an HTTP/3 Datagram ({{Section 2.1
 of DGRAM-AND-CAPSULE}}) is created. It has Base importance level.
@@ -422,9 +422,9 @@ HTTP3DatagramCreated = {
     * $$http3-datagramcreated-extension
 }
 ~~~
-{: #h3-datagramcreated-def title="HTTP3DatagramCreated definition"}
+{: title="HTTP3DatagramCreated definition"}
 
-## datagram_parsed {#h3-datagramparsed}
+## datagram_parsed {#http3-datagramparsed}
 
 The `datagram_parsed` event is emitted when an HTTP/3 Datagram ({{Section 2.1 of
 DGRAM-AND-CAPSULE}}) is parsed. It has Base importance level.
@@ -446,9 +446,9 @@ HTTP3DatagramParsed = {
     * $$http3-datagramparsed-extension
 }
 ~~~
-{: #h3-datagramparsed-def title="HTTP3DatagramParsed definition"}
+{: title="HTTP3DatagramParsed definition"}
 
-## push_resolved {#h3-pushresolved}
+## push_resolved {#http3-pushresolved}
 
 The `push_resolved` event is emitted when a resource sent with server push
 ({{Section 4.6 of RFC9114}}) is claimed (used) or abandoned (rejected) by the
@@ -467,12 +467,12 @@ HTTP3PushResolved = {
 HTTP3PushDecision = "claimed" /
                     "abandoned"
 ~~~
-{: #h3-pushresolved-def title="HTTP3PushResolved definition"}
+{: title="HTTP3PushResolved definition"}
 
 The `push_id` field identifies the push. A logger that does not know the push ID
 can log the `stream_id` of the push stream instead.
 
-# HTTP/3 Data Type Definitions {#h3-data-types}
+# HTTP/3 Data Type Definitions {#http3-data-types}
 
 The following data type definitions can be used in HTTP/3 events.
 
@@ -482,7 +482,7 @@ The following data type definitions can be used in HTTP/3 events.
 Initiator = "local" /
             "remote"
 ~~~
-{: #initiator-def title="Initiator definition"}
+{: title="Initiator definition"}
 
 ## HTTP3Frame
 
@@ -512,7 +512,7 @@ HTTP3ExtensionFrames = HTTP3PriorityUpdateFrame /
 
 $HTTP3Frame /= HTTP3BaseFrames / HTTP3ExtensionFrames
 ~~~
-{: #h3baseframe-def title="HTTP3BaseFrames and HTTP3ExtensionFrames definition"}
+{: title="HTTP3BaseFrames and HTTP3ExtensionFrames definition"}
 
 ### HTTP3DataFrame
 
@@ -522,7 +522,7 @@ HTTP3DataFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #h3dataframe-def title="HTTP3DataFrame definition"}
+{: title="HTTP3DataFrame definition"}
 
 ### HTTP3HeadersFrame
 
@@ -538,7 +538,7 @@ HTTP3HTTPField = {
     ? value_bytes: hexstring
 }
 ~~~
-{: #h3field-def title="HTTP3HTTPField definition"}
+{: title="HTTP3HTTPField definition"}
 
 ~~~ cddl
 HTTP3HeadersFrame = {
@@ -547,7 +547,7 @@ HTTP3HeadersFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #h3-headersframe-def title="HTTP3HeadersFrame definition"}
+{: title="HTTP3HeadersFrame definition"}
 
 For example, the HTTP field section
 
@@ -580,7 +580,7 @@ would be represented in a JSON serialization as:
   }
 ]
 ~~~
-{: #h3-headersframe-ex title="HTTP3HeadersFrame example"}
+{: title="HTTP3HeadersFrame example"}
 
 {{Section 5 of RFC9110}} defines the characters allowed in HTTP field names and
 values, and a message that uses other characters is malformed; see {{Section
@@ -603,7 +603,7 @@ HTTP3CancelPushFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #h3-cancelpushframe-def title="HTTP3CancelPushFrame definition"}
+{: title="HTTP3CancelPushFrame definition"}
 
 ### HTTP3SettingsFrame
 
@@ -638,7 +638,7 @@ $HTTP3SettingsName /= "settings_qpack_max_table_capacity" /
                       "reserved" /
                       "unknown"
 ~~~
-{: #h3settingsframe-def title="HTTP3SettingsFrame definition"}
+{: title="HTTP3SettingsFrame definition"}
 
 ### HTTP3PushPromiseFrame
 
@@ -650,7 +650,7 @@ HTTP3PushPromiseFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #h3pushpromiseframe-def title="HTTP3PushPromiseFrame definition"}
+{: title="HTTP3PushPromiseFrame definition"}
 
 ### HTTP3GoawayFrame
 
@@ -661,7 +661,7 @@ HTTP3GoawayFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #h3goawayframe-def title="HTTP3GoawayFrame definition"}
+{: title="HTTP3GoawayFrame definition"}
 
 The `id` field holds the Stream ID/Push ID field of the frame: a stream ID if
 the server sent the frame, or a push ID if the client sent it; see
@@ -676,7 +676,7 @@ HTTP3MaxPushIDFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #h3maxpushidframe-def title="HTTP3MaxPushIDFrame definition"}
+{: title="HTTP3MaxPushIDFrame definition"}
 
 ### HTTP3ReservedFrame
 
@@ -690,7 +690,7 @@ HTTP3ReservedFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #h3reservedframe-def title="HTTP3ReservedFrame definition"}
+{: title="HTTP3ReservedFrame definition"}
 
 ### HTTP3UnknownFrame
 
@@ -704,7 +704,7 @@ HTTP3UnknownFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #h3unknownframe-def title="HTTP3UnknownFrame definition"}
+{: title="HTTP3UnknownFrame definition"}
 
 ### HTTP3PriorityUpdateFrame
 
@@ -723,7 +723,7 @@ HTTP3PriorityUpdateFrame = {
 
 HTTP3Priority = text
 ~~~
-{: #h3priorityupdateframe-def title="HTTP3PriorityUpdateFrame definition"}
+{: title="HTTP3PriorityUpdateFrame definition"}
 
 For a request stream, the `stream_id` field holds the Prioritized Element ID;
 for a push stream, the `push_id` field holds the Prioritized Element ID. An
@@ -748,7 +748,7 @@ HTTP3OriginFrame = {
     ? raw: RawInfo
 }
 ~~~
-{: #h3originframe-def title="HTTP3OriginFrame definition"}
+{: title="HTTP3OriginFrame definition"}
 
 ## HTTP3ApplicationError
 
@@ -777,7 +777,7 @@ HTTP3ApplicationError = "http_no_error" /
                         ; RFC 9297
                         "http_datagram_error"
 ~~~
-{: #h3-applicationerror-def title="HTTP3ApplicationError definition"}
+{: title="HTTP3ApplicationError definition"}
 
 HTTP3ApplicationError extends the `$ApplicationError` type socket defined in
 {{Section 8.15 of QLOG-QUIC}}.
@@ -785,13 +785,13 @@ HTTP3ApplicationError extends the `$ApplicationError` type socket defined in
 ~~~ cddl
 $ApplicationError /= HTTP3ApplicationError
 ~~~
-{: #h3-applicationerror-ext title="ApplicationError extension"}
+{: title="ApplicationError extension"}
 
 HTTP/3 error strings are therefore valid wherever QUIC events use
 `$ApplicationError`. These include the `connection_closed` event and the
 CONNECTION_CLOSE, RESET_STREAM, RESET_STREAM_AT, and STOP_SENDING frames.
 
-# HTTP Event Schema Definition {#http-schema-def}
+# HTTP Event Schema Definition {#http-schema}
 
 This document describes how the Capsule Protocol can be expressed in qlog using
 a newly defined event schema. Per the requirements in {{Section 9.1 of
@@ -811,7 +811,7 @@ document is identified using the URI `urn:ietf:params:qlog:events:http-07`.
 
 The namespace identifier itself is not affected by this requirement.
 
-# HTTP Events {#http-ev}
+# HTTP Events
 
 HTTP events extend the `$ProtocolEventData` type socket defined in {{Section 9.2
 of QLOG-MAIN}}. Each event definition also includes a `$$` group socket, so that
@@ -823,7 +823,7 @@ HTTPEventData = HTTPCapsuleCreated /
 
 $ProtocolEventData /= HTTPEventData
 ~~~
-{: #http-events-def title="HTTPEventData definition and ProtocolEventData extension"}
+{: title="HTTPEventData definition and ProtocolEventData extension"}
 
 The concrete HTTP event types are defined below; each identifier is the heading
 name.
@@ -846,7 +846,7 @@ HTTPCapsuleCreated = {
     * $$http-capsulecreated-extension
 }
 ~~~
-{: #http-capsulecreated-def title="HTTPCapsuleCreated definition"}
+{: title="HTTPCapsuleCreated definition"}
 
 ## capsule_parsed {#http-capsuleparsed}
 
@@ -866,7 +866,7 @@ HTTPCapsuleParsed = {
     * $$http-capsuleparsed-extension
 }
 ~~~
-{: #http-capsuleparsed-def title="HTTPCapsuleParsed definition"}
+{: title="HTTPCapsuleParsed definition"}
 
 # HTTP Data Type Definitions {#http-data-types}
 
@@ -891,7 +891,7 @@ HTTPBaseCapsules = HTTPCapsuleDatagram /
 
 $HTTPCapsule /= HTTPBaseCapsules
 ~~~
-{: #httpbasecapsule-def title="HTTPBaseCapsules definition"}
+{: title="HTTPBaseCapsules definition"}
 
 ### HTTPCapsuleDatagram
 
@@ -901,7 +901,7 @@ HTTPCapsuleDatagram = {
     ? raw: RawInfo
 }
 ~~~
-{: #httpcapsuledatagram-def title="HTTPCapsuleDatagram definition"}
+{: title="HTTPCapsuleDatagram definition"}
 
 ### HTTPCapsuleUnknown
 
@@ -916,7 +916,7 @@ HTTPCapsuleUnknown = {
     ? raw: RawInfo
 }
 ~~~
-{: #httpcapsuleunknown-def title="HTTPCapsuleUnknown definition"}
+{: title="HTTPCapsuleUnknown definition"}
 
 # Security and Privacy Considerations
 
@@ -949,7 +949,7 @@ Description:
 : Event definitions related to the HTTP/3 application protocol.
 
 Reference:
-: {{schema-def}}
+: {{http3-schema}}
 
 Event schema URI:
 : urn:ietf:params:qlog:events:http
@@ -965,7 +965,7 @@ Description:
 : Event definitions for the Capsule Protocol.
 
 Reference:
-: {{http-schema-def}}
+: {{http-schema}}
 
 --- back
 

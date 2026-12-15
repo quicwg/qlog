@@ -187,7 +187,7 @@ should be aware of for easy reading comprehension are:
 ## Identifiers {#identifiers}
 
 Field names, namespace identifiers, and event type identifiers
-({{event-types-and-schema}}) MUST use the identifier syntax. An identifier
+({{event-types}}) MUST use the identifier syntax. An identifier
 consists of lowercase letters, digits, and "_". It starts with a letter, and
 each "_" sits between two letters or digits. The `identifier` type in
 {{cddl-custom-types-def}} defines this syntax.
@@ -223,7 +223,7 @@ QlogFile ({{qlog-file-schema}}) and QlogFileSeq ({{qlog-file-seq-schema}}).
 A trace groups related events logged at a single vantage point
 ({{vantage-point}}). Typically, a trace contains the events of a single data
 flow, such as one logical QUIC connection. Each log file schema defines its own
-trace type; see {{traces}}, {{trace}}, and {{traceseq}}.
+trace type; see {{traces}}, {{trace}}, and {{trace-seq}}.
 
 An event records something that happened at a point in time, such as a network
 packet being sent or received. This document declares an abstract Event class
@@ -233,7 +233,7 @@ extend a namespace, which contains one or more related event types or their
 extensions. For example, this document defines two event schemas for two generic
 event namespaces `loglevel` and `simulation`; see {{generic-event-schema}}.
 
-## Default Values {#default-values}
+## Default Values
 
 Log files, traces, and events can have optional fields. The definition of an
 optional field can give it a default value. If the field is omitted in a logged event, it has that
@@ -264,7 +264,7 @@ LogFile = {
 {: #abstract-logfile-def title="LogFile definition"}
 
 The required `file_schema` field identifies the concrete log file schema. It
-MUST have a value that is an absolute URI; see {{schema-uri}} for rules and
+MUST have a value that is an absolute URI; see {{file-schema-uris}} for rules and
 guidance.
 
 The required `serialization_format` field indicates the serialization
@@ -277,7 +277,7 @@ the first 256 bytes of the file.
 The optional `title` and `description` fields provide additional free-text
 information about the file.
 
-## Concrete Log File Schema URIs {#schema-uri}
+## Concrete Log File Schema URIs {#file-schema-uris}
 
 Concrete log file schemas MUST identify themselves using a URI {{!RFC3986}}.
 
@@ -347,7 +347,7 @@ JSON serialization example:
     "traces": [...]
 }
 ~~~
-{: #qlog-file-ex title="QlogFile example"}
+{: title="QlogFile example"}
 
 ## Traces {#traces}
 
@@ -362,7 +362,7 @@ entry. Files can be aggregated, for example as part of a post-processing
 operation, by copying the traces from the component files into the combined
 `traces` array of a new, aggregated qlog file.
 
-The `group_id` field ({{group-ids}}) is another way to combine the events of
+The `group_id` field ({{grouping}}) is another way to combine the events of
 different traces in a single qlog file.
 
 ## Trace {#trace}
@@ -403,7 +403,7 @@ The optional `implementation` field is described in {{implementation}}.
 
 The required `event_schemas` field contains event schema URIs that identify
 concrete event namespaces and their associated types recorded in the `events`
-field. Requirements and guidelines are defined in {{event-types-and-schema}}.
+field. Requirements and guidelines are defined in {{event-types}}.
 
 A Trace can contain custom fields. Tools that do not recognize a custom field
 can ignore it; see {{tooling}}.
@@ -437,7 +437,7 @@ JSON serialization example:
     "events": [...]
 }
 ~~~~~~~~
-{: #trace-ex title="Trace example"}
+{: title="Trace example"}
 
 ## TraceError {#trace-error}
 
@@ -467,7 +467,7 @@ JSON serialization example:
     "vantage_point": { "type": "server" }
 }
 ~~~~~~~
-{: #trace-error-ex title="TraceError example"}
+{: title="TraceError example"}
 
 # QlogFileSeq Schema {#qlog-file-seq-schema}
 
@@ -488,7 +488,7 @@ The QlogFileSeq schema URI is `urn:ietf:params:qlog:file:sequential`.
 
 QlogFileSeq extends LogFile using the CDDL unwrap operator (~), which copies the
 fields presented in {{abstract-logfile}}. Additionally, the required `trace`
-field contains a single TraceSeq ({{traceseq}}), to which all qlog events in the
+field contains a single TraceSeq ({{trace-seq}}), to which all qlog events in the
 file relate.
 
 See {{format-json-seq}} for guidance on populating the `serialization_format`
@@ -525,9 +525,9 @@ shown as \<RS\>, and ends with a newline; see {{RFC7464}}.
 <RS>{"time": 7, "name": "quic:packet_sent", "data": { ... } }
 ...
 ~~~~~~~~
-{: #json-seq-ex title="QlogFileSeq example"}
+{: #qlog-file-seq-ex title="QlogFileSeq example"}
 
-## TraceSeq {#traceseq}
+## TraceSeq {#trace-seq}
 
 TraceSeq holds the trace metadata of a QlogFileSeq. Unlike Trace, it has no
 `events` field; events are logged after it in the QlogFileSeq.
@@ -544,7 +544,7 @@ TraceSeq = {
     * identifier => any
 }
 ~~~
-{: #trace-seq-def title="TraceSeq definition"}
+{: title="TraceSeq definition"}
 
 Like a Trace, a TraceSeq can contain custom fields.
 
@@ -585,7 +585,7 @@ JSON serialization examples:
     "flow": "client"
 }
 ~~~~~~~~
-{: #vantage-point-ex title="VantagePoint example"}
+{: title="VantagePoint example"}
 
 Meaning of the different values for the `type` field:
 
@@ -642,7 +642,7 @@ JSON serialization example:
     "version": "1.2.3"
 }
 ~~~~~~~~
-{: #implementation-ex title="Implementation example"}
+{: title="Implementation example"}
 
 # Abstract Event Class {#abstract-event}
 
@@ -664,16 +664,16 @@ Event = {
 {: #event-def title="Event definition"}
 
 Each qlog event MUST contain the mandatory fields: `time`
-({{time-based-fields}}), `name` ({{event-types-and-schema}}), and `data`
+({{timestamps}}), `name` ({{event-types}}), and `data`
 ({{data-field}}).
 
 Each qlog event is an instance of a concrete event type that derives from the
-abstract Event class; see {{event-types-and-schema}}. They extend it by defining
+abstract Event class; see {{event-types}}. They extend it by defining
 the specific values and semantics of the fields common to all events, in
 particular the `name` and `data` fields. They can also add custom fields.
 
 Each qlog event MAY contain the optional fields: `time_format`
-({{time-based-fields}}), `group_id` ({{group-ids}}), and `system_info`
+({{timestamps}}), `group_id` ({{grouping}}), and `system_info`
 ({{system-info}}).
 
 Events in a Trace or TraceSeq can share field values. `common_fields`
@@ -695,9 +695,9 @@ Example qlog event:
     "odcid": "127ecc830d98f9d54a42c4f0842aa87e181a"
 }
 ~~~~~~~~
-{: #event-ex title="Event example"}
+{: title="Event example"}
 
-## Timestamps {#time-based-fields}
+## Timestamps {#timestamps}
 
 The `time` field indicates when the event occurred. It is a float64 duration in
 milliseconds, measured from some point in time. A fractional component can
@@ -728,7 +728,7 @@ ReferenceTime = {
 
 RFC3339DateTime = text
 ~~~
-{: #reference-time-def title="ReferenceTime definition"}
+{: title="ReferenceTime definition"}
 
 The required `clock_type` field represents the type of clock used for time
 measurements. The value "system" represents a clock that uses system time,
@@ -759,7 +759,7 @@ time and is defined as:
 TimeFormat = "relative_to_epoch" /
              "relative_to_previous_event"
 ~~~
-{: #time-format-def title="TimeFormat definition"}
+{: title="TimeFormat definition"}
 
 "relative_to_epoch":
 : A duration relative to the ReferenceTime `epoch` field. This approach produces
@@ -827,7 +827,7 @@ Example of a log using the "relative_to_epoch" format:
   }
 ]
 ~~~
-{: #rel-epoch-time-ex title="Relative to epoch timestamps"}
+{: title="Relative to epoch timestamps"}
 
 Example of a log using the "relative_to_previous_event" format:
 
@@ -862,7 +862,7 @@ Example of a log using the "relative_to_previous_event" format:
   }
 ]
 ~~~
-{: #rel-last-event-time-ex title="Relative-to-previous-event timestamps"}
+{: title="Relative-to-previous-event timestamps"}
 
 Example of a monotonic log using the "relative_to_epoch" format:
 
@@ -898,10 +898,10 @@ Example of a monotonic log using the "relative_to_epoch" format:
   }
 ]
 ~~~
-{: #mono-time-ex title="Monotonic timestamps"}
+{: title="Monotonic timestamps"}
 
 
-## Grouping {#group-ids}
+## Grouping {#grouping}
 
 As discussed in {{traces}}, a qlog file can contain several traces from
 different vantage points. A single trace can also contain events from several
@@ -926,7 +926,7 @@ different logical groups in the same trace have different values.
 ~~~ cddl
 GroupID = text
 ~~~
-{: #group-id-def title="GroupID definition"}
+{: title="GroupID definition"}
 
 JSON serialization example for events grouped either by QUIC connection IDs, or
 according to an endpoint-specific Quality of Service (QoS) logic that includes
@@ -972,7 +972,7 @@ SystemInformation = {
     ? thread_id: uint32
 }
 ~~~
-{: #system-info-def title="SystemInformation definition"}
+{: title="SystemInformation definition"}
 
 ## CommonFields {#common-fields}
 
@@ -1066,7 +1066,7 @@ different value for a given field, this field MUST NOT be added to
 `common_fields` but instead defined on each event individually. For example,
 `time` and `data` differ between events by nature.
 
-# Concrete Event Types and Event Schemas {#event-types-and-schema}
+# Concrete Event Types and Event Schemas {#event-types}
 
 Concrete event types, as well as related data types, are grouped in event
 namespaces which in turn are defined in one or multiple event schemas.
@@ -1093,7 +1093,7 @@ identifier, colon (":"), and event type identifier (for example:
 The resulting concatenation MUST be globally unique, so qlog files can contain
 events from multiple event schemas without the risk of name collisions. The
 designated expert checks this for the event types listed in the registry; see
-{{event-schema-reg}}. A (private or non-standard) event schema that does not
+{{event-schema-uris}}. A (private or non-standard) event schema that does not
 list its event types there cannot rely on its event names being unique.
 
 A single event schema contains exactly one of the following:
@@ -1113,12 +1113,12 @@ unique within the namespace. The extension identifier is a URI fragment
 (characters after a "#" in the URI) using only characters in the URI unreserved
 range; see {{Section 2.3 of RFC3986}}.
 Registration guidance and requirements for event schema URIs are provided in
-{{event-schema-reg}}. Event schemas are immutable once defined: new event types
+{{event-schema-uris}}. Event schemas are immutable once defined: new event types
 or fields MUST be defined in a new event schema with its own URI.
 
 Implementations that record concrete event types SHOULD list all event schemas
 in use in a trace, by including their URIs in the `event_schemas` field of the
-Trace ({{trace}}) and TraceSeq ({{traceseq}}) types. The `event_schemas` field
+Trace ({{trace}}) and TraceSeq ({{trace-seq}}) types. The `event_schemas` field
 is a hint to tools about which event namespaces, extensions, event types, and
 data types a trace might contain. The trace MAY still contain event types that
 do not belong to a listed event schema. Conversely, not all event types
@@ -1151,9 +1151,9 @@ URI with a domain name.
   "https://example.com/032025/cucumber.html"
 ]
 ~~~
-{: #event-schemas title="Example event_schemas serialization"}
+{: title="Example event_schemas serialization"}
 
-## Event Schema URIs {#event-schema-reg}
+## Event Schema URIs {#event-schema-uris}
 
 Event schemas defined by RFCs MUST register all namespaces and concrete event
 types they contain in the "qlog event schema URIs" registry.
@@ -1184,7 +1184,7 @@ use after the organization that defined it ceases to exist.
 The "qlog event schema URIs" registry operates under the Expert Review policy,
 per {{Section 4.5 of !RFC8126}}. When reviewing requests, the expert MUST check
 that the URI is appropriate to the event schema and satisfies the requirements
-in {{event-types-and-schema}} and this section. The expert MUST also check that
+in {{event-types}} and this section. The expert MUST also check that
 the namespace identifier, each listed event type, and the field names in the
 referenced specification use the identifier syntax; see {{identifiers}}. A
 request to register a private or non-standard event schema URI using a URN of
@@ -1210,7 +1210,7 @@ An event data definition includes a group socket as an entry of the form
 `* $$NAMESPACE-EVENTTYPE-extension`. Other event schemas use plugs with the
 `//=` operator to add fields to it, such as a field needed for a new protocol
 feature. Several plugs can extend the same socket.
-{{groupsocket-extension-example}} shows an example.
+{{group-socket-ex}} shows an example.
 
 By convention, the socket name is the namespace identifier, a hyphen, the event
 type identifier with each "_" removed, and the suffix `-extension`. For example,
@@ -1248,13 +1248,13 @@ MyNSEventX = {
     ? additional_field_c: text
 }
 ~~~~~~~~
-{: #groupsocket-extension-example title="Example of using a generic CDDL group socket to extend an existing event data definition"}
+{: #group-socket-ex title="Example of using a generic CDDL group socket to extend an existing event data definition"}
 
 The `data` field of the Event type ({{event-def}}) has the type socket
 `$ProtocolEventData`, an open enum of the types allowed for `data`. Each new
 event data definition is its own CDDL type, which a plug with the `/=` operator
 adds to `$ProtocolEventData`. Any key-value map type can be added this way.
-{{protocoleventdata-def}} shows `$ProtocolEventData` extended with two types.
+{{protocol-event-data-ex}} shows `$ProtocolEventData` extended with two types.
 
 ~~~~~~~~
 ; We define two new concrete events in a new event schema
@@ -1277,7 +1277,7 @@ $ProtocolEventData /= MyNSEvent1 / MyNSEvent2
 ; the "data" field of a qlog event can now also be of type
 ; MyNSEvent1 and MyNSEvent2
 ~~~~~~~~
-{: #protocoleventdata-def title="ProtocolEventData extension"}
+{: #protocol-event-data-ex title="ProtocolEventData extension"}
 
 Event schemas defining new qlog events MUST extend `$ProtocolEventData` with
 their event data types, so that the combined CDDL of several event schemas can
@@ -1285,7 +1285,7 @@ be validated automatically. They SHOULD also add a `*
 $$NAMESPACE-EVENTTYPE-extension` group socket to each new event data definition,
 so that other event schemas can extend it.
 
-{{data-ex}} shows both extension points in use for a conceptual QUIC
+{{data-field-ex}} shows both extension points in use for a conceptual QUIC
 `packet_sent` event:
 
 ~~~~~~~~
@@ -1336,9 +1336,9 @@ $$quic-packetsent-extension //= (
   }
 }
 ~~~~~~~~
-{: #data-ex title="Example of an extended data field for a conceptual QUIC packet_sent event"}
+{: #data-field-ex title="Example of an extended data field for a conceptual QUIC packet_sent event"}
 
-### Triggers {#trigger-field}
+### Triggers
 
 The cause of an event is not always clear from the event alone. The surrounding
 log messages often hint at the cause. However, in highly parallel and optimized
@@ -1386,7 +1386,7 @@ Definition:
 ~~~ cddl
 TupleID = text
 ~~~
-{: #tuple-def title="TupleID definition"}
+{: title="TupleID definition"}
 
 In circumstances where associating an event with a tuple is useful, it is
 RECOMMENDED for the purpose of consistency that the event data definition
@@ -1485,7 +1485,7 @@ RawInfo = {
     ? data: hexstring
 }
 ~~~
-{: #raw-info-def title="RawInfo definition"}
+{: title="RawInfo definition"}
 
 The `length` field holds the byte length of the full entity, such as a packet
 or frame, including any headers and trailers. The `payload_length` field holds
@@ -1602,7 +1602,7 @@ LogLevelEventData = LogLevelError /
 
 $ProtocolEventData /= LogLevelEventData
 ~~~
-{: #loglevel-events-def title="LogLevelEventData definition and ProtocolEventData extension"}
+{: title="LogLevelEventData definition and ProtocolEventData extension"}
 
 The event types are defined below; each identifier is the heading name.
 
@@ -1619,7 +1619,7 @@ LogLevelError = {
     * $$loglevel-error-extension
 }
 ~~~
-{: #loglevel-error-def title="LogLevelError definition"}
+{: title="LogLevelError definition"}
 
 ### warning
 
@@ -1634,7 +1634,7 @@ LogLevelWarning = {
     * $$loglevel-warning-extension
 }
 ~~~
-{: #loglevel-warning-def title="LogLevelWarning definition"}
+{: title="LogLevelWarning definition"}
 
 ### info
 
@@ -1648,7 +1648,7 @@ LogLevelInfo = {
     * $$loglevel-info-extension
 }
 ~~~
-{: #loglevel-info-def title="LogLevelInfo definition"}
+{: title="LogLevelInfo definition"}
 
 ### debug
 
@@ -1662,7 +1662,7 @@ LogLevelDebug = {
     * $$loglevel-debug-extension
 }
 ~~~
-{: #loglevel-debug-def title="LogLevelDebug definition"}
+{: title="LogLevelDebug definition"}
 
 ### verbose
 
@@ -1676,7 +1676,7 @@ LogLevelVerbose = {
     * $$loglevel-verbose-extension
 }
 ~~~
-{: #loglevel-verbose-def title="LogLevelVerbose definition"}
+{: title="LogLevelVerbose definition"}
 
 ## Simulation Events {#sim-events}
 
@@ -1693,7 +1693,7 @@ SimulationEventData = SimulationScenario /
 
 $ProtocolEventData /= SimulationEventData
 ~~~
-{: #sim-events-def title="SimulationEventData definition and ProtocolEventData extension"}
+{: title="SimulationEventData definition and ProtocolEventData extension"}
 
 The event types are defined below; each identifier is the heading name.
 
@@ -1711,7 +1711,7 @@ SimulationScenario = {
     * $$simulation-scenario-extension
 }
 ~~~
-{: #simulation-scenario-def title="SimulationScenario definition"}
+{: title="SimulationScenario definition"}
 
 ### marker
 
@@ -1727,10 +1727,10 @@ SimulationMarker = {
     * $$simulation-marker-extension
 }
 ~~~
-{: #simulation-marker-def title="SimulationMarker definition"}
+{: title="SimulationMarker definition"}
 
 
-# Serializing qlog {#concrete-formats}
+# Serializing qlog
 
 The schema definitions in this document do not depend on a serialization
 format. Implementations choose the format.
@@ -1780,8 +1780,8 @@ ASCII Line Feed (\n, 0x0A). The JSON text can itself contain line feeds.
 A JSON-SEQ qlog file uses the QlogFileSeq schema ({{qlog-file-seq-schema}}). Its
 first record holds the QlogFileSeq fields, and each later record holds one
 event, so a logger can append events without closing the file.
-{{json-seq-ex}} shows an example. The file has a single trace, but events can
-carry a `group_id` ({{group-ids}}) to combine events from different sources.
+{{qlog-file-seq-ex}} shows an example. The file has a single trace, but events can
+carry a `group_id` ({{grouping}}) to combine events from different sources.
 
 The media type is "application/qlog+json-seq" {{!RFC8091}}. The file extension
 SHOULD be ".sqlog" (for "streaming" qlog).
@@ -1841,7 +1841,7 @@ at the end.
 In general, QLOGDIR should be preferred over QLOGFILE if an endpoint generates
 multiple qlog files. For example, a QUIC server can log each QUIC connection to
 a separate qlog file. Alternatively, a QUIC server can use QLOGFILE to log all
-connections to a single file, and use the `group_id` field ({{group-ids}}) to
+connections to a single file, and use the `group_id` field ({{grouping}}) to
 separate the events afterwards.
 
 Implementations SHOULD provide support for QLOGDIR and MAY provide support for
@@ -1903,7 +1903,7 @@ whether an input file matches the qlog file and event schemas that it expects,
 and report clearly when a file lacks information that the tool needs.
 
 Tools MUST NOT fail on field names or values that they do not recognize, such
-as those added by an event schema ({{event-types-and-schema}}) that the tool
+as those added by an event schema ({{event-types}}) that the tool
 does not support. Tools MUST treat an event with a malformed `name` as an
 unknown event.
 
@@ -2089,7 +2089,7 @@ IANA Registry Reference:
 IANA is requested to create the "qlog log file schema URIs" registry under a
 new "qlog" heading at [](https://www.iana.org/assignments/qlog) for the purpose
 of registering log file schemas. Registrations use the Expert Review policy
-({{Section 4.5 of RFC8126}}); {{schema-uri}} gives the registration
+({{Section 4.5 of RFC8126}}); {{file-schema-uris}} gives the registration
 requirements and the instructions for the designated expert. The registry has
 the following format/template:
 
@@ -2113,7 +2113,7 @@ URIs" registry:
 IANA is requested to create the "qlog event schema URIs" registry under the
 "qlog" heading at [](https://www.iana.org/assignments/qlog) for the purpose of
 registering event schemas. Registrations use the Expert Review policy
-({{Section 4.5 of RFC8126}}); {{event-schema-reg}} gives the registration
+({{Section 4.5 of RFC8126}}); {{event-schema-uris}} gives the registration
 requirements and the instructions for the designated expert. The registry has
 the following format/template:
 
@@ -2167,12 +2167,12 @@ Description:
 Reference:
 : {{sim-events}}
 
-## Media Type Registrations {#iana-media-types}
+## Media Type Registrations
 
 IANA is requested to register the following media types in the "Media Types"
 registry \<https://www.iana.org/assignments/media-types/\>.
 
-### application/qlog+json Media Type {#iana-qlog-json}
+### application/qlog+json Media Type
 
 Type name:
 : application
@@ -2236,7 +2236,7 @@ Author:
 Change controller:
 : IETF
 
-### application/qlog+json-seq Media Type {#iana-qlog-json-seq}
+### application/qlog+json-seq Media Type
 
 Type name:
 : application
