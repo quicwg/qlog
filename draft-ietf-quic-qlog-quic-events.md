@@ -288,9 +288,9 @@ $ProtocolEventData /= QuicEventData
 {: #quicevent-data-def title="QuicEventData definition and ProtocolEventData
 extension"}
 
-The concrete QUIC event types are further defined below, their type identifier
-is the heading name. The subdivisions in sections on Connectivity, Transport,
-Security, and Recovery are purely for readability.
+The concrete QUIC event types are defined below; each identifier is the heading
+name. The subdivisions in sections on Connectivity, Transport, Security, and
+Recovery are purely for readability.
 
 # Connectivity Events {#conn-ev}
 
@@ -1877,6 +1877,8 @@ ECN validation check in {{Section 13.4.2 of QUIC-TRANSPORT}} failed.
 
 # QUIC Data Type Definitions {#quic-data-types}
 
+The following data type definitions can be used in QUIC events.
+
 ## QuicVersion
 
 A QuicVersion holds the 32-bit version number from the wire in `value`, and a
@@ -2111,8 +2113,6 @@ StatelessResetToken = hexstring
 
 A StatelessResetToken holds a 16-byte stateless reset token; see
 {{Section 10.3 of QUIC-TRANSPORT}}.
-
-The stateless reset token is defined in {{Section 10.3 of QUIC-TRANSPORT}}.
 
 ## KeyType
 
@@ -2552,7 +2552,7 @@ UnknownFrame = {
 
 ### DatagramFrame
 
-The QUIC DATAGRAM frame is defined in {{Section 4 of QUIC-DATAGRAM}}.
+The DATAGRAM frame is defined in {{Section 4 of QUIC-DATAGRAM}}.
 
 The `raw.payload_length` field holds the length of the datagram data. If the
 DATAGRAM frame has a Length field, `raw.payload_length` MUST be logged. If the
@@ -2569,8 +2569,9 @@ DatagramFrame = {
 
 ## TransportError
 
-The generic `$TransportError` is defined here as a CDDL "type socket" extension
-point. It can be extended to support additional transport errors.
+The generic `$TransportError` is defined as a CDDL "type socket" extension
+point. Event schemas add transport errors to it with the `/=` operator; see
+{{Section 9.2 of QLOG-MAIN}}.
 
 ~~~ cddl
 $TransportError /= "no_error" /

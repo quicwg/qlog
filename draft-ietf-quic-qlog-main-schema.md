@@ -1640,7 +1640,7 @@ LogLevelWarning = {
 ### info
 
 Logs an unstructured string message, mainly for implementations that use qlog as
-their only logging format. The event has Extra importance level.
+their only logging format. It has Extra importance level.
 
 ~~~ cddl
 LogLevelInfo = {
@@ -1654,7 +1654,7 @@ LogLevelInfo = {
 ### debug
 
 Logs an unstructured string message, mainly for implementations that use qlog as
-their only logging format. The event has Extra importance level.
+their only logging format. It has Extra importance level.
 
 ~~~ cddl
 LogLevelDebug = {
@@ -1668,7 +1668,7 @@ LogLevelDebug = {
 ### verbose
 
 Logs an unstructured string message, mainly for implementations that use qlog as
-their only logging format. The event has Extra importance level.
+their only logging format. It has Extra importance level.
 
 ~~~ cddl
 LogLevelVerbose = {
