@@ -970,11 +970,17 @@ QUICUDPDatagramsSent = {
 ~~~
 {: title="QUICUDPDatagramsSent definition"}
 
+The `raw`, `ecn`, and `datagram_payload_checksums` fields each hold one entry
+per datagram, in the order in which the datagrams were passed to the network
+socket. Each of these fields that is present MUST have the same number of
+entries, which is the value of the `count` field if it is present.
+
 The RawInfo fields exclude UDP headers, because QUIC implementations do not
 always handle UDP directly.
 
 If an event omits the `ecn` field, the Explicit Congestion Notification (ECN)
-bits are the same as on the last `udp_datagrams_sent` event.
+bits of each datagram are the same as the last entry of the `ecn` field in the
+most recent `udp_datagrams_sent` event that includes it.
 
 The `datagram_payload_checksums` field is described in {{packet-coalescing}}.
 
@@ -1002,11 +1008,14 @@ QUICUDPDatagramsReceived = {
 ~~~
 {: title="QUICUDPDatagramsReceived definition"}
 
-The RawInfo fields exclude UDP headers, as in `udp_datagrams_sent`
-({{quic-udpdatagramssent}}).
+The `raw`, `ecn`, and `datagram_payload_checksums` fields hold one entry per
+datagram, in the order in which the datagrams were received from the network
+socket. The rule on the number of entries and the exclusion of UDP headers are
+the same as in `udp_datagrams_sent` ({{quic-udpdatagramssent}}).
 
-If an event omits the `ecn` field, the ECN bits are the same as on the last
-`udp_datagrams_received` event.
+If an event omits the `ecn` field, the ECN bits of each datagram are the same as
+the last entry of the `ecn` field in the most recent `udp_datagrams_received`
+event that includes it.
 
 The `datagram_payload_checksums` field is described in {{packet-coalescing}}.
 
