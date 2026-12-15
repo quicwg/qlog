@@ -108,9 +108,9 @@ namespace.
 ## Usage with QUIC
 
 The events described in this document can be used with or without logging the
-related QUIC events defined in {{QLOG-QUIC}}. When they are logged together,
-the guidance in {{QLOG-QUIC}} on group IDs, file names, and events without a
-known connection applies.
+related QUIC events defined in {{QLOG-QUIC}}. When they are logged together, the
+guidance on group IDs and file names ({{Section 1.1 of QLOG-QUIC}}) and on
+events without a known connection ({{Section 1.3 of QLOG-QUIC}}) applies.
 
 When they are logged without QUIC events, an implementation can assign a unique
 identifier to each HTTP/3 connection and use it as the value of the qlog
@@ -148,7 +148,7 @@ implementation decision.
 
 This document describes how the core HTTP/3 protocol and selected extensions can
 be expressed in qlog using a newly defined event schema. Per the requirements in
-{{Section 9 of QLOG-MAIN}}, this document registers the `http3` namespace. The
+{{Section 9.1 of QLOG-MAIN}}, this document registers the `http3` namespace. The
 event schema URI is `urn:ietf:params:qlog:events:http3`.
 
 ## Draft Event Schema Identification
@@ -188,9 +188,9 @@ $ProtocolEventData /= HTTP3EventData
 extension"}
 
 HTTP/3 events describe what happens at the HTTP/3 layer, and they don't always
-map one-to-one to QUIC events. Data exchanged between the HTTP/3 and QUIC
-layers is logged with the `stream_data_moved` and `datagram_data_moved` events
-in {{QLOG-QUIC}}.
+map one-to-one to QUIC events. Data exchanged between the HTTP/3 and QUIC layers
+is logged with the `stream_data_moved` ({{Section 5.14 of QLOG-QUIC}}) and
+`datagram_data_moved` ({{Section 5.15 of QLOG-QUIC}}) events.
 
 HTTP/3 frames are transmitted on QUIC streams, which allows them to span
 multiple QUIC packets. Some implementations might send a single large frame,
@@ -248,8 +248,8 @@ frame before processing requests. It defaults to false.
 The `unknown_settings` field can log settings that the implementation does not
 recognize, including reserved settings ({{Section 7.2.4.1 of RFC9114}}). Each
 entry's `name` is "unknown" or "reserved", and `identifier` holds the setting
-identifier. Settings defined by extensions can instead be added through
-`$$http3-parametersset-extension`.
+identifier; see {{Section 9.4 of QLOG-MAIN}}. Settings defined by extensions can
+instead be added through `$$http3-parametersset-extension`.
 
 ## parameters_restored {#h3-parametersrestored}
 
@@ -365,7 +365,8 @@ The `frame_created` event is emitted when an HTTP/3 frame is created. It has
 Core importance level.
 
 This event does not necessarily coincide with HTTP/3 data being passed to the
-QUIC layer. For that, see the `stream_data_moved` event in {{QLOG-QUIC}}.
+QUIC layer. For that, see the `stream_data_moved` event ({{Section 5.14 of
+QLOG-QUIC}}).
 
 ~~~ cddl
 HTTP3FrameCreated = {
@@ -383,7 +384,8 @@ The `frame_parsed` event is emitted when an HTTP/3 frame is parsed. It has Core
 importance level.
 
 This event does not necessarily coincide with HTTP/3 data being passed from the
-QUIC layer. For that, see the `stream_data_moved` event in {{QLOG-QUIC}}.
+QUIC layer. For that, see the `stream_data_moved` event ({{Section 5.14 of
+QLOG-QUIC}}).
 
 ~~~ cddl
 HTTP3FrameParsed = {
@@ -407,8 +409,8 @@ extended through the `$$http3-datagramcreated-extension` socket to log that
 information.
 
 This event does not necessarily coincide with the HTTP/3 Datagram being passed
-to the QUIC layer. For that, see the `datagram_data_moved` event in
-{{QLOG-QUIC}}.
+to the QUIC layer. For that, see the `datagram_data_moved` event ({{Section 5.15
+of QLOG-QUIC}}).
 
 ~~~ cddl
 HTTP3DatagramCreated = {
@@ -431,8 +433,8 @@ extended through the `$$http3-datagramparsed-extension` socket to log that
 information.
 
 This event does not necessarily coincide with the HTTP/3 Datagram being passed
-from the QUIC layer. For that, see the `datagram_data_moved` event in
-{{QLOG-QUIC}}.
+from the QUIC layer. For that, see the `datagram_data_moved` event ({{Section
+5.15 of QLOG-QUIC}}).
 
 ~~~ cddl
 HTTP3DatagramParsed = {
@@ -677,7 +679,8 @@ HTTP3MaxPushIDFrame = {
 
 ### HTTP3ReservedFrame
 
-The `frame_type_value` field holds the numerical value of the frame type.
+The `frame_type_value` field holds the numerical value of the frame type; see
+{{Section 9.4 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTP3ReservedFrame = {
@@ -690,7 +693,8 @@ HTTP3ReservedFrame = {
 
 ### HTTP3UnknownFrame
 
-The `frame_type_value` field holds the numerical value of the frame type.
+The `frame_type_value` field holds the numerical value of the frame type; see
+{{Section 9.4 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTP3UnknownFrame = {
@@ -775,7 +779,7 @@ HTTP3ApplicationError = "http_no_error" /
 {: #h3-applicationerror-def title="HTTP3ApplicationError definition"}
 
 HTTP3ApplicationError extends the `$ApplicationError` type socket defined in
-{{QLOG-QUIC}}.
+{{Section 8.15 of QLOG-QUIC}}.
 
 ~~~ cddl
 $ApplicationError /= HTTP3ApplicationError
@@ -789,7 +793,7 @@ CONNECTION_CLOSE, RESET_STREAM, RESET_STREAM_AT, and STOP_SENDING frames.
 # HTTP Event Schema Definition {#http-schema-def}
 
 This document describes how the Capsule Protocol can be expressed in qlog using
-a newly defined event schema. Per the requirements in {{Section 9 of
+a newly defined event schema. Per the requirements in {{Section 9.1 of
 QLOG-MAIN}}, this document registers the `http` namespace. The event schema URI
 is `urn:ietf:params:qlog:events:http`.
 
@@ -901,7 +905,8 @@ HTTPCapsuleDatagram = {
 
 ### HTTPCapsuleUnknown
 
-The `capsule_type_value` field holds the numerical value of the capsule type.
+The `capsule_type_value` field holds the numerical value of the capsule type;
+see {{Section 9.4 of QLOG-MAIN}}.
 
 ~~~ cddl
 HTTPCapsuleUnknown = {
