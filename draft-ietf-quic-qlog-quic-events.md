@@ -175,7 +175,7 @@ implementation decision.
 
 This document describes how the core QUIC protocol and selected extensions can
 be expressed in qlog using a newly defined event schema. Per the requirements in
-{{Section 9 of QLOG-MAIN}}, this document registers the `quic` namespace. The
+{{Section 9.1 of QLOG-MAIN}}, this document registers the `quic` namespace. The
 event schema URI is `urn:ietf:params:qlog:events:quic`.
 
 ## Draft Event Schema Identification
@@ -1576,7 +1576,7 @@ Initial, Handshake, and 0-RTT keys. It is "remote_update" or "local_update" for
 a 1-RTT key update that the peer or the local endpoint initiated.
 
 The `key_phase` field holds the full key phase of 1-RTT keys, which identifies
-the generation of keys; it corresponds to @M and @N in Figure 9 of {{Section 6
+the generation of keys; it corresponds to @M and @N in Figure 9 in {{Section 6
 of QUIC-TLS}}. The Key Phase bit in the packet header is the least significant
 bit of this value.
 
@@ -2538,7 +2538,8 @@ HandshakeDoneFrame = {
 
 ### UnknownFrame
 
-The `frame_type_value` field holds the numerical value of the frame type.
+The `frame_type_value` field holds the numerical value of the frame type; see
+{{Section 9.4 of QLOG-MAIN}}.
 
 ~~~ cddl
 UnknownFrame = {
@@ -2616,7 +2617,7 @@ them by extending the `$ApplicationError` socket; see
 
 ## CryptoError {#cryptoerror}
 
-RFC 9001 converts a TLS alert into a QUIC error code by adding the alert's
+A TLS alert is converted into a QUIC error code by adding the alert's
 AlertDescription value to 0x0100; see {{Section 4.8 of QUIC-TLS}}.
 
 A fixed list of strings does not fit this range well, so a CryptoError value

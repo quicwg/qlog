@@ -1451,7 +1451,7 @@ from what was sent or received on the wire, for example because of a bug.
 Event schemas assume a correct implementation when they let one logged value
 imply another, or when they leave out data that the wire already shows. For
 example, the QUIC `packet_sent` event does not log the encryption level, because
-the packet type implies it {{QLOG-QUIC}}.
+the packet type implies it; see {{Section 8.8 of QLOG-QUIC}}.
 
 Some fields log a protocol codepoint, such as a frame type or an error code, as
 a string. The codepoint is named by the protocol or by an event schema. The
