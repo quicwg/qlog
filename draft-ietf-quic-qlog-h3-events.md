@@ -207,8 +207,8 @@ is the heading name.
 
 ## parameters_set {#h3-parametersset}
 
-The `parameters_set` event logs HTTP/3 and QPACK settings, mostly those carried
-in SETTINGS frames. It has Base importance level.
+The `parameters_set` event logs HTTP/3 and QPACK ({{!QPACK=RFC9204}}) settings,
+mostly those carried in SETTINGS frames. It has Base importance level.
 
 Each endpoint sends one SETTINGS frame, so each setting is set once and never
 changes; see {{Section 7.2.4 of RFC9114}}. A trace therefore typically contains
